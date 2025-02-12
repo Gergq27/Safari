@@ -1,0 +1,67 @@
+@startuml
+
+class SafariPark {
+    - animals : List<Animal>
+    - plants : List<Plant>
+    - jeeps : List<Jeep>
+    - roads : List<Road>
+    - difficultyLevel : int
+	+ DifficultyLevel : int {get; set;}
+    - gameSpeed : int
+    + addAnimal(a : Animal) : void
+    + addPlant(p : Plant) : void
+    + addJeep(j : Jeep) : void
+    + addRoad(r : Road) : void
+    + collectRevenue() : void
+    + checkGameOver() : void
+
+}
+
+class Animal {
+    - String name
+    - int age
+    - int hunger
+    - int thirst
+    - boolean isAlive
+    + void eat()
+    + void drink()
+    + void move()
+    + void ageUp()
+}
+
+class Herbivore extends Animal {
+    + void findFood(List<Plant> plants)
+}
+
+class Carnivore extends Animal {
+    + void findFood(List<Herbivore> herbivores)
+}
+
+class Plant {
+    - String name
+    - boolean isEdible
+}
+
+class Grass extends Plant {}
+class Bush extends Plant {}
+class Tree extends Plant {}
+
+class WaterSource {
+    - int capacity
+    + void depleteWater()
+}
+
+class Jeep {
+    - int capacity = 4
+    - boolean isAvailable
+    + void pickUpTourists()
+    + void dropOffTourists()
+}
+
+class Road {
+    - String id
+    - boolean isConnected
+}
+
+
+@enduml
