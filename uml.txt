@@ -1,66 +1,66 @@
-@startuml 
+@startuml
 
 class SafariPark {
     - animals : List<Animal>
-    - plants : List<Plant>
+    - groundItems : List<SafariParkGroundItem>
     - jeeps : List<Jeep>
     - roads : List<Road>
     - difficultyLevel : int
 	+ DifficultyLevel : int {get; set;}
     - gameSpeed : int
+    + GameSpeed : int {get; set;}
     + addAnimal(a : Animal) : void
     + addPlant(p : Plant) : void
     + addJeep(j : Jeep) : void
     + addRoad(r : Road) : void
-    + collectRevenue() : void
-    + checkGameOver() : void
-
+    + GameWon : event
+    + GameLost : event
+    + startSimulation() : void
+    + pauseSimulation() : void
+    - money : int
+    + Money : int {get;}
 }
 
 class Animal {
-    - String name
-    - int age
-    - int hunger
-    - int thirst
-    - boolean isAlive
-    + void eat()
-    + void drink()
-    + void move()
-    + void ageUp()
+    + X : int
+    + Y : int
+    - age : int
+    - maxAge : int
+    + Age : int {get; set;}
+    - hungerRate : int
+    - thirstRate : int
+    - actualHunger : int
+    - actualThirst : int
+    + eat() : void
+    + drink() : void
 }
 
-class Herbivore extends Animal {
-    + void findFood(List<Plant> plants)
+
+
+class SafariParkGroundItem {
+    + X : int
+    + Y : int
 }
 
-class Carnivore extends Animal {
-    + void findFood(List<Herbivore> herbivores)
-}
+class Bush extends SafariParkGroundItem {}
+class Tree extends SafariParkGroundItem {}
+class Grass extends SafariParkGroundItem {}
+class Water extends SafariParkGroundItem {}
+class Noveny1 extends SafariParkGroundItem {}
+class Noveny2 extends SafariParkGroundItem {}
+class Noveny3 extends SafariParkGroundItem {}
 
-class Plant {
-    - String name
-    - boolean isEdible
-}
-
-class Grass extends Plant {}
-class Bush extends Plant {}
-class Tree extends Plant {}
-
-class WaterSource {
-    - int capacity
-    + void depleteWater()
-}
 
 class Jeep {
-    - int capacity = 4
-    - boolean isAvailable
-    + void pickUpTourists()
-    + void dropOffTourists()
+    - X : int
+    - Y : int
+    - actualOccupancy : int
+    - actualRoad : Road
+    + startTour() : void
 }
 
 class Road {
-    - String id
-    - boolean isConnected
+    - points : List<Pair<int, int>>
 }
 
 
