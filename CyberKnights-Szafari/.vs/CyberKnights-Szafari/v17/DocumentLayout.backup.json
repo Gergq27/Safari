@@ -1,0 +1,86 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\bagla\\Desktop\\cyberknights\\CyberKnights-Szafari\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{4F81E695-0659-43CA-884A-17E4BECAFDE6}|CyberKnights-Szafari.csproj|c:\\users\\bagla\\desktop\\cyberknights\\cyberknights-szafari\\model\\szafari.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4F81E695-0659-43CA-884A-17E4BECAFDE6}|CyberKnights-Szafari.csproj|solutionrelative:model\\szafari.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4F81E695-0659-43CA-884A-17E4BECAFDE6}|CyberKnights-Szafari.csproj|c:\\users\\bagla\\desktop\\cyberknights\\cyberknights-szafari\\model\\safariparkgrounditem.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4F81E695-0659-43CA-884A-17E4BECAFDE6}|CyberKnights-Szafari.csproj|solutionrelative:model\\safariparkgrounditem.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4F81E695-0659-43CA-884A-17E4BECAFDE6}|CyberKnights-Szafari.csproj|c:\\users\\bagla\\desktop\\cyberknights\\cyberknights-szafari\\mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{4F81E695-0659-43CA-884A-17E4BECAFDE6}|CyberKnights-Szafari.csproj|solutionrelative:mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4F81E695-0659-43CA-884A-17E4BECAFDE6}|CyberKnights-Szafari.csproj|c:\\users\\bagla\\desktop\\cyberknights\\cyberknights-szafari\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4F81E695-0659-43CA-884A-17E4BECAFDE6}|CyberKnights-Szafari.csproj|solutionrelative:mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 1,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "SafariParkGroundItem.cs",
+              "DocumentMoniker": "C:\\Users\\bagla\\Desktop\\cyberknights\\CyberKnights-Szafari\\Model\\SafariParkGroundItem.cs",
+              "RelativeDocumentMoniker": "Model\\SafariParkGroundItem.cs",
+              "ToolTip": "C:\\Users\\bagla\\Desktop\\cyberknights\\CyberKnights-Szafari\\Model\\SafariParkGroundItem.cs",
+              "RelativeToolTip": "Model\\SafariParkGroundItem.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAAUAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-02-13T14:19:19.991Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Szafari.cs",
+              "DocumentMoniker": "C:\\Users\\bagla\\Desktop\\cyberknights\\CyberKnights-Szafari\\Model\\Szafari.cs",
+              "RelativeDocumentMoniker": "Model\\Szafari.cs",
+              "ToolTip": "C:\\Users\\bagla\\Desktop\\cyberknights\\CyberKnights-Szafari\\Model\\Szafari.cs",
+              "RelativeToolTip": "Model\\Szafari.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAAqAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-02-13T13:58:16.36Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "MainWindow.xaml",
+              "DocumentMoniker": "C:\\Users\\bagla\\Desktop\\cyberknights\\CyberKnights-Szafari\\MainWindow.xaml",
+              "RelativeDocumentMoniker": "MainWindow.xaml",
+              "ToolTip": "C:\\Users\\bagla\\Desktop\\cyberknights\\CyberKnights-Szafari\\MainWindow.xaml",
+              "RelativeToolTip": "MainWindow.xaml",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2025-02-13T13:52:59.775Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "MainWindow.xaml.cs",
+              "DocumentMoniker": "C:\\Users\\bagla\\Desktop\\cyberknights\\CyberKnights-Szafari\\MainWindow.xaml.cs",
+              "RelativeDocumentMoniker": "MainWindow.xaml.cs",
+              "ToolTip": "C:\\Users\\bagla\\Desktop\\cyberknights\\CyberKnights-Szafari\\MainWindow.xaml.cs",
+              "RelativeToolTip": "MainWindow.xaml.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-02-13T13:52:46.72Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
