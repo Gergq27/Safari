@@ -5,8 +5,74 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:CyberKnights_Szafari"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="Szafari_CyberKnights"  Width="1100" Height="800" ResizeMode="CanResize" WindowStartupLocation="CenterScreen">
     <Grid>
+        <DockPanel>
+            <!-- A menüsor és a státuszsor -->
+            <Menu Height="20" VerticalAlignment="Top" DockPanel.Dock="Top">
+                <MenuItem Header="Menü">
+                </MenuItem>
+                <!-- Az új pályaelemek hozzáadása menü-->
+                <MenuItem Header="Új elem">
+                    <MenuItem Header="Bokor" Command="{Binding AddGroundItemCommand}" CommandParameter="Bush"></MenuItem>
+                    <MenuItem Header="Fű" Command="{Binding AddGroundItemCommand}" CommandParameter="Grass"></MenuItem>
+                    <MenuItem Header="Fa" Command="{Binding AddGroundItemCommand}" CommandParameter="Tree"></MenuItem>
+                    <MenuItem Header="Víz" Command="{Binding AddGroundItemCommand}" CommandParameter="Water"></MenuItem>
+                    <MenuItem Header="Virág1" Command="{Binding AddGroundItemCommand}" CommandParameter="Flower1"></MenuItem>
+                    <MenuItem Header="Virág2" Command="{Binding AddGroundItemCommand}" CommandParameter="Flower2"></MenuItem>
+                    <MenuItem Header="Virág3" Command="{Binding AddGroundItemCommand}" CommandParameter="Flower3"></MenuItem>
+                </MenuItem>
+                <!-- Az útrajzoló gomb -->
+                <MenuItem Header="Út rajzolása" Command="{Binding DrawRoadCommand}"></MenuItem>
+            </Menu>
+            <StatusBar DockPanel.Dock="Bottom" VerticalAlignment="Bottom" FontWeight="Bold" FontSize="14">
+                <StatusBarItem>
+                    <TextBlock Text="{Binding ModelInfo}"></TextBlock>
+                </StatusBarItem>
+                <StatusBarItem>
+                    <TextBlock Text="{Binding VWInfo}"></TextBlock>
+                </StatusBarItem>
+            </StatusBar>
 
+            <Canvas ClipToBounds="False" x:Name="palyaCanvas" Background="#FFEECD" 
+                    Width="{Binding ParkWidth}" Height="{Binding ParkHeight}"  >
+                <!-- Display ground items -->
+                <ItemsControl ItemsSource="{Binding ImageItems}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemContainerStyle>
+                            <Style>
+                                <Setter Property="Canvas.Left" Value="{Binding X}"/>
+                                <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Image Source="{Binding ImagePath}" Width="{Binding Width}" Height="{Binding Height}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                <!-- Display roads -->
+                <ItemsControl ItemsSource="{Binding RoadItems}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Line X1="{Binding X1}" Y1="{Binding Y1}"
+                      X2="{Binding X2}" Y2="{Binding Y2}"
+                      Stroke="#F6630D" StrokeThickness="5"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                    
+            </Canvas>
+        </DockPanel>
     </Grid>
 </Window>
