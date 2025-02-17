@@ -1,7 +1,9 @@
 ## Növények, vizes területek
-- Egységes formát kellene kitalálni az objektumoknak (tehát kör/négyzet, mittudomén...) 
-- Kellene valami jó grafika
+- Egységes formát kellene kitalálni az objektumoknak KÖR a bennfoglaló
+- Kellene valami jó grafika 0
 - Ki kéne találni, hogy mekkorák legyenek
++ Mindennek legyen eltérő width és height értéke
++ 2D: úgy kell, hogy berendezzük y szerint, és ezek alapján döntjük el a mélységet
 
 ## Állatok
 - ez még teljesen üres
@@ -19,3 +21,4 @@
 ## Tőke
 - ez még nem tudom, minek, de azt hiszem, könnyű kezelni
 - statusbaron kijelezzük, aztán kész
+fewewfef

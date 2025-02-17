@@ -278,7 +278,7 @@ namespace CyberKnights_Szafari.ViewModel
             //Ha üres, akkor biztosan bele kell tenni
             if (_actualRoadPoint.Count==0) { _actualRoadPoint.Add(new Point((int)x, (int)y)); return; }
             //Megnézzük az utolsó pontot: ha mondjuk egy küszöbértéknél messzebb van, akkor beletesszük
-            int tavKuszob = 5;
+            int tavKuszob = 10;
             if (Math.Sqrt(Math.Pow(_actualRoadPoint.Last().X - x, 2) + Math.Pow(_actualRoadPoint.Last().Y - y, 2)) > tavKuszob)
             {
                 _actualRoadPoint.Add(new Point((int)x, (int)y));
