@@ -51,8 +51,9 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Line X1="{Binding X1}" Y1="{Binding Y1}"
-                                      X2="{Binding X2}" Y2="{Binding Y2}"
-                                      Stroke="DarkGray" StrokeThickness="5"/>
+                                X2="{Binding X2}" Y2="{Binding Y2}"
+                                Stroke="DarkGray" StrokeThickness="7"
+                                StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>     
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -97,12 +98,54 @@
         <Border
             Grid.Column="3"
             Grid.Row="1" Grid.RowSpan="2"
-            Background="LightGray">
-            <Label
-                VerticalAlignment="Center"
-                HorizontalAlignment="Center">
-                Minimap
-            </Label>
+            CornerRadius="7"
+            Background="Green">
+            <Viewbox>
+                <Canvas 
+                    ClipToBounds="True" 
+                    Width="{Binding ParkWidth}"
+                    Height="{Binding ParkHeight}">
+
+                    <!-- Roads -->
+                    <ItemsControl ItemsSource="{Binding RoadItems}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Line X1="{Binding X1}" Y1="{Binding Y1}"
+                                      X2="{Binding X2}" Y2="{Binding Y2}"
+                                      Stroke="Gray" StrokeThickness="20"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Entities -->
+                    <ItemsControl ItemsSource="{Binding Entities}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemContainerStyle>
+                            <Style>
+                                <Setter Property="Canvas.Left" Value="{Binding X}"/>
+                                <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+                                <Setter Property="Canvas.ZIndex" Value="{Binding Y}"/>
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Rectangle Width="{Binding Width}" Height="{Binding Height}" Fill="LightBlue"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                </Canvas>
+            </Viewbox>
         </Border>
         
         <!-- Toolbar -->
