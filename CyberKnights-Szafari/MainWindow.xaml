@@ -6,77 +6,120 @@
         xmlns:local="clr-namespace:CyberKnights_Szafari"
         mc:Ignorable="d"
         Title="Szafari_CyberKnights"  Width="1100" Height="800" ResizeMode="CanResize" WindowStartupLocation="CenterScreen" MinHeight="100" MinWidth="150">
-    <Grid>
-        <DockPanel>
-            <!-- A menüsor és a státuszsor -->
-            <Menu Height="20" VerticalAlignment="Top" DockPanel.Dock="Top">
-                <MenuItem Header="Menü">
-                </MenuItem>
-                <!-- Az új pályaelemek hozzáadása menü-->
-                <MenuItem Header="Új elem">
-                    <MenuItem Header="Bokor" Command="{Binding AddGroundItemCommand}" CommandParameter="Bush"></MenuItem>
-                    <MenuItem Header="Fű" Command="{Binding AddGroundItemCommand}" CommandParameter="Grass"></MenuItem>
-                    <MenuItem Header="Fa" Command="{Binding AddGroundItemCommand}" CommandParameter="Tree"></MenuItem>
-                    <MenuItem Header="Víz" Command="{Binding AddGroundItemCommand}" CommandParameter="Water"></MenuItem>
-                    <MenuItem Header="Virág1" Command="{Binding AddGroundItemCommand}" CommandParameter="Flower1"></MenuItem>
-                    <MenuItem Header="Virág2" Command="{Binding AddGroundItemCommand}" CommandParameter="Flower2"></MenuItem>
-                    <MenuItem Header="Virág3" Command="{Binding AddGroundItemCommand}" CommandParameter="Flower3"></MenuItem>
-                </MenuItem>
-                <!-- Az útrajzoló gomb -->
-                <MenuItem Header="Út rajzolása" Command="{Binding DrawRoadCommand}"></MenuItem>
-            </Menu>
+    <Grid 
+        Background="DarkGreen">
 
-            <StatusBar DockPanel.Dock="Bottom" VerticalAlignment="Bottom" FontWeight="Bold" FontSize="14">
-                <StatusBarItem>
-                    <TextBlock Text="{Binding ModelInfo}"></TextBlock>
-                </StatusBarItem>
-                <StatusBarItem>
-                    <TextBlock Text="{Binding VWInfo}"></TextBlock>
-                </StatusBarItem>
-            </StatusBar>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="20"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="20"/>
+            <ColumnDefinition Width="200"/>
+            <ColumnDefinition Width="20"/>
+        </Grid.ColumnDefinitions>
 
-            <!-- A ScrollViewer, ami tartalmazza a Canvast -->
-            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-                <Canvas ClipToBounds="True" x:Name="palyaCanvas" Background="#FFEECD" 
-                        Width="{Binding ParkWidth}" Height="{Binding ParkHeight}">
-                    <!-- Display ground items -->
-                    <ItemsControl ItemsSource="{Binding ImageItems}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <Canvas />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemContainerStyle>
-                            <Style>
-                                <Setter Property="Canvas.Left" Value="{Binding X}"/>
-                                <Setter Property="Canvas.Top" Value="{Binding Y}"/>
-                                <Setter Property="Canvas.ZIndex" Value="{Binding Y}"/>
-                            </Style>
-                        </ItemsControl.ItemContainerStyle>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Image Source="{Binding ImagePath}" Width="{Binding Width}" Height="{Binding Height}"/>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="20"/>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="160"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="50"/>
+            <RowDefinition Height="20"/>
+        </Grid.RowDefinitions>
+        
+        <!-- Safari Park -->
+        <ScrollViewer 
+            Grid.Column="0" Grid.ColumnSpan="5"
+            Grid.Row="0" Grid.RowSpan="6"
+            
+            HorizontalScrollBarVisibility="Auto" 
+            VerticalScrollBarVisibility="Auto">
+            
+            <Canvas 
+                x:Name="palyaCanvas" 
+                ClipToBounds="True" 
+                Background="LightGreen" 
+                Width="{Binding ParkWidth}"
+                Height="{Binding ParkHeight}">
+                
+                <ItemsControl ItemsSource="{Binding ImageItems}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemContainerStyle>
+                        <Style>
+                            <Setter Property="Canvas.Left" Value="{Binding X}"/>
+                            <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+                            <Setter Property="Canvas.ZIndex" Value="{Binding Y}"/>
+                        </Style>
+                    </ItemsControl.ItemContainerStyle>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Image Source="{Binding ImagePath}" Width="{Binding Width}" Height="{Binding Height}"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
 
-                    <!-- Display roads -->
-                    <ItemsControl ItemsSource="{Binding RoadItems}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <Canvas />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Line X1="{Binding X1}" Y1="{Binding Y1}"
+                <ItemsControl ItemsSource="{Binding RoadItems}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Line X1="{Binding X1}" Y1="{Binding Y1}"
                                       X2="{Binding X2}" Y2="{Binding Y2}"
-                                      Stroke="#F6630D" StrokeThickness="5"/>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </Canvas>
-            </ScrollViewer>
-        </DockPanel>
+                                      Stroke="DarkGray" StrokeThickness="5"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Canvas>
+        </ScrollViewer>
+        
+        <!-- Game Menu -->
+        <StackPanel
+            Grid.Row="1"
+            Grid.Column="1"
+            Background="LightGray"
+            Orientation="Horizontal">
+            <Label
+                VerticalAlignment="Center">
+                Menu Items...
+            </Label>
+        </StackPanel>
+        
+        <!-- Minimap -->
+        <Border
+            Grid.Column="3"
+            Grid.Row="1" Grid.RowSpan="2"
+            Background="LightGray">
+            <Label
+                VerticalAlignment="Center"
+                HorizontalAlignment="Center">
+                Minimap
+            </Label>
+        </Border>
+        
+        <!-- Toolbar -->
+        <Border
+            Grid.Column="0" Grid.ColumnSpan="5"
+            Grid.Row="4"
+            HorizontalAlignment="Center">
+            <StackPanel
+                HorizontalAlignment="Center"
+                Orientation="Horizontal"
+                Background="LightGray">
+                <Button Margin="5" Width="40" Content="Bokor" Command="{Binding AddGroundItemCommand}" CommandParameter="Bush"/>
+                <Button Margin="5" Width="40" Content="Fű" Command="{Binding AddGroundItemCommand}" CommandParameter="Grass"/>
+                <Button Margin="5" Width="40" Content="Fa" Command="{Binding AddGroundItemCommand}" CommandParameter="Tree"/>
+                <Button Margin="5" Width="40" Content="Víz" Command="{Binding AddGroundItemCommand}" CommandParameter="Water"/>
+                <Button Margin="5" Width="40" Content="Virág1" Command="{Binding AddGroundItemCommand}" CommandParameter="Flower1"/>
+                <Button Margin="5" Width="40" Content="Virág2" Command="{Binding AddGroundItemCommand}" CommandParameter="Flower2"/>
+                <Button Margin="5" Width="40" Content="Virág3" Command="{Binding AddGroundItemCommand}" CommandParameter="Flower3"/>
+                <Button Margin="5" Width="40" Content="Út" Command="{Binding DrawRoadCommand}"/>
+            </StackPanel>
+        </Border>
     </Grid>
 </Window>

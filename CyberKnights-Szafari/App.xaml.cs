@@ -15,38 +15,39 @@ namespace CyberKnights_Szafari
     public partial class App : Application
     {
         #region Fields
-        /// <summary>
-        /// A főablak.
-        /// </summary>
-        MainWindow mainWindow = new MainWindow();
-        /// <summary>
-        /// A játék nézetmodellje.
-        /// </summary>
-        SafariViewModel _safariViewModel;
-        /// <summary>
-        /// A játék modellje.
-        /// </summary>
-        SafariModel _model;
+
+        private SafariModel _model = null!;
+        private SafariViewModel _viewModel = null!;
+        private MainWindow _view = null!;
         #endregion
+
 
         #region Constructor
         public App()
         {
+            Startup += new StartupEventHandler(App_Startup);
+        }
+
+        private void App_Startup(Object? sender, StartupEventArgs e)
+        {
             _model = new SafariModel(900, 600, 1000);
-            _safariViewModel = new SafariViewModel(_model);
+            _viewModel = new SafariViewModel(_model);
 
             //Model event handlers
             _model.GameLostEvent += GameLostEventHandler!;
             _model.GameWonEvent += GameWonEventHandler!;
 
             //DataContext binding
-            mainWindow.DataContext = _safariViewModel;
-            mainWindow.palyaCanvas.MouseDown += MouseDownEventHandler;
-            mainWindow.palyaCanvas.MouseUp += MouseUpEventHandler;
-            mainWindow.palyaCanvas.MouseMove += MouseMoveEventHandler;
+            _view = new MainWindow();
+            _view.DataContext = _viewModel;
+            _view.palyaCanvas.MouseDown += MouseDownEventHandler;
+            _view.palyaCanvas.MouseUp += MouseUpEventHandler;
+            _view.palyaCanvas.MouseMove += MouseMoveEventHandler;
+
             //Show the main window
-            mainWindow.Show();
+            _view.Show();
         }
+
         #endregion
 
         #region EventHandlers
@@ -55,8 +56,8 @@ namespace CyberKnights_Szafari
         /// </summary>
         private void MouseDownEventHandler(object sender, MouseButtonEventArgs e)
         {
-            Point clickPosition = e.GetPosition(mainWindow.palyaCanvas);
-            _safariViewModel.MouseDownHandler(clickPosition.X, clickPosition.Y);
+            Point clickPosition = e.GetPosition(_view.palyaCanvas);
+            _viewModel.MouseDownHandler(clickPosition.X, clickPosition.Y);
             //Debug console
             //Debug.WriteLine(e.GetPosition(mainWindow.palyaCanvas));
         }
@@ -65,18 +66,18 @@ namespace CyberKnights_Szafari
         /// </summary>
         private void MouseUpEventHandler(object sender, MouseButtonEventArgs e)
         {
-            Point clickPosition = e.GetPosition(mainWindow.palyaCanvas);
-            _safariViewModel.MouseUpHandler(clickPosition.X, clickPosition.Y);
+            Point clickPosition = e.GetPosition(_view.palyaCanvas);
+            _viewModel.MouseUpHandler(clickPosition.X, clickPosition.Y);
             //Debug console
-            Debug.WriteLine(e.GetPosition(mainWindow.palyaCanvas));
+            Debug.WriteLine(e.GetPosition(_view.palyaCanvas));
         }
         /// <summary>
         /// Annak kezelése, hogy az egér mozgott.
         /// </summary>
         private void MouseMoveEventHandler(object sender, MouseEventArgs e)
         {
-            Point clickPosition = e.GetPosition(mainWindow.palyaCanvas);
-            _safariViewModel.MouseMoveHandler(clickPosition.X, clickPosition.Y);
+            Point clickPosition = e.GetPosition(_view.palyaCanvas);
+            _viewModel.MouseMoveHandler(clickPosition.X, clickPosition.Y);
             //Debug console
             //Debug.WriteLine(e.GetPosition(mainWindow.palyaCanvas));
         }
@@ -86,7 +87,7 @@ namespace CyberKnights_Szafari
         /// </summary>
         private void GameLostEventHandler(object sender, EventArgs e)
         {
-            _safariViewModel.UpdateDisplay();
+            _viewModel.UpdateDisplay();
             MessageBox.Show("GAMELOST");
         }
         /// <summary>
@@ -94,7 +95,7 @@ namespace CyberKnights_Szafari
         /// </summary>
         private void GameWonEventHandler(object sender, EventArgs e)
         {
-            _safariViewModel.UpdateDisplay();
+            _viewModel.UpdateDisplay();
             MessageBox.Show("GAMEWON");
         }
 

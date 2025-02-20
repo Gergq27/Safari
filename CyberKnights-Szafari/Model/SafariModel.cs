@@ -76,6 +76,10 @@ namespace CyberKnights_Szafari.Model
             _roads = new List<Road.Road>();
             _parkWidth = parkWidth;
             _parkHeight = parkHeight;
+
+            AddBush(200, 200);
+            AddFlower1(230, 220);
+            AddFlower3(170, 400);
         }
         #endregion
 

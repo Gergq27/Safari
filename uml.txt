@@ -1,67 +1,89 @@
 @startuml
 
-class SafariPark {
-    - animals : List<Animal>
-    - groundItems : List<SafariParkGroundItem>
-    - jeeps : List<Jeep>
-    - roads : List<Road>
-    - difficultyLevel : int
-	+ DifficultyLevel : int {get; set;}
-    - gameSpeed : int
-    + GameSpeed : int {get; set;}
-    + addAnimal(a : Animal) : void
-    + addPlant(p : Plant) : void
-    + addJeep(j : Jeep) : void
-    + addRoad(r : Road) : void
-    + GameWon : event
-    + GameLost : event
-    + startSimulation() : void
-    + pauseSimulation() : void
-    - money : int
-    + Money : int {get;}
+class App {
+    - _model : SafariGameModel
+    - _viewModel : SafariViewModel
+    - _view : MainWindow
 }
 
-class Animal {
-    + X : int
-    + Y : int
-    - age : int
-    - maxAge : int
-    + Age : int {get; set;}
-    - hungerRate : int
-    - thirstRate : int
-    - actualHunger : int
-    - actualThirst : int
-    + eat() : void
-    + drink() : void
+App::_model *-- SafariGameModel
+App::_viewModel *-- SafariViewModel
+
+class SafariGameModel {
+    - _dataAccess : ISafariDataAccess
+    + Animals : Iterable<Animal> {private set; get}
+    + Plants : Iterable<Plants> {private set; get}
+    + Landmarks : Iterable<Landmarks> {private set; get}
+    + Jeeps : Iterable<Jeep> {private set; get}
+    + Roads : Iterable<Roads> {private set; get}
+    + Difficulty : Difficulty {private set; get}
+    + GameSpeed : Int32 {private set; get}
+    + Time : TimeSpan {private set; get}
+    + Money : Int32 {private set; get}
+    + IsPaused : Bool {private set; get}
 }
 
+SafariGameModel::_dataAccess *-- ISafariDataAccess
+SafariGameModel::Animals *-- Animal
+SafariGameModel::Plants *-- Plant
+SafariGameModel::Landmarks *-- Landmark
+SafariGameModel::Difficulty *-- Difficulty
 
-
-class SafariParkGroundItem {
-    + X : int
-    + Y : int
+class SafariViewModel {
+    - _model : SafariGameModel
 }
 
-class Bush extends SafariParkGroundItem {}
-class Tree extends SafariParkGroundItem {}
-class Grass extends SafariParkGroundItem {}
-class Water extends SafariParkGroundItem {}
-class Noveny1 extends SafariParkGroundItem {}
-class Noveny2 extends SafariParkGroundItem {}
-class Noveny3 extends SafariParkGroundItem {}
+SafariViewModel::_model *-- SafariGameModel
 
-
-class Jeep {
-    - X : int
-    - Y : int
-    - actualOccupancy : int
-    - actualRoad : Road
-    + startTour() : void
+interface ISafariDataAccess {
+    + Load()
+    + Save()
 }
 
-class Road {
-    - points : List<Pair<int, int>>
+class SafariFileAccess extends ISafariDataAccess {
+    + Load()
+    + Save()
 }
 
+abstract Entity {
+    + X : Double
+    + Y : Double
+    + Widht : Double
+    + Height : Double
+    + IsVisible : Bool
+    + {static} Name : String
+}
+
+abstract Animal extends Entity {
+    - _hungerRate : Int32
+    + Age : Int32
+    + IsAdult : Int32
+    + Hunger : Bool
+    + Eat()
+    + Drink()
+}
+
+abstract Predator extends Animal {}
+abstract Herbivore extends Animal {}
+
+class Lion extends Predator {}
+class Leopard extends Predator {} 
+class Zebra extends Herbivore {} 
+class Gazelle extends Herbivore {} 
+
+abstract Landmark extends Entity {}
+class Water extends Landmark {}
+
+abstract Plant extends Entity {}
+class Bush extends Plant {}
+class Grass extends Plant {}
+class Tree extends Plant {}
+class Flower extends Plant {}
+
+enum Difficulty {
+    Easy
+    Medium
+    Hard
+}
 
 @enduml
