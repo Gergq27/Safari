@@ -1,11 +1,11 @@
-﻿<Window x:Class="CyberKnights_Szafari.MainWindow"
+﻿<Window x:Class="CyberKnights_Szafari.View.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:CyberKnights_Szafari"
         mc:Ignorable="d"
-        Title="Szafari_CyberKnights"  Width="1100" Height="800" ResizeMode="CanResize" WindowStartupLocation="CenterScreen" MinHeight="100" MinWidth="150">
+        Title="Szafari_CyberKnights" Width="1100" Height="800" ResizeMode="CanResize" WindowStartupLocation="CenterScreen" MinHeight="100" MinWidth="150">
     <Grid 
         Background="DarkGreen">
 
@@ -27,21 +27,38 @@
         </Grid.RowDefinitions>
         
         <!-- Safari Park -->
-        <ScrollViewer 
+        <ScrollViewer
             Grid.Column="0" Grid.ColumnSpan="5"
             Grid.Row="0" Grid.RowSpan="6"
             
             HorizontalScrollBarVisibility="Auto" 
             VerticalScrollBarVisibility="Auto">
-            
+
             <Canvas 
-                x:Name="palyaCanvas" 
+                x:Name="GameCanvas"
                 ClipToBounds="True" 
                 Background="LightGreen" 
                 Width="{Binding ParkWidth}"
                 Height="{Binding ParkHeight}">
-                
-                <ItemsControl ItemsSource="{Binding ImageItems}">
+
+                <!-- Roads -->
+                <ItemsControl ItemsSource="{Binding RoadItems}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Line X1="{Binding X1}" Y1="{Binding Y1}"
+                                      X2="{Binding X2}" Y2="{Binding Y2}"
+                                      Stroke="DarkGray" StrokeThickness="5"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Entities -->
+                <ItemsControl ItemsSource="{Binding Entities}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <Canvas />
@@ -61,20 +78,6 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <ItemsControl ItemsSource="{Binding RoadItems}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <Canvas />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Line X1="{Binding X1}" Y1="{Binding Y1}"
-                                      X2="{Binding X2}" Y2="{Binding Y2}"
-                                      Stroke="DarkGray" StrokeThickness="5"/>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
             </Canvas>
         </ScrollViewer>
         
@@ -111,14 +114,12 @@
                 HorizontalAlignment="Center"
                 Orientation="Horizontal"
                 Background="LightGray">
-                <Button Margin="5" Width="40" Content="Bokor" Command="{Binding AddGroundItemCommand}" CommandParameter="Bush"/>
-                <Button Margin="5" Width="40" Content="Fű" Command="{Binding AddGroundItemCommand}" CommandParameter="Grass"/>
-                <Button Margin="5" Width="40" Content="Fa" Command="{Binding AddGroundItemCommand}" CommandParameter="Tree"/>
-                <Button Margin="5" Width="40" Content="Víz" Command="{Binding AddGroundItemCommand}" CommandParameter="Water"/>
-                <Button Margin="5" Width="40" Content="Virág1" Command="{Binding AddGroundItemCommand}" CommandParameter="Flower1"/>
-                <Button Margin="5" Width="40" Content="Virág2" Command="{Binding AddGroundItemCommand}" CommandParameter="Flower2"/>
-                <Button Margin="5" Width="40" Content="Virág3" Command="{Binding AddGroundItemCommand}" CommandParameter="Flower3"/>
                 <Button Margin="5" Width="40" Content="Út" Command="{Binding DrawRoadCommand}"/>
+                <Button Margin="5" Width="40" Content="Virág" Command="{Binding CreateEntityCommand}" CommandParameter="flower"/>
+                <Button Margin="5" Width="40" Content="Bokor" Command="{Binding CreateEntityCommand}" CommandParameter="bush"/>
+                <Button Margin="5" Width="40" Content="Fa" Command="{Binding CreateEntityCommand}" CommandParameter="tree"/>
+                <Button Margin="5" Width="40" Content="Oroszlán" Command="{Binding CreateEntityCommand}" CommandParameter="lion"/>
+                <Button Margin="5" Width="40" Content="Gazella" Command="{Binding CreateEntityCommand}" CommandParameter="gazelle"/>
             </StackPanel>
         </Border>
     </Grid>

@@ -10,26 +10,21 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Images\bush.png" />
-    <None Remove="Images\flower2.png" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Images\bush.png" />
-    <Resource Include="Images\flower1.png" />
-    <Resource Include="Images\flower2.png" />
-    <Resource Include="Images\flower3.png" />
-    <Resource Include="Images\grass.png" />
-    <Resource Include="Images\tree.png" />
-    <Resource Include="Images\water.png" />
+    <Resource Include="Assets\Images\bush.png" />
+    <Resource Include="Assets\Images\flower1.png" />
+    <Resource Include="Assets\Images\flower2.png" />
+    <Resource Include="Assets\Images\flower3.png" />
+    <Resource Include="Assets\Images\grass.png" />
+    <Resource Include="Assets\Images\tree.png" />
+    <Resource Include="Assets\Images\water.png" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="View\" />
+    <Folder Include="Entities\Landmarks\" />
   </ItemGroup>
 
 </Project>

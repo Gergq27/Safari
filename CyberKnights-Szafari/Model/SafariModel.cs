@@ -1,10 +1,14 @@
-﻿using CyberKnights_Szafari.Model.GroundItem;
+﻿using CyberKnights_Szafari.Entities.Animals;
+using CyberKnights_Szafari.Entities.Plants;
+using CyberKnights_Szafari.Entities;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using CyberKnights_Szafari.Model.SafariEventArgs;
 
 namespace CyberKnights_Szafari.Model
 {
@@ -15,81 +19,106 @@ namespace CyberKnights_Szafari.Model
     {
 
         #region Fields
-        /// <summary>
-        /// Actual money of the safari. "tőke"
-        /// </summary>
-        private int _money;
-        /// <summary>
-        /// The items of the safari park ground.
-        /// </summary>
-        private List<SafariParkGroundItem> _parkGroundItems;
+
         /// <summary>
         /// The roads of the safari park ground.
         /// </summary>
         private List<Road.Road> _roads;
-        /// <summary>
-        /// The width and height of the park ground.
-        /// </summary>
 
         /// <summary>
         /// The width of the park ground.
         /// </summary>
         private double _parkWidth;
+
         /// <summary>
         /// The height of the park ground.
         /// </summary>
         private double _parkHeight;
+
         /// <summary>
         /// A pályaelemek mérete.
         /// </summary>
         private const double _groundItemHeightAndWidth = 50;
+
         #endregion
 
         #region Properties
+
         /// <summary>
         /// Actual money of the safari. "tőke" property
         /// </summary>
-        public int Money { get { return _money; } }
+        public int Money { private set; get; }
+
         /// <summary>
-        /// Safe way to get the items of the safari park ground.
+        /// Represents in-game time
         /// </summary>
-        public List<SafariParkGroundItem> ParkGroundItems { get { return new List<SafariParkGroundItem>(_parkGroundItems); } }
+        public TimeSpan Time { private set; get; }
+
+        /// <summary>
+        /// List of all things in the Safari
+        /// </summary>
+        public List<Entity> Entities { private set; get; }
+
+        /// <summary>
+        /// List of Plants in the Safari
+        /// </summary>
+        public List<Plant> Plants { private set; get; }
+
+        /// <summary>
+        /// List of animals in the Safari
+        /// </summary>
+        public List<Animal> Animals { private set; get; }
+
         /// <summary>
         /// Safe way to get the roads of the safari park ground.
         /// </summary>
         public List<Road.Road> Roads { get { return new List<Road.Road>(_roads); } }
+
         /// <summary>
         /// The width of the park ground.
         /// </summary>
         public double ParkWidth { get { return _parkWidth; } }
+
         /// <summary>
         /// The height of the park ground.
         /// </summary>
         public double ParkHeight { get { return _parkHeight; } }
+
         #endregion
 
         #region Constructors
+
         public SafariModel(double parkWidth, double parkHeight, int money)
         {
-            _money = money;
-            _parkGroundItems = new List<SafariParkGroundItem>();
             _roads = new List<Road.Road>();
             _parkWidth = parkWidth;
             _parkHeight = parkHeight;
 
-            AddBush(200, 200);
-            AddFlower1(230, 220);
-            AddFlower3(170, 400);
+            Money = money;
+            Time = new(0);
+            Entities = [];
+            Plants = [];
+            Animals = [];
         }
+
         #endregion
 
         #region Events
+
         public event EventHandler? ModelUpdatedEvent;
         public event EventHandler? GameWonEvent;
         public event EventHandler? GameLostEvent;
+        public event EventHandler<EntityEventArgs>? EntityCreated;
+
         #endregion
 
         #region Private methods
+
+        public void OnEntityCreated(Entity e)
+        {
+            EntityCreated?.Invoke(this, new EntityEventArgs(e));
+        }
+
         private void OnModelUpdated()
         {
             ModelUpdatedEvent?.Invoke(this, EventArgs.Empty);
@@ -97,64 +126,40 @@ namespace CyberKnights_Szafari.Model
         #endregion
 
         #region Public methods
-        //Methods for adding items to the park ground
-        /// <summary>
-        /// Add a Bush to the park ground
-        /// </summary>
-        public void AddBush(double X, double Y)
-        {
-            _parkGroundItems.Add(new Bush(X - _groundItemHeightAndWidth / 2, Y - _groundItemHeightAndWidth / 2, _groundItemHeightAndWidth, _groundItemHeightAndWidth));
-            OnModelUpdated();
-        }
-        /// <summary>
-        /// Add a Flower1 to the park ground
-        /// </summary>
-        public void AddFlower1(double X, double Y)
-        {
-            _parkGroundItems.Add(new Flower1(X - _groundItemHeightAndWidth / 2, Y - _groundItemHeightAndWidth / 2, _groundItemHeightAndWidth, _groundItemHeightAndWidth));
-            OnModelUpdated();
-        }
-        /// <summary>
-        /// Add a Flower2 to the park ground
-        /// </summary>
-        public void AddFlower2(double X, double Y)
-        {
-            _parkGroundItems.Add(new Flower2(X - _groundItemHeightAndWidth / 2, Y - _groundItemHeightAndWidth / 2, _groundItemHeightAndWidth, _groundItemHeightAndWidth));
-            OnModelUpdated();
-        }
-        /// <summary>
-        /// Add a Flower3 to the park ground
-        /// </summary>
-        public void AddFlower3(double X, double Y)
-        {
-            _parkGroundItems.Add(new Flower3(X - _groundItemHeightAndWidth / 2, Y - _groundItemHeightAndWidth / 2, _groundItemHeightAndWidth, _groundItemHeightAndWidth));
-            OnModelUpdated();
-        }
-        /// <summary>
-        /// Add a Grass to the park ground
-        /// </summary>
-        public void AddGrass(double X, double Y)
-        {
-            _parkGroundItems.Add(new Grass(X - _groundItemHeightAndWidth / 2, Y - _groundItemHeightAndWidth / 2, _groundItemHeightAndWidth, _groundItemHeightAndWidth));
-            OnModelUpdated();
-        }
-        /// <summary>
-        /// Add a Tree to the park ground
-        /// </summary>
-        public void AddTree(double X, double Y)
-        {
-            _parkGroundItems.Add(new Tree(X - _groundItemHeightAndWidth / 2, Y - _groundItemHeightAndWidth / 2, _groundItemHeightAndWidth, _groundItemHeightAndWidth));
-            OnModelUpdated();
-        }
-        /// <summary>
-        /// Add Water to the park ground
-        /// </summary>
-        public void AddWater(double X, double Y)
-        {
-            _parkGroundItems.Add(new Water(X - _groundItemHeightAndWidth / 2, Y - _groundItemHeightAndWidth / 2, _groundItemHeightAndWidth, _groundItemHeightAndWidth));
-            OnModelUpdated();
-        }
 
+        public void CreateEntity(String? type, Double x, Double y)
+        {
+            if (type == null) return;
+
+            Entity? e = null;
+            switch (type)
+            {
+                case "lion":
+                    e = new Lion(x, y); break;
+                case "gazelle":
+                    e = new Gazelle(x, y); break;
+                case "flower":
+                    e = new Flower(x, y); break;
+                case "bush":
+                    e = new Bush(x, y); break;
+                case "tree":
+                    e = new Tree(x, y); break;
+                default: break;
+            }
+            switch (e)
+            {
+                case Animal a:
+                    Animals.Add(a); break;
+                case Plant p:
+                    Plants.Add(p); break;
+                default: break;
+            }
+            if (e != null)
+            {
+                Entities.Add(e);
+                OnEntityCreated(e);
+            }
+        }
 
         /// <summary>
         /// A model szerint ellenőrzni, hogy az adott út valid -e.
@@ -179,13 +184,13 @@ namespace CyberKnights_Szafari.Model
                 return false;
             }
             //Nem metszhet össze semmilyen ground itemmel
-            for(int i = 0; i < _parkGroundItems.Count; i++)
+            for(int i = 0; i < Entities.Count; i++)
             {
                 //Végigmegyünk az út pontjain, és megnézzük, hogy metszik-e az adott park elemet (négyzetesen TODO)
                 for (int j = 0; j < road.Points.Count; j++)
                 {
-                    if (_parkGroundItems[i].X<= road.Points[j].X && road.Points[j].X <= _parkGroundItems[i].X + _groundItemHeightAndWidth &&
-                        _parkGroundItems[i].Y <= road.Points[j].Y && road.Points[j].Y <= _parkGroundItems[i].Y + _groundItemHeightAndWidth)
+                    if (Entities[i].X<= road.Points[j].X && road.Points[j].X <= Entities[i].X + _groundItemHeightAndWidth &&
+                        Entities[i].Y <= road.Points[j].Y && road.Points[j].Y <= Entities[i].Y + _groundItemHeightAndWidth)
                     {
                         return false;
                     }

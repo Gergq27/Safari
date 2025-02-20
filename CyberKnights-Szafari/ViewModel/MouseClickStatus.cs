@@ -6,13 +6,7 @@
     public enum MouseClickStatus
     {
         None,
-        AddBush,
-        AddFlower1,
-        AddFlower2,
-        AddFlower3,
-        AddGrass,
-        AddTree,
-        AddWater,
+        PlaceEntity,
         RoadStart, //Kiválaszottuk, hogy utat szeretnénk rajzolni, és készen állunk arra, hogy elkezdjük a rajzolást
         RoadMove //Éppen rajzoljuk az utat
     }

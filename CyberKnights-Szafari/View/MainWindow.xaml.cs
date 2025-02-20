@@ -9,7 +9,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-namespace CyberKnights_Szafari
+namespace CyberKnights_Szafari.View
 {
     /// <summary>
     /// Interaction logic for MainWindow.xaml

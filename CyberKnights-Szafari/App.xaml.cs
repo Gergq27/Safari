@@ -1,5 +1,6 @@
 ﻿using CyberKnights_Szafari.Model;
 using CyberKnights_Szafari.ViewModel;
+using CyberKnights_Szafari.View;
 using Microsoft.Win32;
 using System.Configuration;
 using System.Data;
@@ -40,9 +41,9 @@ namespace CyberKnights_Szafari
             //DataContext binding
             _view = new MainWindow();
             _view.DataContext = _viewModel;
-            _view.palyaCanvas.MouseDown += MouseDownEventHandler;
-            _view.palyaCanvas.MouseUp += MouseUpEventHandler;
-            _view.palyaCanvas.MouseMove += MouseMoveEventHandler;
+            _view.GameCanvas.MouseDown += GameCanvasMouseDown;
+            _view.GameCanvas.MouseUp += GameCanvasMouseUp;
+            _view.GameCanvas.MouseMove += GameCanvasMouseMove;
 
             //Show the main window
             _view.Show();
@@ -51,35 +52,32 @@ namespace CyberKnights_Szafari
         #endregion
 
         #region EventHandlers
+
         /// <summary>
         /// Annak kezelése, hogy a játékos kattintott a pályára.
         /// </summary>
-        private void MouseDownEventHandler(object sender, MouseButtonEventArgs e)
+        private void GameCanvasMouseDown(object? sender, MouseButtonEventArgs e)
         {
-            Point clickPosition = e.GetPosition(_view.palyaCanvas);
+            Point clickPosition = e.GetPosition(_view.GameCanvas);
             _viewModel.MouseDownHandler(clickPosition.X, clickPosition.Y);
-            //Debug console
-            //Debug.WriteLine(e.GetPosition(mainWindow.palyaCanvas));
         }
+
         /// <summary>
         /// Annak kezelése, hogy a játékos elengedte az egeret.
         /// </summary>
-        private void MouseUpEventHandler(object sender, MouseButtonEventArgs e)
+        private void GameCanvasMouseUp(object? sender, MouseButtonEventArgs e)
         {
-            Point clickPosition = e.GetPosition(_view.palyaCanvas);
+            Point clickPosition = e.GetPosition(_view.GameCanvas);
             _viewModel.MouseUpHandler(clickPosition.X, clickPosition.Y);
-            //Debug console
-            Debug.WriteLine(e.GetPosition(_view.palyaCanvas));
         }
+
         /// <summary>
         /// Annak kezelése, hogy az egér mozgott.
         /// </summary>
-        private void MouseMoveEventHandler(object sender, MouseEventArgs e)
+        private void GameCanvasMouseMove(object? sender, MouseEventArgs e)
         {
-            Point clickPosition = e.GetPosition(_view.palyaCanvas);
+            Point clickPosition = e.GetPosition(_view.GameCanvas);
             _viewModel.MouseMoveHandler(clickPosition.X, clickPosition.Y);
-            //Debug console
-            //Debug.WriteLine(e.GetPosition(mainWindow.palyaCanvas));
         }
 
         /// <summary>
@@ -90,6 +88,7 @@ namespace CyberKnights_Szafari
             _viewModel.UpdateDisplay();
             MessageBox.Show("GAMELOST");
         }
+
         /// <summary>
         /// A modell eseménykezelője, amely akkor hívódik meg, amikor a játékos nyert.
         /// </summary>
