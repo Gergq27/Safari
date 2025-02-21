@@ -22,7 +22,6 @@ namespace CyberKnights_Szafari
         private MainWindow _view = null!;
         #endregion
 
-
         #region Constructor
         public App()
         {
@@ -41,9 +40,6 @@ namespace CyberKnights_Szafari
             //DataContext binding
             _view = new MainWindow();
             _view.DataContext = _viewModel;
-            _view.GameCanvas.MouseDown += GameCanvasMouseDown;
-            _view.GameCanvas.MouseUp += GameCanvasMouseUp;
-            _view.GameCanvas.MouseMove += GameCanvasMouseMove;
 
             //Show the main window
             _view.Show();
@@ -52,33 +48,6 @@ namespace CyberKnights_Szafari
         #endregion
 
         #region EventHandlers
-
-        /// <summary>
-        /// Annak kezelése, hogy a játékos kattintott a pályára.
-        /// </summary>
-        private void GameCanvasMouseDown(object? sender, MouseButtonEventArgs e)
-        {
-            Point clickPosition = e.GetPosition(_view.GameCanvas);
-            _viewModel.MouseDownHandler(clickPosition.X, clickPosition.Y);
-        }
-
-        /// <summary>
-        /// Annak kezelése, hogy a játékos elengedte az egeret.
-        /// </summary>
-        private void GameCanvasMouseUp(object? sender, MouseButtonEventArgs e)
-        {
-            Point clickPosition = e.GetPosition(_view.GameCanvas);
-            _viewModel.MouseUpHandler(clickPosition.X, clickPosition.Y);
-        }
-
-        /// <summary>
-        /// Annak kezelése, hogy az egér mozgott.
-        /// </summary>
-        private void GameCanvasMouseMove(object? sender, MouseEventArgs e)
-        {
-            Point clickPosition = e.GetPosition(_view.GameCanvas);
-            _viewModel.MouseMoveHandler(clickPosition.X, clickPosition.Y);
-        }
 
         /// <summary>
         /// A modell eseménykezelője, amely akkor hívódik meg, amikor a játékos vesztett.

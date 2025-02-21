@@ -14,6 +14,7 @@ using System.Threading.Tasks;
 using System.Windows.Input;
 using System.Net.Http.Headers;
 using CyberKnights_Szafari.Model.SafariEventArgs;
+using System.Windows.Controls;
 
 namespace CyberKnights_Szafari.ViewModel
 {
@@ -26,21 +27,19 @@ namespace CyberKnights_Szafari.ViewModel
         /// </summary>
         private SafariModel _model;
         /// <summary>
-        /// A játékban megjelenítendő képek listája.
+        /// A játékban tárolt egységek.
         /// </summary>
-        
-
         public ObservableCollection<DrawableEntity> Entities { get; set; } = new();
 
         /// <summary>
         /// Az utak listája.
         /// </summary>
         public ObservableCollection<RoadItem> RoadItems { get; set; } = new ObservableCollection<RoadItem>();
+
         /// <summary>
         /// Az egér kattintásának státusza.
         /// </summary>
         private MouseStatus _mouseStatus = new();
-
 
         /// <summary>
         /// Az út rajzolásának parancsa (igazából ez jelzi, hogy most majd út rajzolásra kerül sor)
@@ -51,6 +50,21 @@ namespace CyberKnights_Szafari.ViewModel
         /// Entity létrehozzásának parancsa
         /// </summary>
         public ICommand CreateEntityCommand { get; set; }
+
+        /// <summary>
+        /// Az egér lenyomásának parancsa
+        /// </summary>
+        public ICommand CanvasMouseDownCommand { get; set; }
+
+        /// <summary>
+        /// Az egér felengedésének parancsa
+        /// </summary>
+        public ICommand CanvasMouseUpCommand { get; set; }
+
+        /// <summary>
+        /// Az egér mozgatásának parancsa
+        /// </summary>
+        public ICommand CanvasMouseMoveCommand { get; set; }
 
         /// <summary>
         /// Ebben tároljuk a jelenleg rajzolt útnak a pontjait.
@@ -77,6 +91,9 @@ namespace CyberKnights_Szafari.ViewModel
             //Commandok
             DrawRoadCommand = new RelayCommand(DrawRoadCommandHandler!);
             CreateEntityCommand = new RelayCommand<String?>(CreateEntityHandler!);
+            CanvasMouseDownCommand = new RelayCommand<object>(MouseDownHandler!);
+            CanvasMouseUpCommand = new RelayCommand<object>(MouseUpHandler!);
+            CanvasMouseMoveCommand = new RelayCommand<object>(MouseMoveHandler!);
 
             //Frissítjük a nézetet
             CanvasRoadUpdate();
@@ -154,12 +171,126 @@ namespace CyberKnights_Szafari.ViewModel
             UpdateDisplay();
         }
 
+        /// <summary>
+        /// Az entitás létrehozásának parancs kezelője.
+        /// </summary>
+        /// <param name="type"></param>
         private void CreateEntityHandler(String? type)
         {
             if (type == null) return;
             _mouseStatus.status = MouseClickStatus.PlaceEntity;
             _mouseStatus.param = type;
         }
+
+        /// <summary>
+        /// Az egér lenyomásának parancs kezelője.
+        /// </summary>
+        private void MouseDownHandler(object e)
+        {
+            // Itt mindeféle egérkattintás kezelése történik
+            // Az aktuális egérkattintáshoz tartoózó művelet szerint el kell ágazni, majd a megfelelőt végrehajtani
+
+            if (e is MouseEventArgs me)
+            {
+                if (me.Source is Canvas canvas)
+                {
+                    int x = (int)me.GetPosition(canvas).X;
+                    int y = (int)me.GetPosition(canvas).Y;
+                    switch (_mouseStatus.status)
+                    {
+                        case MouseClickStatus.PlaceEntity:
+                            if (_mouseStatus.param != null)
+                                _model.CreateEntity(_mouseStatus.param, x, y);
+                            _mouseStatus.status = MouseClickStatus.None;
+                            _mouseStatus.param = null;
+                            break;
+                        case MouseClickStatus.RoadStart:
+                            //Innen kezdődik ez az aktuális út megrajzolása
+                            _actualRoadPoint.Clear();
+                            //Beletesszük talán a pontot
+                            MayAddPointToRoad(x, y);
+                            //Beállítjuk, hogy húzással a többi pontot is be tudjuk tenni
+                            _mouseStatus.status = MouseClickStatus.RoadMove;
+                            break;
+                        default:
+                            break;
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Az egér felengedésének parancs kezelője.
+        /// </summary>
+        private void MouseUpHandler(object e)
+        {
+            if (e is MouseEventArgs me)
+            {
+                if (me.Source is Canvas canvas)
+                {
+                    int x = (int)me.GetPosition(canvas).X;
+                    int y = (int)me.GetPosition(canvas).Y;
+
+                    switch (_mouseStatus.status)
+                    {
+                        case MouseClickStatus.RoadMove:
+                            //Az út rajzolásának befejezése
+                            MayAddPointToRoad(x, y);
+                            //TODO ??? !!! VALIDÁLNI KELLENE AZ UTAT HALÓÓÓ
+                            //Az út hozzáadása a modellhez
+                            List<Point> roadPoints = new List<Point>();
+                            for (int i = 0; i < _actualRoadPoint.Count; i++)
+                            {
+                                roadPoints.Add(new Point(_actualRoadPoint[i].X, _actualRoadPoint[i].Y));
+                            }
+                            //Most validálni kéne az utat, hogy az megfelelő-e
+                            if (_model.IsTheRoadValid(new Road(roadPoints)))
+                            {
+                                _model.AddRoad(new Road(roadPoints));
+                                _VMInfo = "Út hozzáadva";
+                            }
+                            else
+                            {
+                                _VMInfo = "Az út nem megfelelő";
+                            }
+                            //Az egérkattintás státuszának visszaállítása
+                            _mouseStatus.status = MouseClickStatus.None;
+                            //Az ideiglenes út törlése
+                            _actualRoadPoint.Clear();
+                            CanvasRoadUpdate();
+                            break;
+                        default:
+                            break;
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Az egér mozgatásának parancs kezelője.
+        /// </summary>
+        private void MouseMoveHandler(object e)
+        {
+            if (e is MouseEventArgs me)
+            {
+                if (me.Source is Canvas canvas)
+                {
+                    int x = (int)me.GetPosition(canvas).X;
+                    int y = (int)me.GetPosition(canvas).Y;
+                    switch (_mouseStatus.status)
+                    {
+                        case MouseClickStatus.RoadMove:
+                            //Az út rajzolásának folytatása
+                            MayAddPointToRoad(x, y);
+                            _VMInfo = "Út rajzolása...";
+                            break;
+                        default:
+                            break;
+                    }
+                }
+            }
+        }   
+        
 
         #endregion
 
@@ -240,85 +371,7 @@ namespace CyberKnights_Szafari.ViewModel
 
         #endregion
 
-        #region Mouse Events
-
-        public void MouseDownHandler(double x, double y)
-        {
-            // Itt mindeféle egérkattintás kezelése történik
-            // Az aktuális egérkattintáshoz tartoózó művelet szerint el kell ágazni, majd a megfelelőt végrehajtani
-
-            switch (_mouseStatus.status)
-            {
-                case MouseClickStatus.PlaceEntity:
-                    if (_mouseStatus.param != null)
-                        _model.CreateEntity(_mouseStatus.param, x, y);
-                    _mouseStatus.status = MouseClickStatus.None;
-                    _mouseStatus.param = null;
-                    break;
-                case MouseClickStatus.RoadStart:
-                    //Innen kezdődik ez az aktuális út megrajzolása
-                    _actualRoadPoint.Clear();
-                    //Beletesszük talán a pontot
-                    MayAddPointToRoad(x, y);
-                    //Beállítjuk, hogy húzással a többi pontot is be tudjuk tenni
-                    _mouseStatus.status = MouseClickStatus.RoadMove;
-                    break;
-                default:
-                    break;
-            }
-        }
-
-        public void MouseUpHandler(double x, double y)
-        {
-            switch (_mouseStatus.status)
-            {
-                case MouseClickStatus.RoadMove:
-                    //Az út rajzolásának befejezése
-                    MayAddPointToRoad(x, y);
-                    //TODO ??? !!! VALIDÁLNI KELLENE AZ UTAT HALÓÓÓ
-                    //Az út hozzáadása a modellhez
-                    List<Point> roadPoints = new List<Point>();
-                    for (int i = 0; i < _actualRoadPoint.Count; i++)
-                    {
-                        roadPoints.Add(new Point(_actualRoadPoint[i].X, _actualRoadPoint[i].Y));
-                    }
-                    //Most validálni kéne az utat, hogy az megfelelő-e
-                    if (_model.IsTheRoadValid(new Road(roadPoints)))
-                    {
-                        _model.AddRoad(new Road(roadPoints));
-                        _VMInfo = "Út hozzáadva";
-                    }
-                    else
-                    {
-                        _VMInfo = "Az út nem megfelelő";
-                    }
-                    //Az egérkattintás státuszának visszaállítása
-                    _mouseStatus.status = MouseClickStatus.None;
-                    //Az ideiglenes út törlése
-                    _actualRoadPoint.Clear();
-                    CanvasRoadUpdate();
-                    break;
-                default:
-                    break;
-            }
-        }
-
-        public void MouseMoveHandler(double x, double y)
-        {
-            switch (_mouseStatus.status)
-            {
-                case MouseClickStatus.RoadMove:
-                    //Az út rajzolásának folytatása
-                    MayAddPointToRoad(x, y);
-                    _VMInfo = "Út rajzolása...";
-                    break;
-                default:
-                    break;
-            }
-        }
-
-        #endregion
-
+ 
         #region Model Events
 
         private void Model_EntityCreated(Object? sender, EntityEventArgs e)

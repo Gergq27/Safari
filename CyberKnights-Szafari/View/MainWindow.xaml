@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
         xmlns:local="clr-namespace:CyberKnights_Szafari"
         mc:Ignorable="d"
         Title="Szafari_CyberKnights" Width="1100" Height="800" ResizeMode="CanResize" WindowStartupLocation="CenterScreen" MinHeight="100" MinWidth="150">
@@ -40,6 +41,23 @@
                 Background="LightGreen" 
                 Width="{Binding ParkWidth}"
                 Height="{Binding ParkHeight}">
+
+                <!-- Mouse events to Commands -->
+                <i:Interaction.Triggers>
+                    <i:EventTrigger EventName="MouseDown">
+                        <i:InvokeCommandAction Command="{Binding CanvasMouseDownCommand}" 
+                               PassEventArgsToCommand="True"/>
+                    </i:EventTrigger>
+                    <i:EventTrigger EventName="MouseUp">
+                        <i:InvokeCommandAction Command="{Binding CanvasMouseUpCommand}" 
+                                PassEventArgsToCommand="True"/>
+                    </i:EventTrigger>
+                    <i:EventTrigger EventName="MouseMove">
+                        <i:InvokeCommandAction Command="{Binding CanvasMouseMoveCommand}" 
+                                PassEventArgsToCommand="True"/>
+                    </i:EventTrigger>
+                </i:Interaction.Triggers>
+                
 
                 <!-- Roads -->
                 <ItemsControl ItemsSource="{Binding RoadItems}">
