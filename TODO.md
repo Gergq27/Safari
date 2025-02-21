@@ -21,4 +21,3 @@
 ## Tőke
 - ez még nem tudom, minek, de azt hiszem, könnyű kezelni
 - statusbaron kijelezzük, aztán kész
-fewewfef

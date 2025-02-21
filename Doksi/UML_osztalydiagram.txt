@@ -10,20 +10,25 @@ App::_model *-- SafariGameModel
 App::_viewModel *-- SafariViewModel
 
 class SafariGameModel {
-    - _dataAccess : ISafariDataAccess
+    - _timer : DispatcherTimer
+    + SafariGameModel(timer : DispatcherTimer)
     + Animals : Iterable<Animal> {private set; get}
-    + Plants : Iterable<Plants> {private set; get}
-    + Landmarks : Iterable<Landmarks> {private set; get}
+    + Plants : Iterable<Plant> {private set; get}
+    + Landmarks : Iterable<Landmark> {private set; get}
     + Jeeps : Iterable<Jeep> {private set; get}
-    + Roads : Iterable<Roads> {private set; get}
+    + Roads : Iterable<Road> {private set; get}
     + Difficulty : Difficulty {private set; get}
     + GameSpeed : Int32 {private set; get}
     + Time : TimeSpan {private set; get}
     + Money : Int32 {private set; get}
     + IsPaused : Bool {private set; get}
+    + PauseGame()
+    + ResumeGame()
+    + LoadGame(ISafariDataAccess dataAccess)
+    + SaveGame(ISafariDataAccess dataAccess)
 }
 
-SafariGameModel::_dataAccess *-- ISafariDataAccess
+SafariGameModel ..> ISafariDataAccess : uses
 SafariGameModel::Animals *-- Animal
 SafariGameModel::Plants *-- Plant
 SafariGameModel::Landmarks *-- Landmark
@@ -31,6 +36,7 @@ SafariGameModel::Difficulty *-- Difficulty
 
 class SafariViewModel {
     - _model : SafariGameModel
+    + SafariViewModel(model: SafariGameModel)
 }
 
 SafariViewModel::_model *-- SafariGameModel
