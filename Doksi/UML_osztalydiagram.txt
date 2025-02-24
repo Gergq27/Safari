@@ -11,7 +11,6 @@ App::_viewModel *-- SafariViewModel
 
 class SafariGameModel {
     - _timer : DispatcherTimer
-    + SafariGameModel(timer : DispatcherTimer)
     + Animals : Iterable<Animal> {private set; get}
     + Plants : Iterable<Plant> {private set; get}
     + Landmarks : Iterable<Landmark> {private set; get}
@@ -22,6 +21,7 @@ class SafariGameModel {
     + Time : TimeSpan {private set; get}
     + Money : Int32 {private set; get}
     + IsPaused : Bool {private set; get}
+    + SafariGameModel()
     + PauseGame()
     + ResumeGame()
     + LoadGame(ISafariDataAccess dataAccess)
@@ -54,10 +54,8 @@ class SafariFileAccess extends ISafariDataAccess {
 abstract Entity {
     + X : Double
     + Y : Double
-    + Widht : Double
-    + Height : Double
+    + Radius : Double
     + IsVisible : Bool
-    + {static} Name : String
 }
 
 abstract Animal extends Entity {
@@ -78,9 +76,17 @@ class Zebra extends Herbivore {}
 class Gazelle extends Herbivore {} 
 
 abstract Landmark extends Entity {}
-class Water extends Landmark {}
+class Water extends Landmark
+{
+    + Water(x,y : Double)
+    + Level : Int32
+}
 
-abstract Plant extends Entity {}
+abstract Plant extends Landmark
+{
+    + Plant(x,y : Double)
+    + Level : Int32
+}
 class Bush extends Plant {}
 class Grass extends Plant {}
 class Tree extends Plant {}
