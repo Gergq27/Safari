@@ -9,8 +9,9 @@ class App {
 App::_model *-- SafariGameModel
 App::_viewModel *-- SafariViewModel
 
-class SafariGameModel {
+class SafariGameModel extends ViewModelBase {
     - _timer : DispatcherTimer
+    - _dataAccess : ISafariDataAccess
     + Animals : Iterable<Animal> {private set; get}
     + Plants : Iterable<Plant> {private set; get}
     + Landmarks : Iterable<Landmark> {private set; get}
@@ -21,9 +22,22 @@ class SafariGameModel {
     + Time : TimeSpan {private set; get}
     + Money : Int32 {private set; get}
     + IsPaused : Bool {private set; get}
-    + SafariGameModel()
+    + ParkSize : Int32 {private set; get}
+
+    + EntityCreated<EntityEventArgs> : event
+    + EntityUpdated<EntityEventArgs> : event
+    + EntityDeleted<EntityEventArgs> : event
+    + AllEntityUpdated : event
+    + GameOver : event
+    + GameWon : event
+    + GameLoaded : event
+    + GameSaved : event
+    + Tick : event
+
+    + SafariGameModel(defaults : GameSettings, dataAccess : ISafariDataAccess)
     + PauseGame()
     + ResumeGame()
+    + TogglePause()
     + LoadGame(ISafariDataAccess dataAccess)
     + SaveGame(ISafariDataAccess dataAccess)
 }
@@ -36,7 +50,26 @@ SafariGameModel::Difficulty *-- Difficulty
 
 class SafariViewModel {
     - _model : SafariGameModel
+    + Time : TimeSpan {get;}
+    + Money : Int32 {get;}
+    + IsPaused : Bool {get;}
+    + ParkSize : Int32 {get;}
+
     + SafariViewModel(model: SafariGameModel)
+}
+
+interface INotifyPropertyChanged {}
+
+abstract ViewModelBase extends INotifyPropertyChanged {
+    # ViewModelBase()
+    + PropertyChanged : event
+    + OnPropertyChanged(propertyName : String)
+}
+
+class DrawableEntity extends ViewModelBase {
+    + e : Entity
+    + ImagePath : String
+    + GetImage() : String
 }
 
 SafariViewModel::_model *-- SafariGameModel
@@ -67,13 +100,29 @@ abstract Animal extends Entity {
     + Drink()
 }
 
-abstract Predator extends Animal {}
-abstract Herbivore extends Animal {}
+abstract Predator extends Animal {
+    + Animal(x, y, r : Double)
+}
 
-class Lion extends Predator {}
-class Leopard extends Predator {} 
-class Zebra extends Herbivore {} 
-class Gazelle extends Herbivore {} 
+abstract Herbivore extends Animal {
+    + Herbivore(x, y, r : Double)
+}
+
+class Lion extends Predator {
+    + Lion(x, y : Double)
+}
+
+class Leopard extends Predator {
+    + Predator(x, y, r : Double)
+}
+
+class Zebra extends Herbivore {
+    + Zebra(x, y, r : Double)
+} 
+
+class Gazelle extends Herbivore {
+    + Gazelle(x, y, r : Double)
+} 
 
 abstract Landmark extends Entity {}
 class Water extends Landmark
@@ -96,6 +145,18 @@ enum Difficulty {
     Easy
     Medium
     Hard
+}
+
+enum AnimalLifeStage {
+    Child
+    Adult
+    Dead
+}
+
+class GameSettings {
+    + Money : const Int32
+    + ParkSize : const Int32
+    + AnimalCount : const Int32
 }
 
 @enduml
