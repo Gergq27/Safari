@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1000">
+  <defs>
+    <style>
+      .cls-1 {
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .cls-1, .cls-2 {
+        fill: none;
+        stroke: #000;
+        stroke-width: 5px;
+      }
+
+      .cls-2 {
+        stroke-miterlimit: 10;
+      }
+    </style>
+  </defs>
+  <rect class="cls-1" x="245" y="261.62" width="790" height="476.75" rx="16.59" ry="16.59"/>
+  <rect class="cls-1" x="283" y="301.38" width="714" height="231"/>
+  <line class="cls-2" x1="298" y1="316.38" x2="982" y2="517.38"/>
+  <line class="cls-2" x1="299" y1="517.38" x2="985" y2="315.38"/>
+  <rect class="cls-1" x="296" y="567.38" width="331" height="56" rx="20.99" ry="20.99"/>
+  <rect class="cls-1" x="296" y="641.38" width="331" height="56" rx="20.99" ry="20.99"/>
+  <rect class="cls-1" x="650" y="567.38" width="331" height="56" rx="20.99" ry="20.99"/>
+  <rect class="cls-1" x="650" y="641.38" width="331" height="56" rx="20.99" ry="20.99"/>
+  <g>
+    <line class="cls-1" x1="342.42" y1="582.27" x2="551.92" y2="582.27"/>
+    <line class="cls-1" x1="342.42" y1="595.27" x2="499.42" y2="595.27"/>
+    <line class="cls-1" x1="342.42" y1="608.27" x2="523.42" y2="608.27"/>
+  </g>
+  <g>
+    <line class="cls-1" x1="342.42" y1="658.27" x2="551.92" y2="658.27"/>
+    <line class="cls-1" x1="342.42" y1="671.27" x2="499.42" y2="671.27"/>
+    <line class="cls-1" x1="342.42" y1="684.27" x2="523.42" y2="684.27"/>
+  </g>
+  <g>
+    <line class="cls-1" x1="695.42" y1="656.27" x2="904.92" y2="656.27"/>
+    <line class="cls-1" x1="695.42" y1="669.27" x2="852.42" y2="669.27"/>
+    <line class="cls-1" x1="695.42" y1="682.27" x2="876.42" y2="682.27"/>
+  </g>
+  <g>
+    <line class="cls-1" x1="695.42" y1="581.27" x2="904.92" y2="581.27"/>
+    <line class="cls-1" x1="695.42" y1="594.27" x2="852.42" y2="594.27"/>
+    <line class="cls-1" x1="695.42" y1="607.27" x2="876.42" y2="607.27"/>
+  </g>
+</svg>
