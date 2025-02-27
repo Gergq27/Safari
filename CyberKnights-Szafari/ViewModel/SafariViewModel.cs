@@ -1,7 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.Input;
 using CyberKnights_Szafari.Model;
 using CyberKnights_Szafari.Model.Road;
-using MaciLaci_WPF.ViewModel;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -12,22 +11,42 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Input;
-using System.Net.Http.Headers;
 using CyberKnights_Szafari.Model.SafariEventArgs;
 using System.Windows.Controls;
-using System.Windows.Media;
-using Microsoft.Win32;
+using System.Windows.Media; 
+using System.Windows;
+using Point = System.Drawing.Point;
 
 namespace CyberKnights_Szafari.ViewModel
 {
     public class SafariViewModel : ViewModelBase
     {
-        #region Fields
+        #region Private Fields
 
         /// <summary>
         /// A játék modellje.
         /// </summary>
         private SafariModel _model;
+
+        /// <summary>
+        /// Az egér kattintásának státusza.
+        /// </summary>
+        private MouseStatus _mouseStatus = new();
+
+        /// <summary>
+        /// Ebben tároljuk a jelenleg rajzolt útnak a pontjait.
+        /// </summary>
+        private List<Point> _actualRoadPoint = new List<Point>();
+
+        private string _VMInfo = "";
+
+        private ScaleTransform _canvasZoom = new(2, 2);
+        private TranslateTransform _canvasPan = new();
+
+        #endregion
+
+        #region Properties for View
+
         /// <summary>
         /// A játékban tárolt egységek.
         /// </summary>
@@ -36,12 +55,52 @@ namespace CyberKnights_Szafari.ViewModel
         /// <summary>
         /// Az utak listája.
         /// </summary>
-        public ObservableCollection<RoadItem> RoadItems { get; set; } = new ObservableCollection<RoadItem>();
+        public ObservableCollection<RoadItem> RoadItems { get; set; } = new();
 
         /// <summary>
-        /// Az egér kattintásának státusza.
+        /// A model információja szövegként fűzve.
         /// </summary>
-        private MouseStatus _mouseStatus = new();
+        public string ModelInfo => "ModelInfoBinding";
+
+        /// <summary>
+        /// A ViewModel információja szövegként fűzve.
+        /// </summary>
+        public string VWInfo
+        {
+            get => _VMInfo;
+            set
+            {
+                _VMInfo = value;
+                OnPropertyChanged(nameof(VWInfo));
+            }
+        }
+
+        public double ParkWidth => _model.ParkWidth;
+
+        public double ParkHeight => _model.ParkHeight;
+
+        /// <summary>
+        /// Cursor
+        /// </summary>
+        public Cursor MouseCursor => _mouseStatus.Cursor;
+
+        /// <summary>
+        /// A Canvas mozgatásához és nagyításához
+        /// </summary>
+        public TransformGroup CanvasRender
+        {
+            get
+            {
+                var transformGroup = new TransformGroup();
+                transformGroup.Children.Add(_canvasZoom);
+                transformGroup.Children.Add(_canvasPan);
+                return transformGroup;
+            }
+        }
+
+        #endregion
+
+        #region Commands
 
         /// <summary>
         /// Az út rajzolásának parancsa (igazából ez jelzi, hogy most majd út rajzolásra kerül sor)
@@ -71,17 +130,12 @@ namespace CyberKnights_Szafari.ViewModel
         /// <summary>
         /// Az egér görgő parancsa
         /// </summary>
-        public ICommand MouseWheelCommand { get; set; }
-
-        public ICommand ViewBoxMouseMoveCommand { get; set; }
+        public ICommand CanvasMouseWheelCommand { get; set; }
 
         /// <summary>
-        /// Ebben tároljuk a jelenleg rajzolt útnak a pontjait.
+        /// Parancs az alapértelmezett zoom visszaálljtáshoz
         /// </summary>
-        private List<Point> _actualRoadPoint = new List<Point>();
-
-
-        private string _VMInfo = "";
+        public ICommand DefaultZoomCommand { get; set; }
 
         #endregion
 
@@ -103,8 +157,8 @@ namespace CyberKnights_Szafari.ViewModel
             CanvasMouseDownCommand = new RelayCommand<object>(MouseDownHandler!);
             CanvasMouseUpCommand = new RelayCommand<object>(MouseUpHandler!);
             CanvasMouseMoveCommand = new RelayCommand<object>(MouseMoveHandler!);
-            MouseWheelCommand = new RelayCommand<object>(MouseWheelHandler!);
-            ViewBoxMouseMoveCommand = new RelayCommand<object>(ViewBoxMouseMoveHandler!);
+            CanvasMouseWheelCommand = new RelayCommand<object>(MouseWheelHandler!);
+            DefaultZoomCommand = new RelayCommand(DefaultZoomHandler!);
 
             //Frissítjük a nézetet
             CanvasRoadUpdate();
@@ -112,66 +166,8 @@ namespace CyberKnights_Szafari.ViewModel
         }
         #endregion
 
-        #region Properties
-        /// <summary>
-        /// A model információja szövegként fűzve.
-        /// </summary>
-        public string ModelInfo
-        {
-            get
-            {
-                return "ModelInfoBinding";
-            }
-        }
-        /// <summary>
-        /// A ViewModel információja szövegként fűzve.
-        /// </summary>
-        public string VWInfo
-        {
-            get
-            {
-                return _VMInfo;
-            }
-            set
-            {
-                _VMInfo = value;
-                OnPropertyChanged(nameof(VWInfo));
-            }
-        }
+        #region Model Event Handlers
 
-        public double ParkWidth
-        {
-            get
-            {
-                return _model.ParkWidth;
-            }
-        }
-        public double ParkHeight
-        {
-            get
-            {
-                return _model.ParkHeight;
-            }
-        }
-
-        public ScaleTransform CanvasZoom { set; get; } = new(2, 2);
-        public TranslateTransform CanvasPan { set; get; } = new();
-        public TransformGroup CanvasRender
-        {
-            get
-            {
-                var transformGroup = new TransformGroup();
-                transformGroup.Children.Add(CanvasZoom);
-                transformGroup.Children.Add(CanvasPan);
-                return transformGroup;
-            }
-        }
-
-        public Cursor MouseCursor => _mouseStatus.Cursor;
-
-        #endregion
-
-        #region EventHandlers
         /// <summary>
         /// A modell eseménykezelője, amely akkor hívódik meg, amikor a játéktér frissült.
         /// </summary>
@@ -181,9 +177,15 @@ namespace CyberKnights_Szafari.ViewModel
             CanvasRoadUpdate();
         }
 
+        private void Model_EntityCreated(Object? sender, EntityEventArgs e)
+        {
+            Entities.Add(new DrawableEntity(e.e));
+            // Debug.WriteLine("Entity Created!");
+        }
+
         #endregion
 
-        #region CommandMethods
+        #region Command Methods
 
         /// <summary>
         /// Az út rajzolás parancs kezelője.
@@ -209,6 +211,17 @@ namespace CyberKnights_Szafari.ViewModel
             OnPropertyChanged(nameof(MouseCursor));
         }
 
+        private void DefaultZoomHandler()
+        {
+            _canvasPan.X = _canvasPan.Y = 0;
+            _canvasZoom.ScaleX = _canvasZoom.ScaleY = 2;
+            OnPropertyChanged(nameof(CanvasRender));
+        }
+
+        #endregion
+
+        #region Mouse Command Methods
+
         /// <summary>
         /// Az egér lenyomásának parancs kezelője.
         /// </summary>
@@ -221,8 +234,8 @@ namespace CyberKnights_Szafari.ViewModel
             {
                 if (me.Source is Canvas canvas)
                 {
-                    int x = (int)me.GetPosition(canvas).X;
-                    int y = (int)me.GetPosition(canvas).Y;
+                    double x = me.GetPosition(canvas).X;
+                    double y = me.GetPosition(canvas).Y;
                     switch (_mouseStatus.status)
                     {
                         case MouseClickStatus.None:
@@ -259,10 +272,11 @@ namespace CyberKnights_Szafari.ViewModel
         {
             if (e is MouseEventArgs me)
             {
+                Debug.WriteLine(me.Source.ToString());
                 if (me.Source is Canvas canvas)
                 {
-                    int x = (int)me.GetPosition(canvas).X;
-                    int y = (int)me.GetPosition(canvas).Y;
+                    double x = me.GetPosition(canvas).X;
+                    double y = me.GetPosition(canvas).Y;
 
                     switch (_mouseStatus.status)
                     {
@@ -300,6 +314,7 @@ namespace CyberKnights_Szafari.ViewModel
                             break;
                     }
                 }
+
                 OnPropertyChanged(nameof(MouseCursor));
             }
         }
@@ -313,8 +328,8 @@ namespace CyberKnights_Szafari.ViewModel
             {
                 if (me.Source is Canvas canvas)
                 {
-                    int x = (int)me.GetPosition(canvas).X;
-                    int y = (int)me.GetPosition(canvas).Y;
+                    double x = me.GetPosition(canvas).X;
+                    double y = me.GetPosition(canvas).Y;
                     switch (_mouseStatus.status)
                     {
                         case MouseClickStatus.RoadMove:
@@ -322,8 +337,21 @@ namespace CyberKnights_Szafari.ViewModel
                             MayAddPointToRoad(x, y);
                             _VMInfo = "Út rajzolása...";
                             break;
+                        case MouseClickStatus.Panning:
+                            _canvasPan.X -= _mouseStatus.poz.Item1 - x;
+                            _canvasPan.Y -= _mouseStatus.poz.Item2 - y;
+                            OnPropertyChanged(nameof(CanvasRender));
+                            break;
                         default:
                             break;
+                    }
+                }
+                else if (me.Source is FrameworkElement fe)
+                {
+                    if (_mouseStatus.status == MouseClickStatus.Panning)
+                    {
+                        _mouseStatus.status = MouseClickStatus.None;
+                        OnPropertyChanged(nameof(MouseCursor));
                     }
                 }
             }
@@ -333,44 +361,17 @@ namespace CyberKnights_Szafari.ViewModel
         {
             if (e is MouseWheelEventArgs me)
             {
-                double zoomFactor = Math.Clamp(CanvasZoom.ScaleX * (me.Delta > 0 ? 1.1 : 0.9), 0.2, 5);
-                CanvasZoom.ScaleX = zoomFactor;
-                CanvasZoom.ScaleY = zoomFactor;
+                double zoomFactor = Math.Clamp(_canvasZoom.ScaleX * (me.Delta > 0 ? 1.1 : 0.9), 0.2, 5);
+                _canvasZoom.ScaleX = zoomFactor;
+                _canvasZoom.ScaleY = zoomFactor;
                 // Debug.WriteLine(CanvasZoom.ScaleX);
                 OnPropertyChanged(nameof(CanvasRender));
-            }
-        }
-
-        private void ViewBoxMouseMoveHandler(object? e)
-        {
-            if (e is MouseEventArgs me)
-            {
-                if (me.Source is Panel panel)
-                { 
-                    Double x = me.GetPosition(panel).X;
-                    Double y = me.GetPosition(panel).Y;
-                    switch (_mouseStatus.status)
-                    {
-                        case MouseClickStatus.Panning:
-                            CanvasPan.X -= _mouseStatus.poz.Item1 - x;
-                            CanvasPan.Y -= _mouseStatus.poz.Item2 - y;
-                            OnPropertyChanged(nameof(CanvasRender));
-                            break;
-                        default:
-                            break;
-                    }
-                }
             }
         }
 
         #endregion
 
         #region PrivateMethods
-
-        /// <summary>
-        /// A játéktér elemeinek pozícióját és tartalmát frissítő metódus.
-        /// </summary>
-
 
         /// <summary>
         /// Az út kirajzolásának frissítése a modell adatai alapján.
@@ -439,16 +440,6 @@ namespace CyberKnights_Szafari.ViewModel
             OnPropertyChanged(nameof(VWInfo));
             OnPropertyChanged(nameof(RoadItems));
             OnPropertyChanged(nameof(MouseCursor));
-        }
-
-        #endregion
-
-        #region Model Events
-
-        private void Model_EntityCreated(Object? sender, EntityEventArgs e)
-        {
-            Entities.Add(new DrawableEntity(e.e));
-            // Debug.WriteLine("Entity Created!");
         }
 
         #endregion

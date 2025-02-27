@@ -8,7 +8,7 @@
         mc:Ignorable="d"
         Title="Szafari_CyberKnights" Width="1100" Height="800" ResizeMode="CanResize" WindowStartupLocation="CenterScreen" MinHeight="100" MinWidth="150">
     <Grid 
-        Background="DarkGreen">
+        >
 
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="20"/>
@@ -28,87 +28,83 @@
         </Grid.RowDefinitions>
         
         <!-- Safari Park -->
-        <Viewbox
+        <Border
             Grid.Column="0" Grid.ColumnSpan="5"
             Grid.Row="0" Grid.RowSpan="6"
-            Stretch="Uniform">
+            Background="DarkGreen">
+
+            <!-- Mouse events to Commands -->
             <i:Interaction.Triggers>
+                <i:EventTrigger EventName="MouseDown">
+                    <i:InvokeCommandAction Command="{Binding CanvasMouseDownCommand}" 
+                        PassEventArgsToCommand="True"/>
+                </i:EventTrigger>
+                <i:EventTrigger EventName="MouseUp">
+                    <i:InvokeCommandAction Command="{Binding CanvasMouseUpCommand}" 
+                        PassEventArgsToCommand="True"/>
+                </i:EventTrigger>
                 <i:EventTrigger EventName="MouseMove">
-                    <i:InvokeCommandAction Command="{Binding ViewBoxMouseMoveCommand}" 
+                    <i:InvokeCommandAction Command="{Binding CanvasMouseMoveCommand}" 
+                        PassEventArgsToCommand="True"/>
+                </i:EventTrigger>
+                <i:EventTrigger EventName="PreviewMouseWheel">
+                    <i:InvokeCommandAction Command="{Binding CanvasMouseWheelCommand}" 
                         PassEventArgsToCommand="True"/>
                 </i:EventTrigger>
             </i:Interaction.Triggers>
+            
+            <Viewbox            
+                Stretch="Uniform">
+                <Canvas 
+                    x:Name="GameCanvas"
+                    ClipToBounds="True" 
+                    Background="LightGreen" 
+                    Width="{Binding ParkWidth}"
+                    Height="{Binding ParkHeight}"
+                    RenderTransform="{Binding CanvasRender}"
+                    RenderTransformOrigin="0.5,0.5"
+                    Cursor="{Binding MouseCursor}">
 
-            <Canvas 
-                x:Name="GameCanvas"
-                ClipToBounds="True" 
-                Background="LightGreen" 
-                Width="{Binding ParkWidth}"
-                Height="{Binding ParkHeight}"
-                RenderTransform="{Binding CanvasRender}"
-                RenderTransformOrigin="0.5,0.5"
-                Cursor="{Binding MouseCursor}">
+                    <!-- Roads -->
+                    <ItemsControl ItemsSource="{Binding RoadItems}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Line X1="{Binding X1}" Y1="{Binding Y1}"
+                                    X2="{Binding X2}" Y2="{Binding Y2}"
+                                    Stroke="DarkGray" StrokeThickness="7"
+                                    StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
 
-                <!-- Mouse events to Commands -->
-                <i:Interaction.Triggers>
-                    <i:EventTrigger EventName="MouseDown">
-                        <i:InvokeCommandAction Command="{Binding CanvasMouseDownCommand}" 
-                               PassEventArgsToCommand="True"/>
-                    </i:EventTrigger>
-                    <i:EventTrigger EventName="MouseUp">
-                        <i:InvokeCommandAction Command="{Binding CanvasMouseUpCommand}" 
-                                PassEventArgsToCommand="True"/>
-                    </i:EventTrigger>
-                    <i:EventTrigger EventName="MouseMove">
-                        <i:InvokeCommandAction Command="{Binding CanvasMouseMoveCommand}" 
-                                PassEventArgsToCommand="True"/>
-                    </i:EventTrigger>
-                    <i:EventTrigger EventName="PreviewMouseWheel">
-                        <i:InvokeCommandAction Command="{Binding MouseWheelCommand}" 
-                                PassEventArgsToCommand="True"/>
-                    </i:EventTrigger>
-                </i:Interaction.Triggers>
-
-
-                <!-- Roads -->
-                <ItemsControl ItemsSource="{Binding RoadItems}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <Canvas />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Line X1="{Binding X1}" Y1="{Binding Y1}"
-                                X2="{Binding X2}" Y2="{Binding Y2}"
-                                Stroke="DarkGray" StrokeThickness="7"
-                                StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-
-                <!-- Entities -->
-                <ItemsControl ItemsSource="{Binding Entities}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <Canvas />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemContainerStyle>
-                        <Style>
-                            <Setter Property="Canvas.Left" Value="{Binding X}"/>
-                            <Setter Property="Canvas.Top" Value="{Binding Y}"/>
-                            <Setter Property="Canvas.ZIndex" Value="{Binding Y}"/>
-                        </Style>
-                    </ItemsControl.ItemContainerStyle>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Image Source="{Binding ImagePath}" Width="{Binding Width}" Height="{Binding Height}"/>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </Canvas>
-        </Viewbox>
+                    <!-- Entities -->
+                    <ItemsControl ItemsSource="{Binding Entities}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemContainerStyle>
+                            <Style>
+                                <Setter Property="Canvas.Left" Value="{Binding X}"/>
+                                <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+                                <Setter Property="Canvas.ZIndex" Value="{Binding Y}"/>
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Image Source="{Binding ImagePath}" Width="{Binding Width}" Height="{Binding Height}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Canvas>
+            </Viewbox>
+        </Border>
 
         <!-- Game Menu -->
         <StackPanel
@@ -116,10 +112,7 @@
             Grid.Column="1"
             Background="LightGray"
             Orientation="Horizontal">
-            <Label
-                VerticalAlignment="Center">
-                Menu Items...
-            </Label>
+            <Button Content="Defult Zoom" Command="{Binding DefaultZoomCommand}"/>
         </StackPanel>
         
         <!-- Minimap -->
