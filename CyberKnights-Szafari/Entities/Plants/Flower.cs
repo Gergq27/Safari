@@ -8,6 +8,6 @@ namespace CyberKnights_Szafari.Entities.Plants
 {
     public class Flower : Plant
     {
-        public Flower(Double x, Double y) : base(x, y, 50, 50, "Flower") { }
+        public Flower(Double x, Double y) : base(x, y, 25, 100) { }
     }
 }

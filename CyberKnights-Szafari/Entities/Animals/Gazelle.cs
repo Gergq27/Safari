@@ -8,6 +8,6 @@ namespace CyberKnights_Szafari.Entities.Animals
 {
     public class Gazelle : Herbivore
     {
-        public Gazelle(Double x, Double y) : base(x, y, 50, 50, "Gazelle") { }
+        public Gazelle(Double x, Double y) : base(x, y, 25) { }
     }
 }

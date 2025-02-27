@@ -15,6 +15,8 @@ using System.Windows.Input;
 using System.Net.Http.Headers;
 using CyberKnights_Szafari.Model.SafariEventArgs;
 using System.Windows.Controls;
+using System.Windows.Media;
+using Microsoft.Win32;
 
 namespace CyberKnights_Szafari.ViewModel
 {
@@ -67,6 +69,13 @@ namespace CyberKnights_Szafari.ViewModel
         public ICommand CanvasMouseMoveCommand { get; set; }
 
         /// <summary>
+        /// Az egér görgő parancsa
+        /// </summary>
+        public ICommand MouseWheelCommand { get; set; }
+
+        public ICommand ViewBoxMouseMoveCommand { get; set; }
+
+        /// <summary>
         /// Ebben tároljuk a jelenleg rajzolt útnak a pontjait.
         /// </summary>
         private List<Point> _actualRoadPoint = new List<Point>();
@@ -94,6 +103,8 @@ namespace CyberKnights_Szafari.ViewModel
             CanvasMouseDownCommand = new RelayCommand<object>(MouseDownHandler!);
             CanvasMouseUpCommand = new RelayCommand<object>(MouseUpHandler!);
             CanvasMouseMoveCommand = new RelayCommand<object>(MouseMoveHandler!);
+            MouseWheelCommand = new RelayCommand<object>(MouseWheelHandler!);
+            ViewBoxMouseMoveCommand = new RelayCommand<object>(ViewBoxMouseMoveHandler!);
 
             //Frissítjük a nézetet
             CanvasRoadUpdate();
@@ -143,6 +154,21 @@ namespace CyberKnights_Szafari.ViewModel
             }
         }
 
+        public ScaleTransform CanvasZoom { set; get; } = new(2, 2);
+        public TranslateTransform CanvasPan { set; get; } = new();
+        public TransformGroup CanvasRender
+        {
+            get
+            {
+                var transformGroup = new TransformGroup();
+                transformGroup.Children.Add(CanvasZoom);
+                transformGroup.Children.Add(CanvasPan);
+                return transformGroup;
+            }
+        }
+
+        public Cursor MouseCursor => _mouseStatus.Cursor;
+
         #endregion
 
         #region EventHandlers
@@ -168,7 +194,7 @@ namespace CyberKnights_Szafari.ViewModel
             _mouseStatus.status = MouseClickStatus.RoadStart;
             //VMkijezlés
             VWInfo = "Út rajzolása";
-            UpdateDisplay();
+            UpdateDisplay(); 
         }
 
         /// <summary>
@@ -180,6 +206,7 @@ namespace CyberKnights_Szafari.ViewModel
             if (type == null) return;
             _mouseStatus.status = MouseClickStatus.PlaceEntity;
             _mouseStatus.param = type;
+            OnPropertyChanged(nameof(MouseCursor));
         }
 
         /// <summary>
@@ -198,6 +225,10 @@ namespace CyberKnights_Szafari.ViewModel
                     int y = (int)me.GetPosition(canvas).Y;
                     switch (_mouseStatus.status)
                     {
+                        case MouseClickStatus.None:
+                            _mouseStatus.status = MouseClickStatus.Panning;
+                            _mouseStatus.poz = (x, y);
+                            break;
                         case MouseClickStatus.PlaceEntity:
                             if (_mouseStatus.param != null)
                                 _model.CreateEntity(_mouseStatus.param, x, y);
@@ -215,6 +246,8 @@ namespace CyberKnights_Szafari.ViewModel
                         default:
                             break;
                     }
+
+                    OnPropertyChanged(nameof(MouseCursor));
                 }
             }
         }
@@ -259,10 +292,15 @@ namespace CyberKnights_Szafari.ViewModel
                             _actualRoadPoint.Clear();
                             CanvasRoadUpdate();
                             break;
+                        case MouseClickStatus.Panning:
+                            _mouseStatus.status = MouseClickStatus.None;
+                            OnPropertyChanged(nameof(MouseCursor));
+                            break;
                         default:
                             break;
                     }
                 }
+                OnPropertyChanged(nameof(MouseCursor));
             }
         }
 
@@ -289,8 +327,41 @@ namespace CyberKnights_Szafari.ViewModel
                     }
                 }
             }
-        }   
+        }
         
+        private void MouseWheelHandler(object e)
+        {
+            if (e is MouseWheelEventArgs me)
+            {
+                double zoomFactor = Math.Clamp(CanvasZoom.ScaleX * (me.Delta > 0 ? 1.1 : 0.9), 0.2, 5);
+                CanvasZoom.ScaleX = zoomFactor;
+                CanvasZoom.ScaleY = zoomFactor;
+                // Debug.WriteLine(CanvasZoom.ScaleX);
+                OnPropertyChanged(nameof(CanvasRender));
+            }
+        }
+
+        private void ViewBoxMouseMoveHandler(object? e)
+        {
+            if (e is MouseEventArgs me)
+            {
+                if (me.Source is Panel panel)
+                { 
+                    Double x = me.GetPosition(panel).X;
+                    Double y = me.GetPosition(panel).Y;
+                    switch (_mouseStatus.status)
+                    {
+                        case MouseClickStatus.Panning:
+                            CanvasPan.X -= _mouseStatus.poz.Item1 - x;
+                            CanvasPan.Y -= _mouseStatus.poz.Item2 - y;
+                            OnPropertyChanged(nameof(CanvasRender));
+                            break;
+                        default:
+                            break;
+                    }
+                }
+            }
+        }
 
         #endregion
 
@@ -367,17 +438,17 @@ namespace CyberKnights_Szafari.ViewModel
             OnPropertyChanged(nameof(ModelInfo));
             OnPropertyChanged(nameof(VWInfo));
             OnPropertyChanged(nameof(RoadItems));
+            OnPropertyChanged(nameof(MouseCursor));
         }
 
         #endregion
 
- 
         #region Model Events
 
         private void Model_EntityCreated(Object? sender, EntityEventArgs e)
         {
             Entities.Add(new DrawableEntity(e.e));
-            Debug.WriteLine("Entity Created!");
+            // Debug.WriteLine("Entity Created!");
         }
 
         #endregion

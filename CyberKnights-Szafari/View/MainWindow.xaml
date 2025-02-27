@@ -28,19 +28,26 @@
         </Grid.RowDefinitions>
         
         <!-- Safari Park -->
-        <ScrollViewer
+        <Viewbox
             Grid.Column="0" Grid.ColumnSpan="5"
             Grid.Row="0" Grid.RowSpan="6"
-            
-            HorizontalScrollBarVisibility="Auto" 
-            VerticalScrollBarVisibility="Auto">
+            Stretch="Uniform">
+            <i:Interaction.Triggers>
+                <i:EventTrigger EventName="MouseMove">
+                    <i:InvokeCommandAction Command="{Binding ViewBoxMouseMoveCommand}" 
+                        PassEventArgsToCommand="True"/>
+                </i:EventTrigger>
+            </i:Interaction.Triggers>
 
             <Canvas 
                 x:Name="GameCanvas"
                 ClipToBounds="True" 
                 Background="LightGreen" 
                 Width="{Binding ParkWidth}"
-                Height="{Binding ParkHeight}">
+                Height="{Binding ParkHeight}"
+                RenderTransform="{Binding CanvasRender}"
+                RenderTransformOrigin="0.5,0.5"
+                Cursor="{Binding MouseCursor}">
 
                 <!-- Mouse events to Commands -->
                 <i:Interaction.Triggers>
@@ -56,8 +63,12 @@
                         <i:InvokeCommandAction Command="{Binding CanvasMouseMoveCommand}" 
                                 PassEventArgsToCommand="True"/>
                     </i:EventTrigger>
+                    <i:EventTrigger EventName="PreviewMouseWheel">
+                        <i:InvokeCommandAction Command="{Binding MouseWheelCommand}" 
+                                PassEventArgsToCommand="True"/>
+                    </i:EventTrigger>
                 </i:Interaction.Triggers>
-                
+
 
                 <!-- Roads -->
                 <ItemsControl ItemsSource="{Binding RoadItems}">
@@ -71,7 +82,7 @@
                             <Line X1="{Binding X1}" Y1="{Binding Y1}"
                                 X2="{Binding X2}" Y2="{Binding Y2}"
                                 Stroke="DarkGray" StrokeThickness="7"
-                                StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>     
+                                StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -96,10 +107,9 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-
             </Canvas>
-        </ScrollViewer>
-        
+        </Viewbox>
+
         <!-- Game Menu -->
         <StackPanel
             Grid.Row="1"

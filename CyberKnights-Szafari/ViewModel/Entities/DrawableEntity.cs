@@ -22,8 +22,8 @@ namespace CyberKnights_Szafari.ViewModel
 
         public Double X => e.X;
         public Double Y => e.Y;
-        public Double Width => e.Width;
-        public Double Height => e.Height;
+        public Double Width => e.Radius * 2;
+        public Double Height => e.Radius * 2;
 
         public static String GetImage(Entity e)
         {

@@ -10,19 +10,15 @@ namespace CyberKnights_Szafari.Entities
     {
         public Double X { protected set; get; }
         public Double Y { protected set; get; }
-        public Int32 Width { protected set; get; }
-        public Int32 Height { protected set; get; }
-        public String Name { init; get; }
+        public Int32 Radius { protected set; get; }
         public bool IsVisible { get; set; }
 
-        protected Entity(Double x, Double y, int width, int height, string name)
+        protected Entity(Double x, Double y, int r)
         {
-            Width = width;
-            Height = height;
+            Radius = r;
             // Place entity to the middle
-            X = x - width / 2;
-            Y = y - height / 2;
-            Name = name;
+            X = x - r / 2;
+            Y = y - r / 2;
             IsVisible = true;
         }
     }

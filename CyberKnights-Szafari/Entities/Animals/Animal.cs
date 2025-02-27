@@ -11,7 +11,7 @@ namespace CyberKnights_Szafari.Entities.Animals
         public Int32 Age;
         public Int32 Hunger;
 
-        protected Animal(Double x, Double y, int width, int height, string name) : base(x, y, width, height, name)
+        protected Animal(Double x, Double y, int r) : base(x, y, r)
         {
             Age = 0;
             Hunger = 0;

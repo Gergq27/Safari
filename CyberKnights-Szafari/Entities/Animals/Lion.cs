@@ -8,6 +8,6 @@ namespace CyberKnights_Szafari.Entities.Animals
 {
     public class Lion : Predator
     {
-        public Lion(Double x, Double y) : base(x, y, 50, 50, "Lion") { }
+        public Lion(Double x, Double y) : base(x, y, 25) { }
     }
 }

@@ -24,8 +24,4 @@
     <Resource Include="Assets\Images\water.png" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Entities\Landmarks\" />
-  </ItemGroup>
-
 </Project>
