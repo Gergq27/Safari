@@ -1,0 +1,10 @@
+1. Mese a feladatról [Bagladi]
+2. Keretrendszer ismertetése [Dockál]
+3. Használati esetek diagram [Halasi]
+4. Osztálydiagram [Bagladi]
+5. Felületterv [Dockál]
+6. Felhasználói történetek [Halasi] 
+7. Megvalósíthatósági terv [??]
+8. Funkcionális specifikáció [??]
+9. Nem funkcionális specifikáció [??]
+ 
