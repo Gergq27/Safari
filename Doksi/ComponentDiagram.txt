@@ -1,0 +1,19 @@
+@startuml
+
+component "App" {
+    [MainWindow] as View
+    [SafariViewModel] as ViewModel
+    [SafariGameModel] as Model
+}
+
+
+View --> ViewModel : Data Binding
+
+ViewModel --> Model : Uses
+
+Model ..> "ISafariDataAccess" : Uses
+
+component "SafariFileAccess" as DataAccess
+DataAccess ..|> "ISafariDataAccess" : Implements
+
+@enduml
