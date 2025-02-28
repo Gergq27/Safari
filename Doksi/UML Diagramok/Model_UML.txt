@@ -1,0 +1,168 @@
+@startuml
+
+class SafariModel {
+  - _timer : DispatcherTimer
+  - _dataAccess : ISafariDataAccess
+  + Entities : Iterable<Entity> {private set; get}
+  + Jeeps : Iterable<Jeep> {private set; get}
+  + Roads : Iterable<Road> {private set; get}
+  + Difficulty : Difficulty {private set; get}
+  + GameSpeed : Int32 {private set; get}
+  + Time : TimeSpan {private set; get}
+  + Money : Int32 {private set; get}
+  + IsPaused : Bool {private set; get}
+  + ParkSize : Int32 {private set; get}
+
+  + EntityCreated<EntityEventArgs> : event
+  + EntityUpdated<EntityEventArgs> : event
+  + EntityDeleted<EntityEventArgs> : event
+  + AllEntityUpdated : event
+  + JeepStarted : event
+  + JeepReturned : event
+  + NewVisitorArrived : event
+  + GameOver : event
+  + GameWon : event
+  + GameLoaded : event
+  + GameSaved : event
+  + Tick : event
+
+  - IsGameOver() : Bool
+  - TickEventHandler()
+  - IsRoadValid(r : Road) : Bool
+  - AddRoad()
+  - AddJeep()
+  - AddVisitor()
+  
+  + SafariGameModel(defaults : GameSettings, dataAccess : ISafariDataAccess)
+  + PauseGame()
+  + ResumeGame()
+  + TogglePause()
+  + CreateEntity()
+  + LoadGame(ISafariDataAccess dataAccess)
+  + SaveGame(ISafariDataAccess dataAccess)
+  + FindClosestEntityType(e : Entity)
+}
+
+SafariModel ..> ISafariDataAccess : uses
+SafariModel::Entities o-- Entity
+SafariModel::Jeeps o-- Jeep
+SafariModel::Roads o-- Road
+
+interface ISafariDataAccess {
+  + Load()
+  + Save()
+}
+
+class SafariFileAccess extends ISafariDataAccess {
+  + Load()
+  + Save()
+}
+
+class Road {
+  - _points : List<Point>
+  + Points : List<Point>
+  + Road()
+}
+
+abstract Entity {
+  + X : Double { protected set; get; }
+  + Y : Double { protected set; get; }
+  + Radius : Double { protected set; get; }
+  + IsVisible : Bool { get; set; }
+  # Entity(x, y : Double, r : Int32)
+}
+
+class Jeep extends Entity {
+  + State : JeepStart
+  + CurrentRoad : Road
+  + CurrentLocation : Point
+  + Visitors : Int32
+  + Jeep()
+  + StartJourney()
+  + EmptyVisitors()
+}
+
+abstract Animal extends Entity {
+  - _hungerRate : Int32
+  + Age : Int32
+  + Hunger : Int32
+  + Thirst : Int32
+  + Action : AnimalState
+  + LifeStage : AnimalLifeStage
+  + Animal(x, y, r : Double)
+  + UpdateState()
+}
+
+abstract Predator extends Animal {
+  # Predator(x, y, r : Double)
+  + CurrentPrey : Herbivore?
+}
+
+abstract Herbivore extends Animal {
+  # Herbivore(x, y, r : Double)
+}
+
+class Lion extends Predator {
+  + Lion(x, y : Double)
+}
+
+class Leopard extends Predator {
+  + Leopard(x, y, r : Double)
+}
+
+class Zebra extends Herbivore {
+  + Zebra(x, y, r : Double)
+}
+
+class Gazelle extends Herbivore {
+  + Gazelle(x, y, r : Double)
+}
+
+abstract Landmark extends Entity {
+  # Landmark(x, y, r : Double)
+}
+
+class WaterSource extends Landmark
+{
+  + WaterSource(x,y : Double)
+  + Level : Int32 { private set; get; }
+  + Capacity : Int32 { private init; get; }
+}
+
+abstract Plant extends Landmark
+{
+  + Plant(x,y : Double)
+  + Level : Int32
+}
+
+class Bush extends Plant {
+  + Bush(x, y, r : Double, l : Int32)
+}
+
+class Grass extends Plant {
+  + Grass(x, y, r : Double, l : Int32)
+}
+
+class Tree extends Plant {
+  + Tree(x, y, r : Double, l : Int32)
+}
+
+class Flower extends Plant {
+  + Flower(x, y, r : Double, l : Int32)
+}
+
+enum Difficulty {
+    Easy
+    Medium
+    Hard
+}
+
+class GameSettings {
+    + Money : const Int32
+    + ParkSize : const Int32
+    + AnimalCount : const Int32
+
+    + {static} GetGameDefults() : GameSettings
+}
+
+@enduml
