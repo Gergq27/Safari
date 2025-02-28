@@ -1,0 +1,71 @@
+abstract ViewModelBase {
+  + PropertyChanged : event
+  # ViewModelBase()
+  # {virtual} OnPropertyChanged(propertyName : String?)
+}
+
+class SafariViewModel extends ViewModelBase {
+  - _model : SafariModel
+  + Sprites : ObservableCollection<Sprite>
+  + Roads : ObservableCollection<RoadItem>
+  + ModelInfo : String { get; }
+  + ViewInfo : String { get; }
+  + ParkSize : Int32 { get; }
+  
+  + DrawRoadCommand : ICommand  
+  + CreateEntityCommand : ICommand  
+  + CanvasMouseUpCommand : ICommand  
+  + CanvasMouseMoveCommand : ICommand  
+  + CanvasMouseWheelCommand : ICommand  
+  + DefaultZoomCommand : ICommand  
+  + SellEntityCommand : ICommand
+  + SelectEntityCommand : ICommand
+  + TogglePauseCommand : ICommand
+  + SaveCommand : ICommand
+  + LoadCommand : ICommand
+  
+  - AddPointToRoad(double x, double y)
+  - EntityCreated<EntityEventArgs>(sender : Object, e : EventArgs)
+  - EntityUpdated<EntityEventArgs>(sender : Object, e : EventArgs)
+  - EntityDeleted<EntityEventArgs>(sender : Object, e : EventArgs)
+  - AllEntityUpdated(sender : Object, e : EventArgs)
+  - JeepStarted(sender : Object, e : EventArgs)
+  - JeepReturned(sender : Object, e : EventArgs)
+  - NewVisitorArrived(sender : Object, e : EventArgs)
+  - GameOver(sender : Object, e : EventArgs)
+  - GameWon(sender : Object, e : EventArgs)
+  - GameLoaded(sender : Object, e : EventArgs)
+  - GameSaved(sender : Object, e : EventArgs)
+  - Tick(sender : Object, e : EventArgs)
+  
+  + SafariViewModel(model : SafariModel)
+}
+
+SafariViewModel::Sprites o-- Sprite
+SafariViewModel::Roads o-- RoadItem
+
+class Sprite {
+  + Entity : Entity { private set; get; }
+  + Image : String { private set; get; }
+  + Color : String { private set; get; }
+  + Width : Int32 { private set; get; }
+  + Height : Int32 { private set; get; }
+  + Offset : Int32 { private set; get; }
+  + X : Double { private set; get; }
+  + Y : Double { private set; get; }
+  + Radius : Double { private set; get; }
+  + Diameter : Double { private set; get; }
+  + BoundX : Double { private set; get; }
+  + BoundY : Double { private set; get; }
+  
+  - GetImage()
+  - GetDimensions()
+  + Sprite(e : Entity)
+}
+
+Class RoadItem extends Sprite{
+  + X1 : Double
+  + X2 : Double
+  + Y1 : Double
+  + Y2 : Double
+}
