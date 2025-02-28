@@ -16,9 +16,8 @@ namespace CyberKnights_Szafari.Entities
         protected Entity(Double x, Double y, int r)
         {
             Radius = r;
-            // Place entity to the middle
-            X = x - r / 2;
-            Y = y - r / 2;
+            X = x;
+            Y = y;
             IsVisible = true;
         }
     }

@@ -82,8 +82,8 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <!-- Entities -->
-                    <ItemsControl ItemsSource="{Binding Entities}">
+                    <!-- Sprites -->
+                    <ItemsControl ItemsSource="{Binding Sprites}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <Canvas />
@@ -98,7 +98,28 @@
                         </ItemsControl.ItemContainerStyle>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Image Source="{Binding ImagePath}" Width="{Binding Width}" Height="{Binding Height}"/>
+                                <Image Source="{Binding Image}" Width="{Binding Width}" Height="{Binding Height}" IsHitTestVisible="False"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    
+                    <!--Bounding Circles for game model -->
+                    <ItemsControl ItemsSource="{Binding Sprites}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemContainerStyle>
+                            <Style>
+                                <Setter Property="Canvas.Left" Value="{Binding BoundX}"/>
+                                <Setter Property="Canvas.Top" Value="{Binding BoundY}"/>
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Ellipse Width="{Binding Diameter}" Height="{Binding Diameter}" 
+                                           Stroke="Red" StrokeThickness="3" IsHitTestVisible="False"/>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -145,7 +166,7 @@
                     </ItemsControl>
 
                     <!-- Entities -->
-                    <ItemsControl ItemsSource="{Binding Entities}">
+                    <ItemsControl ItemsSource="{Binding Sprites}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <Canvas />
@@ -153,14 +174,13 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemContainerStyle>
                             <Style>
-                                <Setter Property="Canvas.Left" Value="{Binding X}"/>
-                                <Setter Property="Canvas.Top" Value="{Binding Y}"/>
-                                <Setter Property="Canvas.ZIndex" Value="{Binding Y}"/>
+                                <Setter Property="Canvas.Left" Value="{Binding BoundX}"/>
+                                <Setter Property="Canvas.Top" Value="{Binding BoundY}"/>
                             </Style>
                         </ItemsControl.ItemContainerStyle>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Rectangle Width="{Binding Width}" Height="{Binding Height}" Fill="LightBlue"/>
+                                <Ellipse Width="{Binding Diameter}" Height="{Binding Diameter}" Fill="{Binding Color}"/>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>

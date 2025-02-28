@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.Input;
 using CyberKnights_Szafari.Model;
 using CyberKnights_Szafari.Model.Road;
+using CyberKnights_Szafari.Entities.Plants;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -50,7 +51,7 @@ namespace CyberKnights_Szafari.ViewModel
         /// <summary>
         /// A játékban tárolt egységek.
         /// </summary>
-        public ObservableCollection<DrawableEntity> Entities { get; set; } = new();
+        public ObservableCollection<Sprite> Sprites { get; set; } = new();
 
         /// <summary>
         /// Az utak listája.
@@ -179,8 +180,7 @@ namespace CyberKnights_Szafari.ViewModel
 
         private void Model_EntityCreated(Object? sender, EntityEventArgs e)
         {
-            Entities.Add(new DrawableEntity(e.e));
-            // Debug.WriteLine("Entity Created!");
+            Sprites.Add(new Sprite(e.Entity));
         }
 
         #endregion

@@ -9,11 +9,11 @@ namespace CyberKnights_Szafari.Model.SafariEventArgs
 {
     public class EntityEventArgs : EventArgs
     {
-        public Entity e;
+        public Entity Entity;
 
-        public EntityEventArgs(Entity e)
+        public EntityEventArgs(Entity entity)
         {
-            this.e = e;
+            Entity = entity;
         }
     }
 }
