@@ -6,7 +6,7 @@
         xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
         xmlns:local="clr-namespace:CyberKnights_Szafari"
         mc:Ignorable="d"
-        Title="Szafari_CyberKnights" Width="1100" Height="800" ResizeMode="CanResize" WindowStartupLocation="CenterScreen" MinHeight="100" MinWidth="150">
+        Title="CyberKnights - Szafari" Width="1100" Height="800" ResizeMode="CanResize" WindowStartupLocation="CenterScreen" MinHeight="100" MinWidth="150">
     <Grid 
         >
 
@@ -31,7 +31,7 @@
         <Border
             Grid.Column="0" Grid.ColumnSpan="5"
             Grid.Row="0" Grid.RowSpan="6"
-            Background="DarkGreen">
+            Background="olivedrab">
 
             <!-- Mouse events to Commands -->
             <i:Interaction.Triggers>
@@ -58,7 +58,7 @@
                 <Canvas 
                     x:Name="GameCanvas"
                     ClipToBounds="True" 
-                    Background="LightGreen" 
+                    Background="PaleGoldenrod"
                     Width="{Binding ParkWidth}"
                     Height="{Binding ParkHeight}"
                     RenderTransform="{Binding CanvasRender}"
@@ -141,7 +141,7 @@
             Grid.Column="3"
             Grid.Row="1" Grid.RowSpan="2"
             CornerRadius="7"
-            Background="Green">
+            Background="darkkhaki">
             <Viewbox>
                 <Canvas 
                     ClipToBounds="True" 
