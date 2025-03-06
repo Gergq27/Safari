@@ -7,9 +7,16 @@
         xmlns:local="clr-namespace:CyberKnights_Szafari.View"
         mc:Ignorable="d"
         Title="CyberKnights - Szafari" Width="1100" Height="800" ResizeMode="CanResize" WindowStartupLocation="CenterScreen" MinHeight="100" MinWidth="150">
-    <Grid 
-        >
 
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Resources/Toolbar.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="20"/>
             <ColumnDefinition Width="*"/>
@@ -23,7 +30,7 @@
             <RowDefinition Height="40"/>
             <RowDefinition Height="160"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="50"/>
+            <RowDefinition Height="64"/>
             <RowDefinition Height="20"/>
         </Grid.RowDefinitions>
 
@@ -38,7 +45,7 @@
         <local:Minimap 
             Grid.Column="3"
             Grid.Row ="1" Grid.RowSpan="2"/>
-        
+
         <local:Toolbar
             Grid.Column="0" Grid.ColumnSpan="5"
             Grid.Row="4"/>

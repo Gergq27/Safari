@@ -6,11 +6,21 @@
              xmlns:local="clr-namespace:CyberKnights_Szafari.View"
              mc:Ignorable="d" 
              d:DesignHeight="50" d:DesignWidth="500">
-    <StackPanel
+    
+    <Border
         Background="LightGray"
-        Orientation="Horizontal">
+        CornerRadius="5">
         
-        <Button Content="Defult Zoom" Command="{Binding DefaultZoomCommand}"/>
+        <StackPanel
+            Orientation="Horizontal">
         
-    </StackPanel>
+            <Button 
+                Margin="5"
+                Content="Defult Zoom" 
+                Command="{Binding DefaultZoomCommand}"/>
+        
+        </StackPanel>
+        
+    </Border>
+    
 </UserControl>

@@ -11,9 +11,9 @@
     Background="darkkhaki">
         <Viewbox>
             <Canvas 
-            ClipToBounds="True" 
-            Width="{Binding ParkWidth}"
-            Height="{Binding ParkHeight}">
+                ClipToBounds="True" 
+                Width="{Binding ParkWidth}"
+                Height="{Binding ParkHeight}">
 
                 <!-- Roads -->
                 <ItemsControl ItemsSource="{Binding RoadItems}">
