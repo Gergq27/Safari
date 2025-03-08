@@ -127,10 +127,54 @@ namespace CyberKnights_Szafari.Model
 
         #region Public methods
 
+        private bool IsValidPlantPlacement(String? type, Double x, Double y)
+        {
+            int r = 0;
+            switch (type)
+            {
+                case "flower":
+                    r = 25; break;
+                case "bush":
+                    r = 25; break;
+                case "tree":
+                    r = 30; break;
+                default: break;
+            }
+            foreach (Plant plant in Plants)
+            {
+                int r1 = 0;
+                switch (type)
+                {
+                    case "flower":
+                        r1 = 25; break;
+                    case "bush":
+                        r1 = 25; break;
+                    case "tree":
+                        r1 = 30; break;
+                    default: break;
+                }
+                if (Math.Sqrt((plant.X - x) * (plant.X - x) + (plant.Y - y) * (plant.Y - y)) <= r + r1)
+                {
+                    return false;
+                }
+            }
+            foreach(Road.Road road in Roads)
+            {
+                foreach (Point point in road.Points) 
+                {
+                    if (Math.Sqrt((point.X - x) * (point.X - x) + (point.Y - y) * (point.Y - y)) <= r)
+                    {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
         public void CreateEntity(String? type, Double x, Double y)
         {
             if (type == null) return;
-
+            if (!IsValidPlantPlacement(type, x, y)) return;
             Entity? e = null;
             switch (type)
             {
