@@ -76,6 +76,16 @@ namespace CyberKnights_Szafari.ViewModel
             }
         }
 
+        public int Money
+        {
+            get => _model.Money;
+        }
+
+        public TimeSpan Time
+        {
+            get => _model.Time;
+        }
+
         public double ParkWidth => _model.ParkWidth;
 
         public double ParkHeight => _model.ParkHeight;
@@ -138,6 +148,7 @@ namespace CyberKnights_Szafari.ViewModel
         /// </summary>
         public ICommand DefaultZoomCommand { get; set; }
 
+
         #endregion
 
         #region Constructor
@@ -176,6 +187,8 @@ namespace CyberKnights_Szafari.ViewModel
         {
             UpdateDisplay();
             CanvasRoadUpdate();
+            OnPropertyChanged(nameof(_model.Money));
+            OnPropertyChanged(nameof(_model.Time));
         }
 
         private void Model_EntityCreated(Object? sender, EntityEventArgs e)
