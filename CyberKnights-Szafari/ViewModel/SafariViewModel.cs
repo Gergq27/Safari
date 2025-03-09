@@ -1,6 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.Input;
 using CyberKnights_Szafari.Model;
-using CyberKnights_Szafari.Model.Road;
+using CyberKnights_Szafari.Road;
 using CyberKnights_Szafari.Entities.Plants;
 using System;
 using System.Collections.Generic;
@@ -314,9 +314,9 @@ namespace CyberKnights_Szafari.ViewModel
                                 roadPoints.Add(new Point(_actualRoadPoint[i].X, _actualRoadPoint[i].Y));
                             }
                             //Most validálni kéne az utat, hogy az megfelelő-e
-                            if (_model.IsTheRoadValid(new Road(roadPoints)))
+                            if (_model.IsTheRoadValid(new Road.Road(roadPoints)))
                             {
-                                _model.AddRoad(new Road(roadPoints));
+                                _model.AddRoad(new Road.Road(roadPoints));
                                 _VMInfo = "Út hozzáadva";
                             }
                             else
@@ -382,7 +382,6 @@ namespace CyberKnights_Szafari.ViewModel
                 }
                 else if (me.Source is FrameworkElement fe)
                 {
-                    Debug.WriteLine(fe.Name);
                     if (_mouseStatus.status == MouseClickStatus.Panning)
                     {
                         _mouseStatus.status = MouseClickStatus.None;

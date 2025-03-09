@@ -10,6 +10,7 @@ using System.Text;
 using System.Threading.Tasks;
 using CyberKnights_Szafari.Model.SafariEventArgs;
 using System.Windows.Threading;
+using CyberKnights_Szafari.Entities.Jeep;
 
 namespace CyberKnights_Szafari.Model
 {
@@ -25,6 +26,11 @@ namespace CyberKnights_Szafari.Model
         /// The roads of the safari park ground.
         /// </summary>
         private List<Road.Road> _roads;
+
+        /// <summary>
+        /// The jeeps of the safari.
+        /// </summary>
+        private List<Jeep> _jeeps = new List<Jeep>();
 
         /// <summary>
         /// The width of the park ground.
@@ -74,6 +80,8 @@ namespace CyberKnights_Szafari.Model
         /// Safe way to get the roads of the safari park ground.
         /// </summary>
         public List<Road.Road> Roads { get { return new List<Road.Road>(_roads); } }
+
+        public List<Jeep> Jeeps { get { return new List<Jeep>(_jeeps); } }
 
         /// <summary>
         /// The width of the park ground.
@@ -140,6 +148,33 @@ namespace CyberKnights_Szafari.Model
         {
 
             Time += TimeSpan.FromMilliseconds(_timeInterval * GameSpeed );
+
+            //Random time to start jeeps
+            if (Time.Seconds % 1 == 0 && _roads.Count>0)
+            {
+                //Keresünk egy jeepet, amelyik még nem indult el
+                foreach (Jeep jeep in Jeeps)
+                {
+                    if (jeep.State == JeepState.Waiting)
+                    {
+                        //Beállítjuk az útját random
+                        Random random = new Random();
+                        jeep.SetRoad(Roads[random.Next(0, Roads.Count)]);
+                        break;
+                    }
+                }
+            }
+            {
+                foreach (Jeep jeep in _jeeps)
+                {
+                    jeep.StepJeep();
+                }
+            }
+            //Move jeeps
+            foreach (Jeep jeep in Jeeps)
+            {
+                jeep.StepJeep();
+            }
             OnModelUpdated();
         }
 
@@ -299,6 +334,11 @@ namespace CyberKnights_Szafari.Model
                 throw new ArgumentException("The road is not valid.");
             }
             OnModelUpdated();
+        }
+
+        public void AddJeep(Jeep jeep)
+        {
+            _jeeps.Add(jeep);
         }
 
         #endregion
