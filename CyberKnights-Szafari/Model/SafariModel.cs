@@ -9,6 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using CyberKnights_Szafari.Model.SafariEventArgs;
+using System.Windows.Threading;
 
 namespace CyberKnights_Szafari.Model
 {
@@ -84,6 +85,23 @@ namespace CyberKnights_Szafari.Model
         /// </summary>
         public double ParkHeight { get { return _parkHeight; } }
 
+        /// <summary>
+        /// A modell timerje, amely a játék időzítésére szolgál.
+        /// </summary>
+        private DispatcherTimer _modelTimer = new DispatcherTimer();
+
+        /// <summary>
+        /// Az időzítési intervallum.
+        /// </summary>
+        private const double _timeInterval = (1000.0/60);
+
+        /// <summary>
+        /// Megadja a gyorsítás mértékét.
+        /// </summary>
+        public double GameSpeed { get; private set; } = 1;
+
+
+
         #endregion
 
         #region Constructors
@@ -99,6 +117,10 @@ namespace CyberKnights_Szafari.Model
             Entities = [];
             Plants = [];
             Animals = [];
+
+            _modelTimer.Interval = TimeSpan.FromMilliseconds(_timeInterval);
+            _modelTimer.Tick += ModelTimer_Tick!;
+            _modelTimer.Start();
         }
 
         #endregion
@@ -114,6 +136,13 @@ namespace CyberKnights_Szafari.Model
 
         #region Private methods
 
+        private void ModelTimer_Tick(object sender, EventArgs e)
+        {
+
+            Time += TimeSpan.FromMilliseconds(_timeInterval * GameSpeed );
+            OnModelUpdated();
+        }
+
         public void OnEntityCreated(Entity e)
         {
             EntityCreated?.Invoke(this, new EntityEventArgs(e));
@@ -127,6 +156,9 @@ namespace CyberKnights_Szafari.Model
 
         #region Public methods
 
+        /// <summary>
+        /// Megnézi, hogy a lehelyezés valid-e.
+        /// </summary>
         private bool IsValidPlantPlacement(String? type, Double x, Double y)
         {
             int r = 0;
@@ -171,6 +203,9 @@ namespace CyberKnights_Szafari.Model
             return true;
         }
 
+        /// <summary>
+        /// Létrehoz egy új entitást a megadott típus alapján.
+        /// </summary>
         public void CreateEntity(String? type, Double x, Double y)
         {
             if (type == null) return;
@@ -217,7 +252,7 @@ namespace CyberKnights_Szafari.Model
                 return false;
             }
             //A kezdete legyen a bejárat közelében, ami a (0,0) pont
-            double threshold = 80;
+            double threshold = _parkHeight / 10;
             if (Math.Sqrt(Math.Pow(road.Points[0].X, 2) + Math.Pow(road.Points[0].Y, 2)) > threshold)
             {
                 return false;

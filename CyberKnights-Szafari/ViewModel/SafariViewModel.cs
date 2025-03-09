@@ -17,6 +17,7 @@ using System.Windows.Controls;
 using System.Windows.Media; 
 using System.Windows;
 using Point = System.Drawing.Point;
+using System.Windows.Shapes;
 
 namespace CyberKnights_Szafari.ViewModel
 {
@@ -245,6 +246,11 @@ namespace CyberKnights_Szafari.ViewModel
 
             if (e is MouseEventArgs me)
             {
+                //Touchpad miatt ellenőrizni kell, hogy a bal gomb lenyomva van-e
+                if (me.LeftButton != MouseButtonState.Pressed)
+                {
+                    return;
+                }
                 if (me.Source is Canvas canvas)
                 {
                     double x = me.GetPosition(canvas).X;
@@ -285,7 +291,11 @@ namespace CyberKnights_Szafari.ViewModel
         {
             if (e is MouseEventArgs me)
             {
-                Debug.WriteLine(me.Source.ToString());
+                //Touchpad miatt ellenőrizni kell, hogy minkét gomb felengedve van-e
+                if (me.LeftButton != MouseButtonState.Released && me.RightButton != MouseButtonState.Released)
+                {
+                    return;
+                }
                 if (me.Source is Canvas canvas)
                 {
                     double x = me.GetPosition(canvas).X;
@@ -346,6 +356,17 @@ namespace CyberKnights_Szafari.ViewModel
                     switch (_mouseStatus.status)
                     {
                         case MouseClickStatus.RoadMove:
+                            //Ellenőrizni kell, hogy a bal gomb lenyomva van-e
+                            if (me.LeftButton != MouseButtonState.Pressed)
+                            {
+                                //Ha nem, akkor az út rajzolásának megszakítása
+                                _actualRoadPoint.Clear();
+                                CanvasRoadUpdate();
+
+                                _mouseStatus.status = MouseClickStatus.None;
+                                OnPropertyChanged(nameof(MouseCursor));
+                                return;
+                            }
                             //Az út rajzolásának folytatása
                             MayAddPointToRoad(x, y);
                             _VMInfo = "Út rajzolása...";
@@ -361,6 +382,7 @@ namespace CyberKnights_Szafari.ViewModel
                 }
                 else if (me.Source is FrameworkElement fe)
                 {
+                    Debug.WriteLine(fe.Name);
                     if (_mouseStatus.status == MouseClickStatus.Panning)
                     {
                         _mouseStatus.status = MouseClickStatus.None;
@@ -389,6 +411,7 @@ namespace CyberKnights_Szafari.ViewModel
         /// <summary>
         /// Az út kirajzolásának frissítése a modell adatai alapján.
         /// </summary>
+
         private void CanvasRoadUpdate()
         {
             RoadItems.Clear();
