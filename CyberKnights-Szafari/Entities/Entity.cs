@@ -11,6 +11,7 @@ namespace CyberKnights_Szafari.Entities
         public Double X { protected set; get; }
         public Double Y { protected set; get; }
         public Int32 Radius { protected set; get; }
+        public Int32 Price { protected set; get; }
         public bool IsVisible { get; set; }
 
         protected Entity(Double x, Double y, int r)

@@ -188,29 +188,12 @@ namespace CyberKnights_Szafari.Model
             ModelUpdatedEvent?.Invoke(this, EventArgs.Empty);
         }
 
-        private int Radius(String? type)
-
-        {
-            switch (type)
-            {
-                case "flower":
-                    return 25;
-                case "bush":
-                    return 25;
-                case "tree":
-                    return 30;
-                case "water":
-                    return 25;
-                default: return 0;
-            }
-        }
-
         /// <summary>
         /// Megnézi, hogy a lehelyezés valid-e.
         /// </summary>
-        private bool IsValidPlantPlacement(String? type, Double x, Double y)
+        private bool IsValidPlantPlacement(Double x, Double y, Entity e)
         {
-            int r = Radius(type);
+            int r = e.Radius;
 
             foreach (Plant plant in Plants)
             {
@@ -234,6 +217,16 @@ namespace CyberKnights_Szafari.Model
             return true;
         }
 
+        /// <summary>
+        /// Megnézi, hogy a vásárlásra van e elég pénzünk.
+        /// </summary>
+        private bool IsEnoughMoney(Entity e)
+        {
+            if (e.Price > Money) return false;
+            Money -= e.Price; 
+            return true;
+        }
+
         #endregion
 
         #region Public methods
@@ -246,7 +239,7 @@ namespace CyberKnights_Szafari.Model
         public void CreateEntity(String? type, Double x, Double y)
         {
             if (type == null) return;
-            if (!IsValidPlantPlacement(type, x, y)) return;
+            
             Entity? e = null;
             switch (type)
             {
@@ -262,6 +255,9 @@ namespace CyberKnights_Szafari.Model
                     e = new Tree(x, y); break;
                 default: break;
             }
+            if (e == null) return;
+            if (!IsValidPlantPlacement(x, y, e)) return;
+            if (!IsEnoughMoney(e)) return;
             switch (e)
             {
                 case Animal a:
