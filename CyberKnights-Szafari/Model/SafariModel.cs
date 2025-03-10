@@ -188,16 +188,8 @@ namespace CyberKnights_Szafari.Model
             ModelUpdatedEvent?.Invoke(this, EventArgs.Empty);
         }
 
-<<<<<<< HEAD
-        #region Public methods
-
-        /// <summary>
-        /// Megnézi, hogy a lehelyezés valid-e.
-        /// </summary>
-        private bool IsValidPlantPlacement(String? type, Double x, Double y)
-=======
         private int Radius(String? type)
->>>>>>> 695eb3f (Növények lehelyezésének validálása)
+
         {
             switch (type)
             {
@@ -213,14 +205,17 @@ namespace CyberKnights_Szafari.Model
             }
         }
 
+        /// <summary>
+        /// Megnézi, hogy a lehelyezés valid-e.
+        /// </summary>
         private bool IsValidPlantPlacement(String? type, Double x, Double y)
         {
             int r = Radius(type);
-            
+
             foreach (Plant plant in Plants)
             {
                 int r1 = plant.Radius;
-                
+
                 if (Math.Sqrt((plant.X - x) * (plant.X - x) + (plant.Y - y) * (plant.Y - y)) <= r + r1)
                 {
                     return false;
@@ -238,6 +233,7 @@ namespace CyberKnights_Szafari.Model
             }
             return true;
         }
+
         #endregion
 
         #region Public methods
