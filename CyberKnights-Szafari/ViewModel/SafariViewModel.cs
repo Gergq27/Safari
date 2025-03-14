@@ -82,9 +82,9 @@ namespace CyberKnights_Szafari.ViewModel
             get => _model.Money;
         }
 
-        public int Time
+        public int GameTimeSeconds
         {
-            get => _model.Time.Seconds;
+            get => Convert.ToInt32(_model.Time);
         }
 
         public double ParkWidth => _model.ParkWidth;
@@ -188,8 +188,19 @@ namespace CyberKnights_Szafari.ViewModel
         {
             UpdateDisplay();
             CanvasRoadUpdate();
+            UpdateEntities();
+            OnPropertyChanged(nameof(Sprites));
             OnPropertyChanged(nameof(_model.Money));
-            OnPropertyChanged(nameof(_model.Time));
+            OnPropertyChanged(nameof(GameTimeSeconds));
+        }
+        private void UpdateEntities()
+        {
+            Sprites.Clear();
+            foreach (var entity in _model.Entities)
+            {
+                Sprites.Add(new Sprite(entity));
+            }
+            OnPropertyChanged(nameof(Sprites));
         }
 
         private void Model_EntityCreated(Object? sender, EntityEventArgs e)

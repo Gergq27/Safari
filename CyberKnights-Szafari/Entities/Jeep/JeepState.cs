@@ -9,6 +9,7 @@ namespace CyberKnights_Szafari.Entities.Jeep
     public enum JeepState
     {
         Waiting,
-        Moving
+        MovingForward,
+        MovingBackward
     }
 }

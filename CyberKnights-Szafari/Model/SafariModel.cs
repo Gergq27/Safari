@@ -56,7 +56,7 @@ namespace CyberKnights_Szafari.Model
         /// <summary>
         /// Represents in-game time
         /// </summary>
-        public TimeSpan Time { private set; get; }
+        public double Time { private set; get; }
 
         /// <summary>
         /// List of all things in the Safari
@@ -78,14 +78,9 @@ namespace CyberKnights_Szafari.Model
         public double ParkHeight { get { return _parkHeight; } }
 
         /// <summary>
-        /// Az időzítési intervallum.
-        /// </summary>
-        private const double _timeInterval = (1000.0);
-
-        /// <summary>
         /// Megadja a gyorsítás mértékét.
         /// </summary>
-        public double GameSpeed { get; private set; } = 1;
+        public double GameSpeed { get; private set; } = 0.5;
 
 
 
@@ -99,14 +94,14 @@ namespace CyberKnights_Szafari.Model
             _parkHeight = parkHeight;
 
             Money = money;
-            Time = new(0);
+            Time = 0;
             Entities = [];
             Landmarks = [];
             Animals = [];
             Roads = [];
             Jeeps = [];
 
-            _modelTimer.Interval = TimeSpan.FromMilliseconds(_timeInterval);
+            _modelTimer.Interval = TimeSpan.FromMilliseconds(1000/60* GameSpeed);
             _modelTimer.Tick += ModelTimer_Tick!;
             _modelTimer.Start();
         }
@@ -127,10 +122,10 @@ namespace CyberKnights_Szafari.Model
         private void ModelTimer_Tick(object sender, EventArgs e)
         {
 
-            Time += TimeSpan.FromMilliseconds(_timeInterval * GameSpeed );
+            Time += 1.0  * GameSpeed;
 
             //Random time to start jeeps
-            if (Time.Seconds % 1 == 0 && Roads.Count>0)
+            if (Roads.Count>0)
             {
                 //Keresünk egy jeepet, amelyik még nem indult el
                 foreach (Jeep jeep in Jeeps)

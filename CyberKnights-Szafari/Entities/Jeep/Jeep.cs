@@ -11,76 +11,20 @@ namespace CyberKnights_Szafari.Entities.Jeep
     public class Jeep : Entity
     {
         #region Fields
-        private JeepState _state;
         private int roadPointId;
-        private Road.Road?_road;
+        private Road.Road? _road;
+        private int _speed = 5; //Minden hányadik lépésben lépjen a jeep
+        private int _stepCounter = 0; //Lépések számlálója
         #endregion
 
         #region Properties
-        public JeepState State { get { return _state; } }
-        public new double X
-        {
-            get
-            {
-                if (_road == null)
-                {
-                    return 0;
-                }
-                if (roadPointId < _road.Points.Count)
-                {
-                    return _road.Points[roadPointId].X;
-                }
-                else
-                {
-                    return _road.Points[roadPointId%_road.Points.Count].X;
-                }
-            }
-        }
-        public new double Y
-        {
-            get
-            {
-                if (_road == null)
-                {
-                    return 0;
-                }
-                if (roadPointId < _road.Points.Count)
-                {
-                    return _road.Points[roadPointId].Y;
-                }
-                else
-                {
-                    return _road.Points[roadPointId % _road.Points.Count].Y;
-                }
-            }
-        }
-        public int Degree
-        {
-            get {
-                return 0;
-            }
-            /*get
-            {
-                if (_road == null)
-                {
-                    return 0;
-                }
-                if (roadPointId < _road.Points.Count - 1)
-                {
-                    return (int)(Math.Atan2(_road.Points[roadPointId + 1].Y - _road.Points[roadPointId].Y, _road.Points[roadPointId + 1].X - _road.Points[roadPointId].X) * 180 / Math.PI);
-                }
-                else
-                {
-                    return (int)(Math.Atan2(_road.Points[0].Y - _road.Points[roadPointId].Y, _road.Points[0].X - _road.Points[roadPointId].X) * 180 / Math.PI);
-                }
-            }*/
-        }
+        public JeepState State { get; private set; } = new JeepState();
         #endregion
 
         #region Constructor
         public Jeep() : base(50, 50, 25)
         {
-            _state = JeepState.Waiting;
+            State = JeepState.Waiting;
             roadPointId = 0;
         }
         #endregion
@@ -90,31 +34,47 @@ namespace CyberKnights_Szafari.Entities.Jeep
         {
             _road = road;
             roadPointId = 0;
-            _state = JeepState.Moving;
+            State = JeepState.MovingForward;
         }
         public void StepJeep()
         {
-            if (_road == null)
+            if (_road == null) return;
+            if (_stepCounter < _speed)
             {
+                _stepCounter++;
                 return;
             }
+            _stepCounter = 0;
 
             ///DEGUB
-            Debug.WriteLine("Jeep" + roadPointId + " " + X + " " + Y + " " + Degree);
+            Debug.WriteLine("Jeep" + roadPointId + " " + X + " " + Y );
 
-            if (_state == JeepState.Moving)
+            //Előre megyünk
+            if (State == JeepState.MovingForward && roadPointId < _road.Points.Count)
             {
-                if (roadPointId < _road.Points.Count * 2)
+                //Beállítjuk a következő pontot
+                X = _road.Points[roadPointId].X;
+                Y = _road.Points[roadPointId].Y;
+                roadPointId++;
+                if(roadPointId == _road.Points.Count-1)
                 {
-                    roadPointId++;
-                }
-                else
-                {
-                    roadPointId = 0;
-                    _state = JeepState.Waiting;
+                    State = JeepState.MovingBackward;
 
                 }
-
+            }
+            //Visszafelé megyünk
+            else if (State == JeepState.MovingBackward && roadPointId > 0)
+            {
+                //Beállítjuk a következő pontot
+                X = _road.Points[roadPointId].X;
+                Y = _road.Points[roadPointId].Y;
+                roadPointId--;
+            }
+            else
+            {
+                State = JeepState.Waiting;
+                _road = null;
+                roadPointId = 0;
             }
         }
         #endregion
