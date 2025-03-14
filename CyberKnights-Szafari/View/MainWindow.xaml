@@ -4,12 +4,19 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
-        xmlns:local="clr-namespace:CyberKnights_Szafari"
+        xmlns:local="clr-namespace:CyberKnights_Szafari.View"
         mc:Ignorable="d"
-        Title="Szafari_CyberKnights" Width="1100" Height="800" ResizeMode="CanResize" WindowStartupLocation="CenterScreen" MinHeight="100" MinWidth="150">
-    <Grid 
-        >
+        Title="CyberKnights - Szafari" Width="1100" Height="800" ResizeMode="CanResize" WindowStartupLocation="CenterScreen" MinHeight="100" MinWidth="150">
 
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Resources/Toolbar.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="20"/>
             <ColumnDefinition Width="*"/>
@@ -23,112 +30,15 @@
             <RowDefinition Height="40"/>
             <RowDefinition Height="160"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="50"/>
+            <RowDefinition Height="64"/>
             <RowDefinition Height="20"/>
         </Grid.RowDefinitions>
-        
-        <!-- Safari Park -->
-        <Border
+
+        <local:SafariCanvas
             Grid.Column="0" Grid.ColumnSpan="5"
-            Grid.Row="0" Grid.RowSpan="6"
-            Background="DarkGreen">
+            Grid.Row="0" Grid.RowSpan="6"/>
 
-            <!-- Mouse events to Commands -->
-            <i:Interaction.Triggers>
-                <i:EventTrigger EventName="MouseDown">
-                    <i:InvokeCommandAction Command="{Binding CanvasMouseDownCommand}" 
-                        PassEventArgsToCommand="True"/>
-                </i:EventTrigger>
-                <i:EventTrigger EventName="MouseUp">
-                    <i:InvokeCommandAction Command="{Binding CanvasMouseUpCommand}" 
-                        PassEventArgsToCommand="True"/>
-                </i:EventTrigger>
-                <i:EventTrigger EventName="MouseMove">
-                    <i:InvokeCommandAction Command="{Binding CanvasMouseMoveCommand}" 
-                        PassEventArgsToCommand="True"/>
-                </i:EventTrigger>
-                <i:EventTrigger EventName="PreviewMouseWheel">
-                    <i:InvokeCommandAction Command="{Binding CanvasMouseWheelCommand}" 
-                        PassEventArgsToCommand="True"/>
-                </i:EventTrigger>
-            </i:Interaction.Triggers>
-            
-            <Viewbox            
-                Stretch="Uniform">
-                <Canvas 
-                    x:Name="GameCanvas"
-                    ClipToBounds="True" 
-                    Background="LightGreen" 
-                    Width="{Binding ParkWidth}"
-                    Height="{Binding ParkHeight}"
-                    RenderTransform="{Binding CanvasRender}"
-                    RenderTransformOrigin="0.5,0.5"
-                    Cursor="{Binding MouseCursor}">
-
-                    <!-- Roads -->
-                    <ItemsControl ItemsSource="{Binding RoadItems}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <Canvas />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Line X1="{Binding X1}" Y1="{Binding Y1}"
-                                    X2="{Binding X2}" Y2="{Binding Y2}"
-                                    Stroke="DarkGray" StrokeThickness="7"
-                                    StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-
-                    <!-- Sprites -->
-                    <ItemsControl ItemsSource="{Binding Sprites}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <Canvas />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemContainerStyle>
-                            <Style>
-                                <Setter Property="Canvas.Left" Value="{Binding X}"/>
-                                <Setter Property="Canvas.Top" Value="{Binding Y}"/>
-                                <Setter Property="Canvas.ZIndex" Value="{Binding Y}"/>
-                            </Style>
-                        </ItemsControl.ItemContainerStyle>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Image Source="{Binding Image}" Width="{Binding Width}" Height="{Binding Height}" IsHitTestVisible="False"/>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    
-                    <!--Bounding Circles for game model -->
-                    <ItemsControl ItemsSource="{Binding Sprites}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <Canvas />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemContainerStyle>
-                            <Style>
-                                <Setter Property="Canvas.Left" Value="{Binding BoundX}"/>
-                                <Setter Property="Canvas.Top" Value="{Binding BoundY}"/>
-                            </Style>
-                        </ItemsControl.ItemContainerStyle>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Ellipse Width="{Binding Diameter}" Height="{Binding Diameter}" 
-                                           Stroke="Red" StrokeThickness="3" IsHitTestVisible="False"/>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </Canvas>
-            </Viewbox>
-        </Border>
-
-        <!-- Game Menu -->
-        <StackPanel
+        <local:GameMenu
             Grid.Row="1"
             Grid.Column="1"
             Background="LightGray"
@@ -142,72 +52,11 @@
         <!-- Minimap -->
         <Border
             Grid.Column="3"
-            Grid.Row="1" Grid.RowSpan="2"
-            CornerRadius="7"
-            Background="Green">
-            <Viewbox>
-                <Canvas 
-                    ClipToBounds="True" 
-                    Width="{Binding ParkWidth}"
-                    Height="{Binding ParkHeight}">
+            Grid.Row ="1" Grid.RowSpan="2"/>
 
-                    <!-- Roads -->
-                    <ItemsControl ItemsSource="{Binding RoadItems}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <Canvas />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Line X1="{Binding X1}" Y1="{Binding Y1}"
-                                      X2="{Binding X2}" Y2="{Binding Y2}"
-                                      Stroke="Gray" StrokeThickness="20"
-                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-
-                    <!-- Entities -->
-                    <ItemsControl ItemsSource="{Binding Sprites}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <Canvas />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemContainerStyle>
-                            <Style>
-                                <Setter Property="Canvas.Left" Value="{Binding BoundX}"/>
-                                <Setter Property="Canvas.Top" Value="{Binding BoundY}"/>
-                            </Style>
-                        </ItemsControl.ItemContainerStyle>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Ellipse Width="{Binding Diameter}" Height="{Binding Diameter}" Fill="{Binding Color}"/>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-
-                </Canvas>
-            </Viewbox>
-        </Border>
-        
-        <!-- Toolbar -->
-        <Border
+        <local:Toolbar
             Grid.Column="0" Grid.ColumnSpan="5"
-            Grid.Row="4"
-            HorizontalAlignment="Center">
-            <StackPanel
-                HorizontalAlignment="Center"
-                Orientation="Horizontal"
-                Background="LightGray">
-                <Button Margin="5" Width="40" Content="Út" Command="{Binding DrawRoadCommand}"/>
-                <Button Margin="5" Width="40" Content="Virág" Command="{Binding CreateEntityCommand}" CommandParameter="flower"/>
-                <Button Margin="5" Width="40" Content="Bokor" Command="{Binding CreateEntityCommand}" CommandParameter="bush"/>
-                <Button Margin="5" Width="40" Content="Fa" Command="{Binding CreateEntityCommand}" CommandParameter="tree"/>
-                <Button Margin="5" Width="40" Content="Oroszlán" Command="{Binding CreateEntityCommand}" CommandParameter="lion"/>
-                <Button Margin="5" Width="40" Content="Gazella" Command="{Binding CreateEntityCommand}" CommandParameter="gazelle"/>
-            </StackPanel>
-        </Border>
+            Grid.Row="4"/>
+        
     </Grid>
 </Window>
