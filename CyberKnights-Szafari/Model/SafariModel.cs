@@ -11,6 +11,8 @@ using System.Threading.Tasks;
 using CyberKnights_Szafari.Model.SafariEventArgs;
 using System.Windows.Threading;
 using CyberKnights_Szafari.Entities.Jeep;
+using CyberKnights_Szafari.Entities.Landmarks;
+using System.Net.Http.Headers;
 
 namespace CyberKnights_Szafari.Model
 {
@@ -23,16 +25,6 @@ namespace CyberKnights_Szafari.Model
         #region Fields
 
         /// <summary>
-        /// The roads of the safari park ground.
-        /// </summary>
-        private List<Road.Road> _roads;
-
-        /// <summary>
-        /// The jeeps of the safari.
-        /// </summary>
-        private List<Jeep> _jeeps = new List<Jeep>();
-
-        /// <summary>
         /// The width of the park ground.
         /// </summary>
         private double _parkWidth;
@@ -43,9 +35,14 @@ namespace CyberKnights_Szafari.Model
         private double _parkHeight;
 
         /// <summary>
-        /// A pályaelemek mérete.
+        /// A pályaelemek mérete. Ez sem kell szerintem.
         /// </summary>
         private const double _groundItemHeightAndWidth = 50;
+
+        /// <summary>
+        /// A modell timerje, amely a játék időzítésére szolgál.
+        /// </summary>
+        private DispatcherTimer _modelTimer = new DispatcherTimer();
 
         #endregion
 
@@ -65,23 +62,10 @@ namespace CyberKnights_Szafari.Model
         /// List of all things in the Safari
         /// </summary>
         public List<Entity> Entities { private set; get; }
-
-        /// <summary>
-        /// List of Plants in the Safari
-        /// </summary>
-        public List<Plant> Plants { private set; get; }
-
-        /// <summary>
-        /// List of animals in the Safari
-        /// </summary>
+        public List<Landmark> Landmarks { private set; get; }
         public List<Animal> Animals { private set; get; }
-
-        /// <summary>
-        /// Safe way to get the roads of the safari park ground.
-        /// </summary>
-        public List<Road.Road> Roads { get { return new List<Road.Road>(_roads); } }
-
-        public List<Jeep> Jeeps { get { return new List<Jeep>(_jeeps); } }
+        public List<Road.Road> Roads { private set; get; }
+        public List<Jeep> Jeeps { private set; get; }
 
         /// <summary>
         /// The width of the park ground.
@@ -94,14 +78,9 @@ namespace CyberKnights_Szafari.Model
         public double ParkHeight { get { return _parkHeight; } }
 
         /// <summary>
-        /// A modell timerje, amely a játék időzítésére szolgál.
-        /// </summary>
-        private DispatcherTimer _modelTimer = new DispatcherTimer();
-
-        /// <summary>
         /// Az időzítési intervallum.
         /// </summary>
-        private const double _timeInterval = (1000.0/60);
+        private const double _timeInterval = (1000.0);
 
         /// <summary>
         /// Megadja a gyorsítás mértékét.
@@ -116,15 +95,16 @@ namespace CyberKnights_Szafari.Model
 
         public SafariModel(double parkWidth, double parkHeight, int money)
         {
-            _roads = new List<Road.Road>();
             _parkWidth = parkWidth;
             _parkHeight = parkHeight;
 
             Money = money;
             Time = new(0);
             Entities = [];
-            Plants = [];
+            Landmarks = [];
             Animals = [];
+            Roads = [];
+            Jeeps = [];
 
             _modelTimer.Interval = TimeSpan.FromMilliseconds(_timeInterval);
             _modelTimer.Tick += ModelTimer_Tick!;
@@ -150,7 +130,7 @@ namespace CyberKnights_Szafari.Model
             Time += TimeSpan.FromMilliseconds(_timeInterval * GameSpeed );
 
             //Random time to start jeeps
-            if (Time.Seconds % 1 == 0 && _roads.Count>0)
+            if (Time.Seconds % 1 == 0 && Roads.Count>0)
             {
                 //Keresünk egy jeepet, amelyik még nem indult el
                 foreach (Jeep jeep in Jeeps)
@@ -164,12 +144,7 @@ namespace CyberKnights_Szafari.Model
                     }
                 }
             }
-            {
-                foreach (Jeep jeep in _jeeps)
-                {
-                    jeep.StepJeep();
-                }
-            }
+           
             //Move jeeps
             foreach (Jeep jeep in Jeeps)
             {
@@ -194,16 +169,17 @@ namespace CyberKnights_Szafari.Model
         private bool IsValidPlantPlacement(Double x, Double y, Entity e)
         {
             int r = e.Radius;
-
-            foreach (Plant plant in Plants)
+            //Landmarkra nem lehet tenni semmit
+            foreach (Landmark landmark in Landmarks)
             {
-                int r1 = plant.Radius;
+                int r1 = landmark.Radius;
 
-                if (Math.Sqrt((plant.X - x) * (plant.X - x) + (plant.Y - y) * (plant.Y - y)) <= r + r1)
+                if (Math.Sqrt((landmark.X - x) * (landmark.X - x) + (landmark.Y - y) * (landmark.Y - y)) <= r + r1)
                 {
                     return false;
                 }
             }
+            //Útra szintné nem lehet tenni
             foreach (Road.Road road in Roads)
             {
                 foreach (Point point in road.Points)
@@ -262,8 +238,8 @@ namespace CyberKnights_Szafari.Model
             {
                 case Animal a:
                     Animals.Add(a); break;
-                case Plant p:
-                    Plants.Add(p); break;
+                case Landmark a:
+                    Landmarks.Add(a); break;
                 default: break;
             }
             if (e != null)
@@ -295,17 +271,14 @@ namespace CyberKnights_Szafari.Model
             {
                 return false;
             }
-            //Nem metszhet össze semmilyen ground itemmel
-            for(int i = 0; i < Entities.Count; i++)
+            //Nem metszhet össze semmilyen landmarkkal
+            foreach(Landmark landmark in Landmarks)
             {
-                //Végigmegyünk az út pontjain, és megnézzük, hogy metszik-e az adott park elemet (négyzetesen TODO)
-                for (int j = 0; j < road.Points.Count; j++)
+                //Végigmegyünk az út pontjain, és megnézzük, hogy metszik-e az adott park elemet (X,Y,radius)
+                foreach(Point p in road.Points)
                 {
-                    if (Entities[i].X<= road.Points[j].X && road.Points[j].X <= Entities[i].X + _groundItemHeightAndWidth &&
-                        Entities[i].Y <= road.Points[j].Y && road.Points[j].Y <= Entities[i].Y + _groundItemHeightAndWidth)
-                    {
-                        return false;
-                    }
+                    double tav = Math.Sqrt((landmark.X - p.X) * (landmark.X - p.X)) + ((landmark.Y - p.Y) * (landmark.Y - p.Y));
+                    if (tav < landmark.Radius) return false;
                 }
             }
             return true;
@@ -325,7 +298,7 @@ namespace CyberKnights_Szafari.Model
                     points.Add(road.Points[i]);
                 }
                 points.Add(new Point((int)_parkWidth, (int)_parkHeight));
-                _roads.Add(new Road.Road(points));
+                Roads.Add(new Road.Road(points));
             }
             else
             {
@@ -334,9 +307,12 @@ namespace CyberKnights_Szafari.Model
             OnModelUpdated();
         }
 
+        //Hozzáad egy jeepet a szimulációhoz
         public void AddJeep(Jeep jeep)
         {
-            _jeeps.Add(jeep);
+            Jeeps.Add(jeep);
+            Entities.Add(jeep);
+            OnEntityCreated(jeep);
         }
 
         #endregion

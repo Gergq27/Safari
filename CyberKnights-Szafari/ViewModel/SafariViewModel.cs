@@ -82,9 +82,9 @@ namespace CyberKnights_Szafari.ViewModel
             get => _model.Money;
         }
 
-        public TimeSpan Time
+        public int Time
         {
-            get => _model.Time;
+            get => _model.Time.Seconds;
         }
 
         public double ParkWidth => _model.ParkWidth;

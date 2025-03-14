@@ -8,7 +8,7 @@ using CyberKnights_Szafari.Road;
 
 namespace CyberKnights_Szafari.Entities.Jeep
 {
-    public class Jeep
+    public class Jeep : Entity
     {
         #region Fields
         private JeepState _state;
@@ -18,7 +18,7 @@ namespace CyberKnights_Szafari.Entities.Jeep
 
         #region Properties
         public JeepState State { get { return _state; } }
-        public double X
+        public new double X
         {
             get
             {
@@ -36,7 +36,7 @@ namespace CyberKnights_Szafari.Entities.Jeep
                 }
             }
         }
-        public double Y
+        public new double Y
         {
             get
             {
@@ -78,7 +78,7 @@ namespace CyberKnights_Szafari.Entities.Jeep
         #endregion
 
         #region Constructor
-        public Jeep()
+        public Jeep() : base(50, 50, 25)
         {
             _state = JeepState.Waiting;
             roadPointId = 0;

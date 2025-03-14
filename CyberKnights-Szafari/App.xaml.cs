@@ -38,6 +38,9 @@ namespace CyberKnights_Szafari
             _model.GameLostEvent += GameLostEventHandler!;
             _model.GameWonEvent += GameWonEventHandler!;
 
+            //Random cucc
+            Jeep jeepa = new Jeep();
+            _model.AddJeep(jeepa);
 
 
             //DataContext binding
