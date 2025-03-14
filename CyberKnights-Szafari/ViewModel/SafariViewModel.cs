@@ -317,7 +317,24 @@ namespace CyberKnights_Szafari.ViewModel
                         case MouseClickStatus.RoadMove:
                             //Az út rajzolásának befejezése
                             MayAddPointToRoad(x, y);
-                            //TODO ??? !!! VALIDÁLNI KELLENE AZ UTAT HALÓÓÓ
+                            //Most itt meg kellene nézni, az út két pontja között kb. egyenletes -e a távolság
+                            for(int i = 0; i < _actualRoadPoint.Count - 1; i++)
+                            {
+                                double tav = Math.Sqrt(Math.Pow(_actualRoadPoint[i].X - _actualRoadPoint[i + 1].X, 2) + Math.Pow(_actualRoadPoint[i].Y - _actualRoadPoint[i + 1].Y, 2));
+                                if (tav > 10)
+                                {
+                                    //Kellene bele egyenletesen tenni még fiktív pontokat
+                                    double dx = (_actualRoadPoint[i + 1].X - _actualRoadPoint[i].X);
+                                    double dy = (_actualRoadPoint[i + 1].Y - _actualRoadPoint[i].Y);
+                                    int db = (int)(tav / 10);
+                                    for (int j = 1; j < db; j++)
+                                    {
+                                        _actualRoadPoint.Insert(i + j, new Point((int)(_actualRoadPoint[i].X + j * dx / db), (int)(_actualRoadPoint[i].Y + j * dy / db)));
+                                    }
+                                }
+                            }
+
+
                             //Az út hozzáadása a modellhez
                             List<Point> roadPoints = new List<Point>();
                             for (int i = 0; i < _actualRoadPoint.Count; i++)
@@ -452,7 +469,7 @@ namespace CyberKnights_Szafari.ViewModel
             //Ha üres, akkor biztosan bele kell tenni
             if (_actualRoadPoint.Count==0) { _actualRoadPoint.Add(new Point((int)x, (int)y)); return; }
             //Megnézzük az utolsó pontot: ha mondjuk egy küszöbértéknél messzebb van, akkor beletesszük
-            int tavKuszob = 10;
+            double tavKuszob = 10;
             if (Math.Sqrt(Math.Pow(_actualRoadPoint.Last().X - x, 2) + Math.Pow(_actualRoadPoint.Last().Y - y, 2)) > tavKuszob)
             {
                 _actualRoadPoint.Add(new Point((int)x, (int)y));

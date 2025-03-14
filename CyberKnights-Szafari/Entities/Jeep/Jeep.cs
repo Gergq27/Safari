@@ -13,7 +13,7 @@ namespace CyberKnights_Szafari.Entities.Jeep
         #region Fields
         private int roadPointId;
         private Road.Road? _road;
-        private int _speed = 5; //Minden hányadik lépésben lépjen a jeep
+        private int _speed = 2; //Minden hányadik lépésben lépjen a jeep
         private int _stepCounter = 0; //Lépések számlálója
         #endregion
 
@@ -47,7 +47,7 @@ namespace CyberKnights_Szafari.Entities.Jeep
             _stepCounter = 0;
 
             ///DEGUB
-            Debug.WriteLine("Jeep" + roadPointId + " " + X + " " + Y );
+            //Debug.WriteLine("Jeep" + roadPointId + " " + X + " " + Y );
 
             //Előre megyünk
             if (State == JeepState.MovingForward && roadPointId < _road.Points.Count)
