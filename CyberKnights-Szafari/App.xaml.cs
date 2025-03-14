@@ -7,6 +7,7 @@ using System.Data;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Input;
+using CyberKnights_Szafari.Entities.Jeep;
 
 namespace CyberKnights_Szafari
 {
@@ -36,6 +37,8 @@ namespace CyberKnights_Szafari
             //Model event handlers
             _model.GameLostEvent += GameLostEventHandler!;
             _model.GameWonEvent += GameWonEventHandler!;
+
+
 
             //DataContext binding
             _view = new MainWindow();

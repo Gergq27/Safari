@@ -13,6 +13,7 @@ namespace CyberKnights_Szafari.Entities.Landmarks
         public Water(Double x, Double y, Int32 l) : base(x, y, 25)
         {
             Level = l;
+            Price = 20;
         }
     }
 }

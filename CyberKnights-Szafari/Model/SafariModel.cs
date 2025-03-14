@@ -9,6 +9,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using CyberKnights_Szafari.Model.SafariEventArgs;
+using System.Windows.Threading;
+using CyberKnights_Szafari.Entities.Jeep;
 
 namespace CyberKnights_Szafari.Model
 {
@@ -24,6 +26,11 @@ namespace CyberKnights_Szafari.Model
         /// The roads of the safari park ground.
         /// </summary>
         private List<Road.Road> _roads;
+
+        /// <summary>
+        /// The jeeps of the safari.
+        /// </summary>
+        private List<Jeep> _jeeps = new List<Jeep>();
 
         /// <summary>
         /// The width of the park ground.
@@ -74,6 +81,8 @@ namespace CyberKnights_Szafari.Model
         /// </summary>
         public List<Road.Road> Roads { get { return new List<Road.Road>(_roads); } }
 
+        public List<Jeep> Jeeps { get { return new List<Jeep>(_jeeps); } }
+
         /// <summary>
         /// The width of the park ground.
         /// </summary>
@@ -83,6 +92,23 @@ namespace CyberKnights_Szafari.Model
         /// The height of the park ground.
         /// </summary>
         public double ParkHeight { get { return _parkHeight; } }
+
+        /// <summary>
+        /// A modell timerje, amely a játék időzítésére szolgál.
+        /// </summary>
+        private DispatcherTimer _modelTimer = new DispatcherTimer();
+
+        /// <summary>
+        /// Az időzítési intervallum.
+        /// </summary>
+        private const double _timeInterval = (1000.0/60);
+
+        /// <summary>
+        /// Megadja a gyorsítás mértékét.
+        /// </summary>
+        public double GameSpeed { get; private set; } = 1;
+
+
 
         #endregion
 
@@ -99,6 +125,10 @@ namespace CyberKnights_Szafari.Model
             Entities = [];
             Plants = [];
             Animals = [];
+
+            _modelTimer.Interval = TimeSpan.FromMilliseconds(_timeInterval);
+            _modelTimer.Tick += ModelTimer_Tick!;
+            _modelTimer.Start();
         }
 
         #endregion
@@ -114,6 +144,40 @@ namespace CyberKnights_Szafari.Model
 
         #region Private methods
 
+        private void ModelTimer_Tick(object sender, EventArgs e)
+        {
+
+            Time += TimeSpan.FromMilliseconds(_timeInterval * GameSpeed );
+
+            //Random time to start jeeps
+            if (Time.Seconds % 1 == 0 && _roads.Count>0)
+            {
+                //Keresünk egy jeepet, amelyik még nem indult el
+                foreach (Jeep jeep in Jeeps)
+                {
+                    if (jeep.State == JeepState.Waiting)
+                    {
+                        //Beállítjuk az útját random
+                        Random random = new Random();
+                        jeep.SetRoad(Roads[random.Next(0, Roads.Count)]);
+                        break;
+                    }
+                }
+            }
+            {
+                foreach (Jeep jeep in _jeeps)
+                {
+                    jeep.StepJeep();
+                }
+            }
+            //Move jeeps
+            foreach (Jeep jeep in Jeeps)
+            {
+                jeep.StepJeep();
+            }
+            OnModelUpdated();
+        }
+
         public void OnEntityCreated(Entity e)
         {
             EntityCreated?.Invoke(this, new EntityEventArgs(e));
@@ -123,14 +187,59 @@ namespace CyberKnights_Szafari.Model
         {
             ModelUpdatedEvent?.Invoke(this, EventArgs.Empty);
         }
+
+        /// <summary>
+        /// Megnézi, hogy a lehelyezés valid-e.
+        /// </summary>
+        private bool IsValidPlantPlacement(Double x, Double y, Entity e)
+        {
+            int r = e.Radius;
+
+            foreach (Plant plant in Plants)
+            {
+                int r1 = plant.Radius;
+
+                if (Math.Sqrt((plant.X - x) * (plant.X - x) + (plant.Y - y) * (plant.Y - y)) <= r + r1)
+                {
+                    return false;
+                }
+            }
+            foreach (Road.Road road in Roads)
+            {
+                foreach (Point point in road.Points)
+                {
+                    if (Math.Sqrt((point.X - x) * (point.X - x) + (point.Y - y) * (point.Y - y)) <= r)
+                    {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Megnézi, hogy a vásárlásra van e elég pénzünk.
+        /// </summary>
+        private bool IsEnoughMoney(Entity e)
+        {
+            if (e.Price > Money) return false;
+            Money -= e.Price; 
+            return true;
+        }
+
         #endregion
 
         #region Public methods
 
+
+
+        /// <summary>
+        /// Létrehoz egy új entitást a megadott típus alapján.
+        /// </summary>
         public void CreateEntity(String? type, Double x, Double y)
         {
             if (type == null) return;
-
+            
             Entity? e = null;
             switch (type)
             {
@@ -146,6 +255,9 @@ namespace CyberKnights_Szafari.Model
                     e = new Tree(x, y); break;
                 default: break;
             }
+            if (e == null) return;
+            if (!IsValidPlantPlacement(x, y, e)) return;
+            if (!IsEnoughMoney(e)) return;
             switch (e)
             {
                 case Animal a:
@@ -173,7 +285,7 @@ namespace CyberKnights_Szafari.Model
                 return false;
             }
             //A kezdete legyen a bejárat közelében, ami a (0,0) pont
-            double threshold = 80;
+            double threshold = _parkHeight / 10;
             if (Math.Sqrt(Math.Pow(road.Points[0].X, 2) + Math.Pow(road.Points[0].Y, 2)) > threshold)
             {
                 return false;
@@ -220,6 +332,11 @@ namespace CyberKnights_Szafari.Model
                 throw new ArgumentException("The road is not valid.");
             }
             OnModelUpdated();
+        }
+
+        public void AddJeep(Jeep jeep)
+        {
+            _jeeps.Add(jeep);
         }
 
         #endregion

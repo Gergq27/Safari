@@ -1,6 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.Input;
 using CyberKnights_Szafari.Model;
-using CyberKnights_Szafari.Model.Road;
+using CyberKnights_Szafari.Road;
 using CyberKnights_Szafari.Entities.Plants;
 using System;
 using System.Collections.Generic;
@@ -17,6 +17,7 @@ using System.Windows.Controls;
 using System.Windows.Media; 
 using System.Windows;
 using Point = System.Drawing.Point;
+using System.Windows.Shapes;
 
 namespace CyberKnights_Szafari.ViewModel
 {
@@ -74,6 +75,16 @@ namespace CyberKnights_Szafari.ViewModel
                 _VMInfo = value;
                 OnPropertyChanged(nameof(VWInfo));
             }
+        }
+
+        public int Money
+        {
+            get => _model.Money;
+        }
+
+        public TimeSpan Time
+        {
+            get => _model.Time;
         }
 
         public double ParkWidth => _model.ParkWidth;
@@ -138,6 +149,7 @@ namespace CyberKnights_Szafari.ViewModel
         /// </summary>
         public ICommand DefaultZoomCommand { get; set; }
 
+
         #endregion
 
         #region Constructor
@@ -176,6 +188,8 @@ namespace CyberKnights_Szafari.ViewModel
         {
             UpdateDisplay();
             CanvasRoadUpdate();
+            OnPropertyChanged(nameof(_model.Money));
+            OnPropertyChanged(nameof(_model.Time));
         }
 
         private void Model_EntityCreated(Object? sender, EntityEventArgs e)
@@ -232,6 +246,11 @@ namespace CyberKnights_Szafari.ViewModel
 
             if (e is MouseEventArgs me)
             {
+                //Touchpad miatt ellenőrizni kell, hogy a bal gomb lenyomva van-e
+                if (me.LeftButton != MouseButtonState.Pressed)
+                {
+                    return;
+                }
                 if (me.Source is Canvas canvas)
                 {
                     double x = me.GetPosition(canvas).X;
@@ -272,7 +291,11 @@ namespace CyberKnights_Szafari.ViewModel
         {
             if (e is MouseEventArgs me)
             {
-                Debug.WriteLine(me.Source.ToString());
+                //Touchpad miatt ellenőrizni kell, hogy minkét gomb felengedve van-e
+                if (me.LeftButton != MouseButtonState.Released && me.RightButton != MouseButtonState.Released)
+                {
+                    return;
+                }
                 if (me.Source is Canvas canvas)
                 {
                     double x = me.GetPosition(canvas).X;
@@ -291,9 +314,9 @@ namespace CyberKnights_Szafari.ViewModel
                                 roadPoints.Add(new Point(_actualRoadPoint[i].X, _actualRoadPoint[i].Y));
                             }
                             //Most validálni kéne az utat, hogy az megfelelő-e
-                            if (_model.IsTheRoadValid(new Road(roadPoints)))
+                            if (_model.IsTheRoadValid(new Road.Road(roadPoints)))
                             {
-                                _model.AddRoad(new Road(roadPoints));
+                                _model.AddRoad(new Road.Road(roadPoints));
                                 _VMInfo = "Út hozzáadva";
                             }
                             else
@@ -333,6 +356,17 @@ namespace CyberKnights_Szafari.ViewModel
                     switch (_mouseStatus.status)
                     {
                         case MouseClickStatus.RoadMove:
+                            //Ellenőrizni kell, hogy a bal gomb lenyomva van-e
+                            if (me.LeftButton != MouseButtonState.Pressed)
+                            {
+                                //Ha nem, akkor az út rajzolásának megszakítása
+                                _actualRoadPoint.Clear();
+                                CanvasRoadUpdate();
+
+                                _mouseStatus.status = MouseClickStatus.None;
+                                OnPropertyChanged(nameof(MouseCursor));
+                                return;
+                            }
                             //Az út rajzolásának folytatása
                             MayAddPointToRoad(x, y);
                             _VMInfo = "Út rajzolása...";
@@ -376,6 +410,7 @@ namespace CyberKnights_Szafari.ViewModel
         /// <summary>
         /// Az út kirajzolásának frissítése a modell adatai alapján.
         /// </summary>
+
         private void CanvasRoadUpdate()
         {
             RoadItems.Clear();

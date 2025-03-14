@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace CyberKnights_Szafari.Model.Road
+namespace CyberKnights_Szafari.Road
 {
 
     /// <summary>
