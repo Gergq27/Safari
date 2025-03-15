@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Diagnostics;
+using CyberKnights_Szafari.Entities.Landmarks;
 
 namespace CyberKnights_Szafari.ViewModel
 {
@@ -89,15 +90,43 @@ namespace CyberKnights_Szafari.ViewModel
         {
             switch (Entity)
             {
+                case Grass:
+                    Image = @"../Assets/Images/grass.png";
+                    Width = 35;
+                    Height = 35;
+                    Offset = 5;
+                    Color = "lightgreen";
+                    break;
+                case Flower:
+                    Image = @"../Assets/Images/flower.png";
+                    Width = 25;
+                    Height = 45;
+                    Offset = 10;
+                    Color = "Red";
+                    break;
+                case Bush:
+                    Image = @"../Assets/Images/bush.png";
+                    Width = 80;
+                    Height = 80;
+                    Offset = 40;
+                    Color = "Green";
+                    break;
                 case Tree:
                     Image = @"../Assets/Images/tree.png";
                     Width = 100;
                     Height = 165;
                     Offset = 20;
-                    Color = "LightGreen";
+                    Color = "forestgreen";
+                    break;
+                case Water:
+                    Image = @"../Assets/Images/water.png";
+                    Width = 120;
+                    Height = 120;
+                    Offset = 60;
+                    Color = "blue";
                     break;
                 default:
-                    Image = @"../Assets/Images/grass.png";
+                    Image = @"../Assets/Images/flower1.png";
                     break;
 
             }

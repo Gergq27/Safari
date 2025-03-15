@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using CyberKnights_Szafari.Model.SafariEventArgs;
 using System.Windows.Threading;
 using CyberKnights_Szafari.Entities.Jeep;
+using CyberKnights_Szafari.Entities.Landmarks;
 
 namespace CyberKnights_Szafari.Model
 {
@@ -243,17 +244,23 @@ namespace CyberKnights_Szafari.Model
             Entity? e = null;
             switch (type)
             {
-                case "lion":
-                    e = new Lion(x, y); break;
-                case "gazelle":
-                    e = new Gazelle(x, y); break;
+                case "grass":
+                    e = new Grass(x, y); break;
                 case "flower":
                     e = new Flower(x, y); break;
                 case "bush":
                     e = new Bush(x, y); break;
+                case "water":
+                    e = new Water(x, y, 100); break;
                 case "tree":
                     e = new Tree(x, y); break;
-                default: break;
+                case "gazelle":
+                    e = new Gazelle(x, y); break;
+                case "lion":
+                    e = new Lion(x, y); break;
+                default:
+                    Debug.WriteLine("Entity Not Found!: " + type);
+                    break;
             }
             if (e == null) return;
             if (!IsValidPlantPlacement(x, y, e)) return;

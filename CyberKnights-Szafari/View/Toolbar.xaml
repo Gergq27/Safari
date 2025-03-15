@@ -27,9 +27,10 @@
             <Button Style="{StaticResource ToolbarButton}" Content="Út" Command="{Binding DrawRoadCommand}"/>
             <Button Style="{StaticResource ToolbarButton}" Content="Jeep" Command=""/>
             <Button Style="{StaticResource ToolbarButton}" Content="Fű" Command="{Binding CreateEntityCommand}" CommandParameter="grass"/>
-            <Button Style="{StaticResource ToolbarButton}" Content="Virág" Command="{Binding CreateEntityCommand}" CommandParameter="Flower"/>
+            <Button Style="{StaticResource ToolbarButton}" Content="Virág" Command="{Binding CreateEntityCommand}" CommandParameter="flower"/>
             <Button Style="{StaticResource ToolbarButton}" Content="Bokor" Command="{Binding CreateEntityCommand}" CommandParameter="bush"/>
             <Button Style="{StaticResource ToolbarButton}" Content="Fa" Command="{Binding CreateEntityCommand}" CommandParameter="tree"/>
+            <Button Style="{StaticResource ToolbarButton}" Content="Víz" Command="{Binding CreateEntityCommand}" CommandParameter="water"/>
             <Button Style="{StaticResource ToolbarButton}" Content="Gazella" Command="{Binding CreateEntityCommand}" CommandParameter="gazelle"/>
             <Button Style="{StaticResource ToolbarButton}" Content="Zebra" Command="{Binding CreateEntityCommand}" CommandParameter="zebra"/>
             <Button Style="{StaticResource ToolbarButton}" Content="Oroszlán" Command="{Binding CreateEntityCommand}" CommandParameter="lion"/>

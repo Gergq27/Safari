@@ -10,12 +10,17 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Assets\Images\flower.png" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
   </ItemGroup>
 
   <ItemGroup>
     <Resource Include="Assets\Images\bush.png" />
+    <Resource Include="Assets\Images\flower.png" />
     <Resource Include="Assets\Images\flower1.png" />
     <Resource Include="Assets\Images\flower2.png" />
     <Resource Include="Assets\Images\flower3.png" />
