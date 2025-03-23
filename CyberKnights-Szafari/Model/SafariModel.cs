@@ -110,10 +110,14 @@ namespace CyberKnights_Szafari.Model
 
         #region Events
 
-        public event EventHandler? ModelUpdatedEvent;
+        public event EventHandler? TimeUpdated;
+        public event EventHandler? MoneyUpdated;
         public event EventHandler? GameWonEvent;
         public event EventHandler? GameLostEvent;
         public event EventHandler<EntityEventArgs>? EntityCreated;
+        public event EventHandler<EntityEventArgs>? EntityUpdated;
+        public event EventHandler<EntityEventArgs>? EntityDeleted;
+        public event EventHandler? RoadsUpdated;
 
         #endregion
 
@@ -125,7 +129,7 @@ namespace CyberKnights_Szafari.Model
             Time += 1.0  * GameSpeed;
 
             //Random time to start jeeps
-            if (Roads.Count>0)
+            /*if (Roads.Count>0)
             {
                 //Keresünk egy jeepet, amelyik még nem indult el
                 foreach (Jeep jeep in Jeeps)
@@ -144,8 +148,8 @@ namespace CyberKnights_Szafari.Model
             foreach (Jeep jeep in Jeeps)
             {
                 jeep.StepJeep();
-            }
-            OnModelUpdated();
+            }*/
+            OnTimeUpdated();
         }
 
         public void OnEntityCreated(Entity e)
@@ -153,10 +157,29 @@ namespace CyberKnights_Szafari.Model
             EntityCreated?.Invoke(this, new EntityEventArgs(e));
         }
 
-        private void OnModelUpdated()
+        public void OnEntityUpdated(Entity e)
         {
-            ModelUpdatedEvent?.Invoke(this, EventArgs.Empty);
+            EntityUpdated?.Invoke(this, new EntityEventArgs(e));
         }
+
+        public void OnEntityDeleted(Entity e)
+        {
+            EntityDeleted?.Invoke(this, new EntityEventArgs(e));
+        }
+
+        private void OnTimeUpdated()
+        {
+            TimeUpdated?.Invoke(this, EventArgs.Empty);
+        }
+        private void OnMoneyUpdated()
+        {
+            MoneyUpdated?.Invoke(this, EventArgs.Empty);
+        }
+        private void OnRoadsUpdated()
+        {
+            RoadsUpdated?.Invoke(this, EventArgs.Empty);
+        }
+
 
         /// <summary>
         /// Megnézi, hogy a lehelyezés valid-e.
@@ -299,7 +322,7 @@ namespace CyberKnights_Szafari.Model
             {
                 throw new ArgumentException("The road is not valid.");
             }
-            OnModelUpdated();
+            OnRoadsUpdated();
         }
 
         //Hozzáad egy jeepet a szimulációhoz

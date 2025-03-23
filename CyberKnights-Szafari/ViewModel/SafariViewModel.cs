@@ -161,8 +161,9 @@ namespace CyberKnights_Szafari.ViewModel
         {
             _model = model;
             //Felvesszük a frissítési eseménykezelőt
-            _model.ModelUpdatedEvent += ModelUpdatedEventHandler!;
             _model.EntityCreated += new EventHandler<EntityEventArgs>(Model_EntityCreated);
+            _model.TimeUpdated += new EventHandler(Model_TimeUpdatedEventHandler);
+            _model.MoneyUpdated += new EventHandler(Model_MoneyUpdatedEventHandler);
 
             //Commandok
             DrawRoadCommand = new RelayCommand(DrawRoadCommandHandler!);
@@ -177,30 +178,23 @@ namespace CyberKnights_Szafari.ViewModel
             CanvasRoadUpdate();
             UpdateDisplay();
         }
+
         #endregion
 
         #region Model Event Handlers
 
-        /// <summary>
-        /// A modell eseménykezelője, amely akkor hívódik meg, amikor a játéktér frissült.
-        /// </summary>
-        private void ModelUpdatedEventHandler(object sender, EventArgs e)
+        private void Model_TimeUpdatedEventHandler(object? sender, EventArgs e)
         {
-            UpdateDisplay();
-            CanvasRoadUpdate();
-            UpdateEntities();
-            OnPropertyChanged(nameof(Sprites));
-            OnPropertyChanged(nameof(_model.Money));
             OnPropertyChanged(nameof(GameTimeSeconds));
         }
-        private void UpdateEntities()
+        private void Model_MoneyUpdatedEventHandler(object? sender, EventArgs e)
         {
-            Sprites.Clear();
-            foreach (var entity in _model.Entities)
-            {
-                Sprites.Add(new Sprite(entity));
-            }
-            OnPropertyChanged(nameof(Sprites));
+            OnPropertyChanged(nameof(Money));
+        }
+
+        private void Model_RoadUpdatedEventHandler(object? sender, EventArgs e)
+        {
+            CanvasRoadUpdate();
         }
 
         private void Model_EntityCreated(Object? sender, EntityEventArgs e)
