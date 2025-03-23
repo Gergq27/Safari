@@ -218,6 +218,7 @@ namespace CyberKnights_Szafari.Model
         {
             if (e.Price > Money) return false;
             Money -= e.Price; 
+            OnMoneyUpdated();
             return true;
         }
 
@@ -276,17 +277,20 @@ namespace CyberKnights_Szafari.Model
             //Meg kell nézni, hogy elég hosszú-e egyáltalán
             if(road.Points.Count < 2)
             {
+                Debug.WriteLine("The road is too short.");
                 return false;
             }
             //A kezdete legyen a bejárat közelében, ami a (0,0) pont
             double threshold = _parkHeight / 10;
             if (Math.Sqrt(Math.Pow(road.Points[0].X, 2) + Math.Pow(road.Points[0].Y, 2)) > threshold)
             {
+                Debug.WriteLine("The road is too far from the entrance.");
                 return false;
             }
             //Az út vége legyen a jobb alsóban
             if(Math.Sqrt(Math.Pow(road.Points[road.Points.Count - 1].X - _parkWidth, 2) + Math.Pow(road.Points[road.Points.Count - 1].Y - _parkHeight, 2)) > threshold)
             {
+                Debug.WriteLine("The road is too far from the exit.");
                 return false;
             }
             //Nem metszhet össze semmilyen landmarkkal
@@ -296,7 +300,8 @@ namespace CyberKnights_Szafari.Model
                 foreach(Point p in road.Points)
                 {
                     double tav = Math.Sqrt((landmark.X - p.X) * (landmark.X - p.X)) + ((landmark.Y - p.Y) * (landmark.Y - p.Y));
-                    if (tav < landmark.Radius) return false;
+                    
+                    if (tav < landmark.Radius) { Debug.WriteLine("The road intersects with a landmark."); return false; }
                 }
             }
             return true;
@@ -307,8 +312,13 @@ namespace CyberKnights_Szafari.Model
         /// <param name="road">A hozzáadni kívánt út.</param>
         public void AddRoad(Road.Road road)
         {
+            if(Money < 100) return;
+            Debug.WriteLine("Adding road");
+            Debug.WriteLine(IsTheRoadValid(road));
             if (IsTheRoadValid(road))
             {
+                Money -= 100; OnMoneyUpdated();
+
                 List<Point> points = new List<Point>();
                 points.Add(new Point(0, 0));
                 for(int i = 0; i < road.Points.Count; i++)

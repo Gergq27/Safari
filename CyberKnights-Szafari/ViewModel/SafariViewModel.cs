@@ -252,10 +252,10 @@ namespace CyberKnights_Szafari.ViewModel
             if (e is MouseEventArgs me)
             {
                 //Touchpad miatt ellenőrizni kell, hogy a bal gomb lenyomva van-e
-                if (me.LeftButton != MouseButtonState.Pressed)
-                {
-                    return;
-                }
+                //if (me.LeftButton != MouseButtonState.Pressed)
+                //{
+                //    return;
+                //}
                 if (me.Source is Canvas canvas)
                 {
                     double x = me.GetPosition(canvas).X;
