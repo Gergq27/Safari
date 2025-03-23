@@ -164,6 +164,7 @@ namespace CyberKnights_Szafari.ViewModel
             _model.EntityCreated += new EventHandler<EntityEventArgs>(Model_EntityCreated);
             _model.TimeUpdated += new EventHandler(Model_TimeUpdatedEventHandler);
             _model.MoneyUpdated += new EventHandler(Model_MoneyUpdatedEventHandler);
+            _model.RoadUpdated += new EventHandler(Model_RoadUpdatedEventHandler);
 
             //Commandok
             DrawRoadCommand = new RelayCommand(DrawRoadCommandHandler!);
@@ -450,7 +451,7 @@ namespace CyberKnights_Szafari.ViewModel
             //Ha üres, akkor biztosan bele kell tenni
             if (_actualRoadPoint.Count==0) { _actualRoadPoint.Add(new Point((int)x, (int)y)); return; }
             //Megnézzük az utolsó pontot: ha mondjuk egy küszöbértéknél messzebb van, akkor beletesszük
-            double tavKuszob = 10;
+            double tavKuszob = 2;
             if (Math.Sqrt(Math.Pow(_actualRoadPoint.Last().X - x, 2) + Math.Pow(_actualRoadPoint.Last().Y - y, 2)) > tavKuszob)
             {
                 _actualRoadPoint.Add(new Point((int)x, (int)y));

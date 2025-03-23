@@ -116,7 +116,7 @@ namespace CyberKnights_Szafari.Model
         public event EventHandler<EntityEventArgs>? EntityCreated;
         public event EventHandler<EntityEventArgs>? EntityUpdated;
         public event EventHandler<EntityEventArgs>? EntityDeleted;
-        public event EventHandler? RoadsUpdated;
+        public event EventHandler? RoadUpdated;
 
         #endregion
 
@@ -149,6 +149,7 @@ namespace CyberKnights_Szafari.Model
                 jeep.StepJeep();
             }*/
             OnTimeUpdated();
+            //OnRoadUpdated();
         }
 
         public void OnEntityCreated(Entity e)
@@ -174,9 +175,9 @@ namespace CyberKnights_Szafari.Model
         {
             MoneyUpdated?.Invoke(this, EventArgs.Empty);
         }
-        private void OnRoadsUpdated()
+        private void OnRoadUpdated()
         {
-            RoadsUpdated?.Invoke(this, EventArgs.Empty);
+            RoadUpdated?.Invoke(this, EventArgs.Empty);
         }
 
 
@@ -304,7 +305,8 @@ namespace CyberKnights_Szafari.Model
                 //Végigmegyünk az út pontjain, és megnézzük, hogy metszik-e az adott park elemet (X,Y,radius)
                 foreach (Point p in road.Points)
                 {
-                    double tav = Math.Sqrt((landmark.X - p.X) * (landmark.X - p.X)) + ((landmark.Y - p.Y) * (landmark.Y - p.Y));
+                    double tav = Math.Sqrt((landmark.X - p.X) * (landmark.X - p.X) + (landmark.Y - p.Y) * (landmark.Y - p.Y));
+
 
                     if (tav < landmark.Radius) { Debug.WriteLine("The road intersects with a landmark."); return false; }
                 }
@@ -337,7 +339,7 @@ namespace CyberKnights_Szafari.Model
             {
                 throw new ArgumentException("The road is not valid.");
             }
-            OnRoadsUpdated();
+            OnRoadUpdated();
         }
 
         //Hozzáad egy jeepet a szimulációhoz
