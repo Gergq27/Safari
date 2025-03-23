@@ -80,7 +80,7 @@ namespace CyberKnights_Szafari.Model
         /// <summary>
         /// Megadja a gyorsítás mértékét.
         /// </summary>
-        public double GameSpeed { get; private set; } = 0.5;
+        public double GameSpeed { get; private set; } = 0.1;
 
 
 
@@ -101,7 +101,7 @@ namespace CyberKnights_Szafari.Model
             Roads = [];
             Jeeps = [];
 
-            _modelTimer.Interval = TimeSpan.FromMilliseconds(1000/60* GameSpeed);
+            _modelTimer.Interval = TimeSpan.FromMilliseconds(1000.0/60.0 * GameSpeed);
             _modelTimer.Tick += ModelTimer_Tick!;
             _modelTimer.Start();
         }
