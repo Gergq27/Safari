@@ -12,7 +12,6 @@ using CyberKnights_Szafari.Model.SafariEventArgs;
 using System.Windows.Threading;
 using CyberKnights_Szafari.Entities.Jeep;
 using CyberKnights_Szafari.Entities.Landmarks;
-using System.Net.Http.Headers;
 
 namespace CyberKnights_Szafari.Model
 {
@@ -101,7 +100,7 @@ namespace CyberKnights_Szafari.Model
             Roads = [];
             Jeeps = [];
 
-            _modelTimer.Interval = TimeSpan.FromMilliseconds(1000.0/60.0 * GameSpeed);
+            _modelTimer.Interval = TimeSpan.FromMilliseconds(1000.0 / 60.0 * GameSpeed);
             _modelTimer.Tick += ModelTimer_Tick!;
             _modelTimer.Start();
         }
@@ -126,7 +125,7 @@ namespace CyberKnights_Szafari.Model
         private void ModelTimer_Tick(object sender, EventArgs e)
         {
 
-            Time += 1.0  * GameSpeed;
+            Time += 1.0 * GameSpeed;
 
             //Random time to start jeeps
             /*if (Roads.Count>0)
@@ -217,7 +216,7 @@ namespace CyberKnights_Szafari.Model
         private bool IsEnoughMoney(Entity e)
         {
             if (e.Price > Money) return false;
-            Money -= e.Price; 
+            Money -= e.Price;
             OnMoneyUpdated();
             return true;
         }
@@ -234,21 +233,27 @@ namespace CyberKnights_Szafari.Model
         public void CreateEntity(String? type, Double x, Double y)
         {
             if (type == null) return;
-            
+
             Entity? e = null;
             switch (type)
             {
-                case "lion":
-                    e = new Lion(x, y); break;
-                case "gazelle":
-                    e = new Gazelle(x, y); break;
+                case "grass":
+                    e = new Grass(x, y); break;
                 case "flower":
                     e = new Flower(x, y); break;
                 case "bush":
                     e = new Bush(x, y); break;
+                case "water":
+                    e = new Water(x, y, 100); break;
                 case "tree":
                     e = new Tree(x, y); break;
-                default: break;
+                case "gazelle":
+                    e = new Gazelle(x, y); break;
+                case "lion":
+                    e = new Lion(x, y); break;
+                default:
+                    Debug.WriteLine("Entity Not Found!: " + type);
+                    break;
             }
             if (e == null) return;
             if (!IsValidPlantPlacement(x, y, e)) return;
@@ -275,7 +280,7 @@ namespace CyberKnights_Szafari.Model
         public bool IsTheRoadValid(Road.Road road)
         {
             //Meg kell nézni, hogy elég hosszú-e egyáltalán
-            if(road.Points.Count < 2)
+            if (road.Points.Count < 2)
             {
                 Debug.WriteLine("The road is too short.");
                 return false;
@@ -288,19 +293,19 @@ namespace CyberKnights_Szafari.Model
                 return false;
             }
             //Az út vége legyen a jobb alsóban
-            if(Math.Sqrt(Math.Pow(road.Points[road.Points.Count - 1].X - _parkWidth, 2) + Math.Pow(road.Points[road.Points.Count - 1].Y - _parkHeight, 2)) > threshold)
+            if (Math.Sqrt(Math.Pow(road.Points[road.Points.Count - 1].X - _parkWidth, 2) + Math.Pow(road.Points[road.Points.Count - 1].Y - _parkHeight, 2)) > threshold)
             {
                 Debug.WriteLine("The road is too far from the exit.");
                 return false;
             }
             //Nem metszhet össze semmilyen landmarkkal
-            foreach(Landmark landmark in Landmarks)
+            foreach (Landmark landmark in Landmarks)
             {
                 //Végigmegyünk az út pontjain, és megnézzük, hogy metszik-e az adott park elemet (X,Y,radius)
-                foreach(Point p in road.Points)
+                foreach (Point p in road.Points)
                 {
                     double tav = Math.Sqrt((landmark.X - p.X) * (landmark.X - p.X)) + ((landmark.Y - p.Y) * (landmark.Y - p.Y));
-                    
+
                     if (tav < landmark.Radius) { Debug.WriteLine("The road intersects with a landmark."); return false; }
                 }
             }
@@ -312,7 +317,7 @@ namespace CyberKnights_Szafari.Model
         /// <param name="road">A hozzáadni kívánt út.</param>
         public void AddRoad(Road.Road road)
         {
-            if(Money < 100) return;
+            if (Money < 100) return;
             Debug.WriteLine("Adding road");
             Debug.WriteLine(IsTheRoadValid(road));
             if (IsTheRoadValid(road))
@@ -321,7 +326,7 @@ namespace CyberKnights_Szafari.Model
 
                 List<Point> points = new List<Point>();
                 points.Add(new Point(0, 0));
-                for(int i = 0; i < road.Points.Count; i++)
+                for (int i = 0; i < road.Points.Count; i++)
                 {
                     points.Add(road.Points[i]);
                 }
