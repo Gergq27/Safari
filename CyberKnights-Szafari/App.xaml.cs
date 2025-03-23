@@ -31,7 +31,7 @@ namespace CyberKnights_Szafari
 
         private void App_Startup(Object? sender, StartupEventArgs e)
         {
-            _model = new SafariModel(2000, 2000, 1000);
+            _model = new SafariModel(2000, 2000, 400);
             _viewModel = new SafariViewModel(_model);
 
             //Model event handlers
