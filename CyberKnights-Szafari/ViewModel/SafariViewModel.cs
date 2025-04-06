@@ -40,9 +40,14 @@ namespace CyberKnights_Szafari.ViewModel
         /// </summary>
         private List<Point> _actualRoadPoint = new List<Point>();
 
-        private string _VMInfo = "";
-
+        /// <summary>
+        /// A Canvas nagyításához
+        /// </summary>
         private ScaleTransform _canvasZoom = new(2, 2);
+
+        /// <summary>
+        /// A Canvas mozgatásához
+        /// </summary>
         private TranslateTransform _canvasPan = new();
 
         #endregion
@@ -60,35 +65,23 @@ namespace CyberKnights_Szafari.ViewModel
         public ObservableCollection<RoadItem> RoadItems { get; set; } = new();
 
         /// <summary>
-        /// A model információja szövegként fűzve.
+        /// Pénz
         /// </summary>
-        public string ModelInfo => "ModelInfoBinding";
+        public int Money => _model.Money;
 
         /// <summary>
-        /// A ViewModel információja szövegként fűzve.
+        /// Játékbeli idő
         /// </summary>
-        public string VWInfo
-        {
-            get => _VMInfo;
-            set
-            {
-                _VMInfo = value;
-                OnPropertyChanged(nameof(VWInfo));
-            }
-        }
+        public String GameTime => $"{_model.Time.Days + 1}. nap {_model.Time.Hours:D2}:{_model.Time.Minutes:D2}";
 
-        public int Money
-        {
-            get => _model.Money;
-        }
-
-        public int GameTimeSeconds
-        {
-            get => Convert.ToInt32(_model.Time);
-        }
-
+        /// <summary>
+        /// A safari szélessége
+        /// </summary>
         public double ParkWidth => _model.ParkWidth;
 
+        /// <summary>
+        /// A safari magassága
+        /// </summary>
         public double ParkHeight => _model.ParkHeight;
 
         /// <summary>
@@ -152,6 +145,60 @@ namespace CyberKnights_Szafari.ViewModel
 
         #endregion
 
+        #region Updates for UI
+
+        /// <summary>
+        /// Minden modelhez tartozó adatot frissít ami a GameMenun van
+        /// </summary>
+        private void UpdateGameMenu()
+        {
+            OnPropertyChanged(nameof(Money));
+            OnPropertyChanged(nameof(GameTime));
+        }
+
+        /// <summary>
+        /// Fríssiti minden Sprite helyzetét
+        /// </summary>
+        private void UpdateSpritesPosition()
+        {
+            foreach (Sprite s in Sprites) s.UpdatePosition();
+        }
+
+        private void UpdateMouseCursor()
+        {
+            OnPropertyChanged(nameof(MouseCursor));
+        }
+
+        private void UpdateCanvasRender()
+        {
+            OnPropertyChanged(nameof(CanvasRender));
+        }
+
+        /// <summary>
+        /// Az út kirajzolásának frissítése a modell adatai alapján.
+        /// </summary>
+        private void CanvasRoadUpdate()
+        {
+            RoadItems.Clear();
+            //Grid frissítése az utakkal
+            for(int i = 0; i < _model.Roads.Count; i++)
+            {
+                //Az út szakaszai
+                for(int j = 1; j < _model.Roads[i].Points.Count; j++)
+                {
+                    RoadItem roadItem = new RoadItem();
+                    roadItem.X1 = _model.Roads[i].Points[j - 1].X;
+                    roadItem.Y1 = _model.Roads[i].Points[j - 1].Y;
+                    roadItem.X2 = _model.Roads[i].Points[j].X;
+                    roadItem.Y2 = _model.Roads[i].Points[j].Y;
+                    RoadItems.Add(roadItem);
+                }
+            }
+            OnPropertyChanged(nameof(RoadItems));
+        }
+
+        #endregion
+
         #region Constructor
         /// <summary>
         /// A játék nézetmodelljének konstruktora.
@@ -162,6 +209,8 @@ namespace CyberKnights_Szafari.ViewModel
             _model = model;
             //Felvesszük a frissítési eseménykezelőt
             _model.EntityCreated += new EventHandler<EntityEventArgs>(Model_EntityCreated);
+            _model.EntityUpdated += new EventHandler<EntityEventArgs>(Model_EntityUpdated);
+            _model.EntityDeleted += new EventHandler<EntityEventArgs>(Model_EntityDeleted);
             _model.TimeUpdated += new EventHandler(Model_TimeUpdatedEventHandler);
             _model.MoneyUpdated += new EventHandler(Model_MoneyUpdatedEventHandler);
             _model.RoadUpdated += new EventHandler(Model_RoadUpdatedEventHandler);
@@ -177,7 +226,8 @@ namespace CyberKnights_Szafari.ViewModel
 
             //Frissítjük a nézetet
             CanvasRoadUpdate();
-            UpdateDisplay();
+            UpdateGameMenu();
+            UpdateMouseCursor();
         }
 
         #endregion
@@ -186,11 +236,13 @@ namespace CyberKnights_Szafari.ViewModel
 
         private void Model_TimeUpdatedEventHandler(object? sender, EventArgs e)
         {
-            OnPropertyChanged(nameof(GameTimeSeconds));
+            UpdateGameMenu();
+            UpdateSpritesPosition();
         }
+
         private void Model_MoneyUpdatedEventHandler(object? sender, EventArgs e)
         {
-            OnPropertyChanged(nameof(Money));
+            UpdateGameMenu();
         }
 
         private void Model_RoadUpdatedEventHandler(object? sender, EventArgs e)
@@ -201,6 +253,16 @@ namespace CyberKnights_Szafari.ViewModel
         private void Model_EntityCreated(Object? sender, EntityEventArgs e)
         {
             Sprites.Add(new Sprite(e.Entity));
+        }
+
+        private void Model_EntityUpdated(Object? sender, EntityEventArgs e)
+        {
+            Sprite s = Sprites.Single(s => s.Entity == e.Entity);
+            s.RedrawSprite();
+        }
+        private void Model_EntityDeleted(Object? sender, EntityEventArgs e)
+        {
+            Debug.WriteLine("Entity deleted!");
         }
 
         #endregion
@@ -214,9 +276,7 @@ namespace CyberKnights_Szafari.ViewModel
         {
             //Beállítjuk, hogy most majd utat akarunk rajzolni
             _mouseStatus.status = MouseClickStatus.RoadStart;
-            //VMkijezlés
-            VWInfo = "Út rajzolása";
-            UpdateDisplay(); 
+            UpdateMouseCursor();
         }
 
         /// <summary>
@@ -228,14 +288,14 @@ namespace CyberKnights_Szafari.ViewModel
             if (type == null) return;
             _mouseStatus.status = MouseClickStatus.PlaceEntity;
             _mouseStatus.param = type;
-            OnPropertyChanged(nameof(MouseCursor));
+            UpdateMouseCursor();
         }
 
         private void DefaultZoomHandler()
         {
             _canvasPan.X = _canvasPan.Y = 0;
             _canvasZoom.ScaleX = _canvasZoom.ScaleY = 2;
-            OnPropertyChanged(nameof(CanvasRender));
+            UpdateCanvasRender();
         }
 
         #endregion
@@ -285,7 +345,7 @@ namespace CyberKnights_Szafari.ViewModel
                             break;
                     }
 
-                    OnPropertyChanged(nameof(MouseCursor));
+                    UpdateMouseCursor();
                 }
             }
         }
@@ -343,13 +403,13 @@ namespace CyberKnights_Szafari.ViewModel
                         break;
                     case MouseClickStatus.Panning:
                         _mouseStatus.status = MouseClickStatus.None;
-                        OnPropertyChanged(nameof(MouseCursor));
+                        UpdateMouseCursor();
                         break;
                     default:
                         break;
                 }
 
-                OnPropertyChanged(nameof(MouseCursor));
+                UpdateMouseCursor();
             }
         }
 
@@ -375,7 +435,7 @@ namespace CyberKnights_Szafari.ViewModel
                                 CanvasRoadUpdate();
 
                                 _mouseStatus.status = MouseClickStatus.None;
-                                OnPropertyChanged(nameof(MouseCursor));
+                                UpdateMouseCursor();
                                 return;
                             }
                             //Az út rajzolásának folytatása
@@ -384,7 +444,7 @@ namespace CyberKnights_Szafari.ViewModel
                         case MouseClickStatus.Panning:
                             _canvasPan.X -= _mouseStatus.poz.Item1 - x;
                             _canvasPan.Y -= _mouseStatus.poz.Item2 - y;
-                            OnPropertyChanged(nameof(CanvasRender));
+                            UpdateCanvasRender();
                             break;
                         default:
                             break;
@@ -395,12 +455,16 @@ namespace CyberKnights_Szafari.ViewModel
                     if (_mouseStatus.status == MouseClickStatus.Panning)
                     {
                         _mouseStatus.status = MouseClickStatus.None;
-                        OnPropertyChanged(nameof(MouseCursor));
+                        UpdateMouseCursor();
                     }
                 }
             }
         }
         
+        /// <summary>
+        /// Az Egérgörgő esemény kelezelője
+        /// </summary>
+        /// <param name="e">Esemény</param>
         private void MouseWheelHandler(object e)
         {
             if (e is MouseWheelEventArgs me)
@@ -408,39 +472,13 @@ namespace CyberKnights_Szafari.ViewModel
                 double zoomFactor = Math.Clamp(_canvasZoom.ScaleX * (me.Delta > 0 ? 1.1 : 0.9), 0.2, 5);
                 _canvasZoom.ScaleX = zoomFactor;
                 _canvasZoom.ScaleY = zoomFactor;
-                // Debug.WriteLine(CanvasZoom.ScaleX);
-                OnPropertyChanged(nameof(CanvasRender));
+                UpdateCanvasRender();
             }
         }
 
         #endregion
 
         #region PrivateMethods
-
-        /// <summary>
-        /// Az út kirajzolásának frissítése a modell adatai alapján.
-        /// </summary>
-
-        private void CanvasRoadUpdate()
-        {
-            RoadItems.Clear();
-            //Grid frissítése az utakkal
-            for(int i = 0; i < _model.Roads.Count; i++)
-            {
-                //Az út szakaszai
-                for(int j = 1; j < _model.Roads[i].Points.Count; j++)
-                {
-                    RoadItem roadItem = new RoadItem();
-                    roadItem.X1 = _model.Roads[i].Points[j - 1].X;
-                    roadItem.Y1 = _model.Roads[i].Points[j - 1].Y;
-                    roadItem.X2 = _model.Roads[i].Points[j].X;
-                    roadItem.Y2 = _model.Roads[i].Points[j].Y;
-                    RoadItems.Add(roadItem);
-                }
-            }
-            UpdateDisplay();
-            OnPropertyChanged(nameof(RoadItems));
-        }
 
         /// <summary>
         /// Ez egy segéd arra, hogy csak megfelleő távolságnál messzebbi pontokat vegyünk fel az útba.
@@ -472,21 +510,6 @@ namespace CyberKnights_Szafari.ViewModel
                 }
             }
         }
-        #endregion
-
-        #region PublicMethods
-
-        /// <summary>
-        /// A kijelzett adatok frissítése.
-        /// </summary>
-        public void UpdateDisplay()
-        {
-            OnPropertyChanged(nameof(ModelInfo));
-            OnPropertyChanged(nameof(VWInfo));
-            OnPropertyChanged(nameof(RoadItems));
-            OnPropertyChanged(nameof(MouseCursor));
-        }
-
         #endregion
     }
 }

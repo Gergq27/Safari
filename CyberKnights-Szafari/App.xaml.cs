@@ -60,7 +60,6 @@ namespace CyberKnights_Szafari
         /// </summary>
         private void GameLostEventHandler(object sender, EventArgs e)
         {
-            _viewModel.UpdateDisplay();
             MessageBox.Show("GAMELOST");
         }
 
@@ -69,7 +68,6 @@ namespace CyberKnights_Szafari
         /// </summary>
         private void GameWonEventHandler(object sender, EventArgs e)
         {
-            _viewModel.UpdateDisplay();
             MessageBox.Show("GAMEWON");
         }
 

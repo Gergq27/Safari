@@ -55,7 +55,7 @@ namespace CyberKnights_Szafari.Model
         /// <summary>
         /// Represents in-game time
         /// </summary>
-        public double Time { private set; get; }
+        public TimeSpan Time { private set; get; }
 
         /// <summary>
         /// List of all things in the Safari
@@ -77,9 +77,9 @@ namespace CyberKnights_Szafari.Model
         public double ParkHeight { get { return _parkHeight; } }
 
         /// <summary>
-        /// Megadja a gyorsítás mértékét.
+        /// Megadja, hogy hány ezredmásodperc telik el tickenként
         /// </summary>
-        public double GameSpeed { get; private set; } = 0.1;
+        public double GameSpeed { get; private set; } = 2000;
 
 
 
@@ -93,14 +93,14 @@ namespace CyberKnights_Szafari.Model
             _parkHeight = parkHeight;
 
             Money = money;
-            Time = 0;
+            Time = new(0);
             Entities = [];
             Landmarks = [];
             Animals = [];
             Roads = [];
             Jeeps = [];
 
-            _modelTimer.Interval = TimeSpan.FromMilliseconds(1000.0 / 60.0 * GameSpeed);
+            _modelTimer.Interval = TimeSpan.FromMilliseconds(1000.0 / 60.0);
             _modelTimer.Tick += ModelTimer_Tick!;
             _modelTimer.Start();
         }
@@ -125,7 +125,7 @@ namespace CyberKnights_Szafari.Model
         private void ModelTimer_Tick(object sender, EventArgs e)
         {
 
-            Time += 1.0 * GameSpeed;
+            Time += TimeSpan.FromMilliseconds(GameSpeed);
 
             //Random time to start jeeps
             /*if (Roads.Count>0)
@@ -148,6 +148,19 @@ namespace CyberKnights_Szafari.Model
             {
                 jeep.StepJeep();
             }*/
+
+            // Csak teszteléshez
+            // Minden Állat random irányba mozog
+            Random r = new Random();
+            foreach(Entity entity in Entities)
+            {
+                if (entity is Animal)
+                {
+                    entity.X += r.NextDouble() * 20 - 10;
+                    entity.Y += r.NextDouble() * 20 - 10;
+                }
+            }
+
             OnTimeUpdated();
             //OnRoadUpdated();
         }

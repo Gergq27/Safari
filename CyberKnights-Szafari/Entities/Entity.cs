@@ -8,8 +8,8 @@ namespace CyberKnights_Szafari.Entities
 {
     public abstract class Entity
     {
-        public Double X { protected set; get; }
-        public Double Y { protected set; get; }
+        public Double X { set; get; }
+        public Double Y { set; get; }
         public Int32 Radius { protected set; get; }
         public Int32 Price { protected set; get; }
         public bool IsVisible { get; set; }

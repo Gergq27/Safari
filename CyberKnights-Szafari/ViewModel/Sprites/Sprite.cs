@@ -83,6 +83,21 @@ namespace CyberKnights_Szafari.ViewModel
             GetImage();
         }
 
+        public void UpdatePosition()
+        {
+            OnPropertyChanged(nameof(X));
+            OnPropertyChanged(nameof(Y));
+            OnPropertyChanged(nameof(BoundX));
+            OnPropertyChanged(nameof(BoundY));
+        }
+
+        public void RedrawSprite()
+        {
+            Debug.WriteLine("Redrawing Sprite!");
+            GetImage();
+            UpdatePosition();
+        }
+
         /// <summary>
         /// Entitás képének beállítása és méretezése
         /// </summary>
