@@ -34,11 +34,6 @@ namespace CyberKnights_Szafari.Model
         private double _parkHeight;
 
         /// <summary>
-        /// A pályaelemek mérete. Ez sem kell szerintem.
-        /// </summary>
-        private const double _groundItemHeightAndWidth = 50;
-
-        /// <summary>
         /// A modell timerje, amely a játék időzítésére szolgál.
         /// </summary>
         private DispatcherTimer _modelTimer = new DispatcherTimer();
@@ -47,6 +42,12 @@ namespace CyberKnights_Szafari.Model
         /// Mennyi idő telt el a legutóbbi napszakváltozás óta
         /// </summary>
         private TimeSpan _lastTimeOfTheDayChange;
+
+        /// <summary>
+        /// Annak a küszöbszámlálója, hogy az előző termelődés óta hány tick telt el.
+        /// </summary>
+        private int _visitorArrivingThreshold = 0;
+
 
         #endregion
 
@@ -86,7 +87,15 @@ namespace CyberKnights_Szafari.Model
         /// </summary>
         public double GameSpeed { get; private set; } = 2000;
 
+        /// <summary>
+        /// A látogatók száma a parkban.
+        /// </summary>
+        public int VisitorCount { get; private set; } = 0;
 
+        /// <summary>
+        /// A park nehézségi szintje.
+        /// </summary>
+        public Difficulty Difficulty { get; private set; } = Difficulty.Easy;
 
         #endregion
 
@@ -123,6 +132,8 @@ namespace CyberKnights_Szafari.Model
         public event EventHandler<EntityEventArgs>? EntityDeleted;
         public event EventHandler? RoadUpdated;
         public event EventHandler? TimeOfTheDayChanged;
+        public event EventHandler? VisitorCountChanged;
+        public event EventHandler? DifficultyChanged;
 
         #endregion
 
@@ -166,7 +177,11 @@ namespace CyberKnights_Szafari.Model
                     entity.Y += r.NextDouble() * 20 - 10;
                 }
             }
+
+
             CheckTimeOfTheDayChange();
+            VisitorsArrive();
+            
 
             OnTimeUpdated();
             //OnRoadUpdated();
@@ -175,7 +190,7 @@ namespace CyberKnights_Szafari.Model
         private void CheckTimeOfTheDayChange()
         {
             // Például 33 másodpercenként változik a napszak
-            TimeSpan interval = TimeSpan.FromSeconds(2000);
+            TimeSpan interval = TimeSpan.FromMilliseconds(2000);
 
             if (Time - _lastTimeOfTheDayChange >= interval)
             {
@@ -215,6 +230,59 @@ namespace CyberKnights_Szafari.Model
         {
             TimeOfTheDayChanged?.Invoke(this, EventArgs.Empty);
         }
+        private void OnVisitorCountChanged()
+        {
+            VisitorCountChanged?.Invoke(this, EventArgs.Empty);
+        }
+        private void OnDifficultyChanged()
+        {
+            DifficultyChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        /// <summary>
+        /// A látogatók érkezését szimulálja, a nehézségi szint függvényében.
+        /// </summary>
+        private void VisitorsArrive()
+        {
+            _visitorArrivingThreshold++;
+            if (VisitorCount >= 10) return; //Ha már 10 látogató van, akkor nem érkezhet több
+            int probability = 0; //Annak a valószínűsége, hogy ebben a lépésben érkezik látogató
+            int maxDb = 0; //A maximális látogatószám, ami érkezhet
+            switch (Difficulty)
+            {
+                case Difficulty.Easy:
+                    if(_visitorArrivingThreshold < 20) return; 
+                    probability = 10;
+                    maxDb = 3;
+                    break;
+                case Difficulty.Medium:
+                    if (_visitorArrivingThreshold < 30) return; 
+                    probability = 5;
+                    maxDb = 2;
+                    break;
+                case Difficulty.Hard:
+                    if (_visitorArrivingThreshold < 50) return; 
+                    probability = 4;
+                    maxDb = 1;
+                    break;
+                default:
+                    break;
+            }
+           
+            Random random = new Random();
+            int p = random.Next(0, 100);
+            int db = random.Next(0, maxDb);
+            if(db > 0) _visitorArrivingThreshold = 0; //Ha érkezett látogató, akkor újraindítjuk a számlálót    
+            if (p < probability)
+            {
+                VisitorCount += db;
+                OnVisitorCountChanged();
+            }
+        }
+
+
+        
+
 
 
         /// <summary>

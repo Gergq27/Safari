@@ -21,6 +21,8 @@
 
             <TextBlock Text="{Binding Money, StringFormat='Money: {0}'}" FontSize="16" Foreground="Black" VerticalAlignment="Center" Margin="10"/>
             <TextBlock Text="{Binding GameTime}" FontSize="16" Foreground="Black" VerticalAlignment="Center" Margin="10, 0"/>
+            <TextBlock Text="{Binding VisitorCount, StringFormat='Látogatók: {0}'}" FontSize="16" Foreground="Black" VerticalAlignment="Center" Margin="10, 0"/>
+            <TextBlock Text="{Binding DifficultyString}" FontSize="16" Foreground="Black" VerticalAlignment="Center" Margin="10, 0"/>
 
         </StackPanel>
         
