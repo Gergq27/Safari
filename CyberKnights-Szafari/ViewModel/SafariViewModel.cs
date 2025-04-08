@@ -214,6 +214,7 @@ namespace CyberKnights_Szafari.ViewModel
             _model.TimeUpdated += new EventHandler(Model_TimeUpdatedEventHandler);
             _model.MoneyUpdated += new EventHandler(Model_MoneyUpdatedEventHandler);
             _model.RoadUpdated += new EventHandler(Model_RoadUpdatedEventHandler);
+            _model.TimeOfTheDayChanged += new EventHandler(Model_TimeOfTheDayChanged);
 
             //Commandok
             DrawRoadCommand = new RelayCommand(DrawRoadCommandHandler!);
@@ -263,6 +264,11 @@ namespace CyberKnights_Szafari.ViewModel
         private void Model_EntityDeleted(Object? sender, EntityEventArgs e)
         {
             Debug.WriteLine("Entity deleted!");
+        }
+
+        private void Model_TimeOfTheDayChanged(Object? sender, EventArgs e)
+        {
+            //Napszak váltás TODO
         }
 
         #endregion

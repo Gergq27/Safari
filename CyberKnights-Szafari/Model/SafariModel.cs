@@ -43,6 +43,11 @@ namespace CyberKnights_Szafari.Model
         /// </summary>
         private DispatcherTimer _modelTimer = new DispatcherTimer();
 
+        /// <summary>
+        /// Mennyi idő telt el a legutóbbi napszakváltozás óta
+        /// </summary>
+        private TimeSpan _lastTimeOfTheDayChange;
+
         #endregion
 
         #region Properties
@@ -117,6 +122,7 @@ namespace CyberKnights_Szafari.Model
         public event EventHandler<EntityEventArgs>? EntityUpdated;
         public event EventHandler<EntityEventArgs>? EntityDeleted;
         public event EventHandler? RoadUpdated;
+        public event EventHandler? TimeOfTheDayChanged;
 
         #endregion
 
@@ -160,9 +166,22 @@ namespace CyberKnights_Szafari.Model
                     entity.Y += r.NextDouble() * 20 - 10;
                 }
             }
+            CheckTimeOfTheDayChange();
 
             OnTimeUpdated();
             //OnRoadUpdated();
+        }
+
+        private void CheckTimeOfTheDayChange()
+        {
+            // Például 33 másodpercenként változik a napszak
+            TimeSpan interval = TimeSpan.FromSeconds(2000);
+
+            if (Time - _lastTimeOfTheDayChange >= interval)
+            {
+                OnTimeOfTheDayChanged();
+                _lastTimeOfTheDayChange = Time;
+            }
         }
 
         public void OnEntityCreated(Entity e)
@@ -191,6 +210,10 @@ namespace CyberKnights_Szafari.Model
         private void OnRoadUpdated()
         {
             RoadUpdated?.Invoke(this, EventArgs.Empty);
+        }
+        private void OnTimeOfTheDayChanged()
+        {
+            TimeOfTheDayChanged?.Invoke(this, EventArgs.Empty);
         }
 
 
