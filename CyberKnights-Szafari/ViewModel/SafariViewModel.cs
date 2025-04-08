@@ -50,9 +50,18 @@ namespace CyberKnights_Szafari.ViewModel
         /// </summary>
         private TranslateTransform _canvasPan = new();
 
-        #endregion
+        public string DifficultyString => _model.Difficulty switch
+        {
+            Difficulty.Easy => "Könnyű",
+            Difficulty.Medium => "Közepes",
+            Difficulty.Hard => "Nehéz",
+            _ => "Nehéz"
+        };
 
-        #region Properties for View
+        /// <summary>
+        /// A látogatók száma.
+        /// </summary>
+        public int VisitorCount => _model.VisitorCount;
 
         /// <summary>
         /// A játékban tárolt egységek.
@@ -154,6 +163,7 @@ namespace CyberKnights_Szafari.ViewModel
         {
             OnPropertyChanged(nameof(Money));
             OnPropertyChanged(nameof(GameTime));
+            OnPropertyChanged(nameof(VisitorCount));
         }
 
         /// <summary>
@@ -215,6 +225,9 @@ namespace CyberKnights_Szafari.ViewModel
             _model.MoneyUpdated += new EventHandler(Model_MoneyUpdatedEventHandler);
             _model.RoadUpdated += new EventHandler(Model_RoadUpdatedEventHandler);
             _model.TimeOfTheDayChanged += new EventHandler(Model_TimeOfTheDayChanged);
+            _model.VisitorCountChanged += new EventHandler(Model_VisitorCountChangedEventHandler);
+            _model.DifficultyChanged += new EventHandler(Model_DifficultyChangedEventHandler);
+
 
             //Commandok
             DrawRoadCommand = new RelayCommand(DrawRoadCommandHandler!);
@@ -235,6 +248,14 @@ namespace CyberKnights_Szafari.ViewModel
 
         #region Model Event Handlers
 
+        private void Model_DifficultyChangedEventHandler(object? sender, EventArgs e)
+        {
+            UpdateGameMenu();
+        }
+        private void Model_VisitorCountChangedEventHandler(object? sender, EventArgs e)
+        {
+            UpdateGameMenu();
+        }
         private void Model_TimeUpdatedEventHandler(object? sender, EventArgs e)
         {
             UpdateGameMenu();
