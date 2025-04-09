@@ -276,7 +276,7 @@ namespace CyberKnights_Szafari.Model
                 default:
                     break;
             }
-           
+            if(VisitorCount+ maxDb > 10) maxDb = 10 - VisitorCount; //Ha már 10 látogató van, akkor nem érkezhet több
             Random random = new Random();
             int p = random.Next(0, 100);
             int db = random.Next(0, maxDb);
