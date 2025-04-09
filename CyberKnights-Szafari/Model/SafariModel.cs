@@ -134,6 +134,7 @@ namespace CyberKnights_Szafari.Model
         public event EventHandler? TimeOfTheDayChanged;
         public event EventHandler? VisitorCountChanged;
         public event EventHandler? DifficultyChanged;
+        public event EventHandler? JeepCountChanged;
 
         #endregion
 
@@ -181,6 +182,8 @@ namespace CyberKnights_Szafari.Model
 
             CheckTimeOfTheDayChange();
             VisitorsArrive();
+            JeepStart();
+            JeepStep();
             
 
             OnTimeUpdated();
@@ -239,6 +242,11 @@ namespace CyberKnights_Szafari.Model
             DifficultyChanged?.Invoke(this, EventArgs.Empty);
         }
 
+        private void OnJeepCountChanged()
+        {
+            JeepCountChanged?.Invoke(this, EventArgs.Empty);
+        }
+
         /// <summary>
         /// A látogatók érkezését szimulálja, a nehézségi szint függvényében.
         /// </summary>
@@ -280,8 +288,46 @@ namespace CyberKnights_Szafari.Model
             }
         }
 
+        /// <summary>
+        /// Lehetséges, hogy elindít egy jeepet.
+        /// </summary>
+        private void JeepStart()
+        {
+            //Egyáltalán ne mindig induljanak jeepek
+            Random random = new Random();
+            int p = random.Next(0, 100);
+            if (p < 95) return; 
+            if(Jeeps.Count == 0) return;
+            if(Roads.Count == 0) return;
+            if(VisitorCount <= 0) return; 
+            //Keresünk egy jeepet, amelyik még nem indult el
+            foreach (Jeep jeep in Jeeps)
+            {
+                if (jeep.State == JeepState.Waiting)
+                {
+                    //Beállítjuk az útját és a látogatók számát
+                    Random r = new Random();
+                    int roadId = r.Next(0, Roads.Count);
+                    int visitorCount = r.Next(1, Math.Min(VisitorCount, 4));
+                    jeep.SetRoad(Roads[roadId], visitorCount);
+                    VisitorCount -= visitorCount;
+                    break;
+                }
+            }
 
-        
+        }
+        /// <summary>
+        /// Lépteti a jeepeket.
+        /// </summary>
+        private void JeepStep()
+        {
+            //Move jeeps
+            foreach (Jeep jeep in Jeeps)
+            {
+                jeep.StepJeep();
+            }
+        }
+
 
 
 
@@ -446,12 +492,18 @@ namespace CyberKnights_Szafari.Model
             OnRoadUpdated();
         }
 
-        //Hozzáad egy jeepet a szimulációhoz
-        public void AddJeep(Jeep jeep)
+        /// <summary>
+        /// Hozzáad egy új jeepet a parkhoz.
+        /// </summary>
+        public void BuyJeep()
         {
+            if (Money < 100) return;
+            Money -= 100; OnMoneyUpdated();
+            Jeep jeep = new Jeep();
             Jeeps.Add(jeep);
             Entities.Add(jeep);
-            OnEntityCreated(jeep);
+            OnEntityCreated(jeep); OnEntityUpdated(jeep);
+            OnJeepCountChanged();
         }
 
         #endregion

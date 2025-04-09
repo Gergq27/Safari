@@ -13,8 +13,7 @@ namespace CyberKnights_Szafari.Entities.Jeep
         #region Fields
         private int roadPointId;
         private Road.Road? _road;
-        private int _speed = 2; //Minden hányadik lépésben lépjen a jeep
-        private int _stepCounter = 0; //Lépések számlálója
+        public int CarriedVisitorCount { get; private set; } = 0;
         #endregion
 
         #region Properties
@@ -22,29 +21,27 @@ namespace CyberKnights_Szafari.Entities.Jeep
         #endregion
 
         #region Constructor
-        public Jeep() : base(50, 50, 25)
+        public Jeep() : base(0, 0, 25)
         {
             State = JeepState.Waiting;
             roadPointId = 0;
+            _road = null;
+            IsVisible = false;
         }
         #endregion
 
         #region Public methods
-        public void SetRoad(Road.Road road)
+        public void SetRoad(Road.Road road, int visitorCount)
         {
+            if (road == null) return;
             _road = road;
             roadPointId = 0;
             State = JeepState.MovingForward;
+            CarriedVisitorCount = visitorCount;
         }
         public void StepJeep()
         {
             if (_road == null) return;
-            if (_stepCounter < _speed)
-            {
-                _stepCounter++;
-                return;
-            }
-            _stepCounter = 0;
 
             ///DEGUB
             //Debug.WriteLine("Jeep" + roadPointId + " " + X + " " + Y );

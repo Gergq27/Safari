@@ -59,6 +59,11 @@ namespace CyberKnights_Szafari.ViewModel
         };
 
         /// <summary>
+        /// A jeepek száma
+        /// </summary>
+        public int JeepCount => _model.Jeeps.Count;
+
+        /// <summary>
         /// A látogatók száma.
         /// </summary>
         public int VisitorCount => _model.VisitorCount;
@@ -151,6 +156,11 @@ namespace CyberKnights_Szafari.ViewModel
         /// </summary>
         public ICommand DefaultZoomCommand { get; set; }
 
+        /// <summary>
+        /// Parancs a jeep megvásárlásához
+        /// </summary>
+        public ICommand BuyJeepCommand { get; set; }
+
 
         #endregion
 
@@ -164,6 +174,7 @@ namespace CyberKnights_Szafari.ViewModel
             OnPropertyChanged(nameof(Money));
             OnPropertyChanged(nameof(GameTime));
             OnPropertyChanged(nameof(VisitorCount));
+            OnPropertyChanged(nameof(JeepCount));
         }
 
         /// <summary>
@@ -227,6 +238,7 @@ namespace CyberKnights_Szafari.ViewModel
             _model.TimeOfTheDayChanged += new EventHandler(Model_TimeOfTheDayChanged);
             _model.VisitorCountChanged += new EventHandler(Model_VisitorCountChangedEventHandler);
             _model.DifficultyChanged += new EventHandler(Model_DifficultyChangedEventHandler);
+            _model.JeepCountChanged += new EventHandler(Model_JeepCountChangedEventHandler);
 
 
             //Commandok
@@ -237,6 +249,7 @@ namespace CyberKnights_Szafari.ViewModel
             CanvasMouseMoveCommand = new RelayCommand<object>(MouseMoveHandler!);
             CanvasMouseWheelCommand = new RelayCommand<object>(MouseWheelHandler!);
             DefaultZoomCommand = new RelayCommand(DefaultZoomHandler!);
+            BuyJeepCommand = new RelayCommand(BuyJeepHandler!);
 
             //Frissítjük a nézetet
             CanvasRoadUpdate();
@@ -248,6 +261,10 @@ namespace CyberKnights_Szafari.ViewModel
 
         #region Model Event Handlers
 
+        private void Model_JeepCountChangedEventHandler(object? sender, EventArgs e)
+        {
+            UpdateGameMenu();
+        }
         private void Model_DifficultyChangedEventHandler(object? sender, EventArgs e)
         {
             UpdateGameMenu();
@@ -323,6 +340,13 @@ namespace CyberKnights_Szafari.ViewModel
             _canvasPan.X = _canvasPan.Y = 0;
             _canvasZoom.ScaleX = _canvasZoom.ScaleY = 2;
             UpdateCanvasRender();
+        }
+        /// <summary>
+        /// A jeep megvásárlásának parancs kezelője.
+        /// </summary>
+        private void BuyJeepHandler()
+        {
+            _model.BuyJeep();
         }
 
         #endregion

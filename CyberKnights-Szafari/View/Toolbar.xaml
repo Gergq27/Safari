@@ -25,7 +25,7 @@
             Orientation="Horizontal">
 
             <Button Style="{StaticResource ToolbarButton}" Content="Út" Command="{Binding DrawRoadCommand}"/>
-            <Button Style="{StaticResource ToolbarButton}" Content="Jeep" Command=""/>
+            <Button Style="{StaticResource ToolbarButton}" Content="Jeep" Command="{Binding BuyJeepCommand}"/>
             <Button Style="{StaticResource ToolbarButton}" Content="Fű" Command="{Binding CreateEntityCommand}" CommandParameter="grass"/>
             <Button Style="{StaticResource ToolbarButton}" Content="Virág" Command="{Binding CreateEntityCommand}" CommandParameter="flower"/>
             <Button Style="{StaticResource ToolbarButton}" Content="Bokor" Command="{Binding CreateEntityCommand}" CommandParameter="bush"/>
