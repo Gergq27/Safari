@@ -15,33 +15,44 @@ namespace CyberKnights_Szafari.Entities.Animals
         protected AnimalState _state;
         protected Entity? _target;
 
+
         /// <summary>
         /// Tárolja a már látott vizeket.
         /// </summary>
         protected List<Water> _knownWaters = new List<Water>();
+
+        /// <summary>
+        /// Tárolja a rajta kívül látott állatokat a csordához.
+        /// </summary>
+        protected List<Animal> _knownOtherAnimals = new List<Animal>();
 
         protected Animal(Double x, Double y, int r) : base(x, y, r)
         {
             Age = 0;
             Hunger = 0;
             Thirst = 0;
-            _state = AnimalState.None;
+            _state = AnimalState.Group;
             _target = null;
         }
 
         /// <summary>
-        /// Hozzáad egy vízforrást a már látott vizek listájához.
-        /// </summary>
-        public void AddWater(Water water)
-        {
-            if (!_knownWaters.Contains(water))
-            {
-                _knownWaters.Add(water);
-            }
-        }
-        /// <summary>
         /// Az állat léptetése.
         /// </summary>
-        public abstract void StepAnimal();
+        public abstract void StepAnimal(double stepSize);
+
+        /// <summary>
+        /// Kiválasztja a célt.
+        /// </summary>
+        protected abstract void SelectTarget();
+
+        /// <summary>
+        /// Ez mozgatja az állatot.
+        /// </summary>
+        protected abstract void MoveAnimal(double stepSize);
+
+        /// <summary>
+        /// Az állat átaltal látott entitik.
+        /// </summary>
+        public abstract void SeenEntities(List<Entity> entities);
     }
 }
