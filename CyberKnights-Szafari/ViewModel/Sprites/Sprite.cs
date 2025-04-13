@@ -8,6 +8,9 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Diagnostics;
 using CyberKnights_Szafari.Entities.Landmarks;
+using System.Windows.Media.Animation;
+using System.Windows.Media;
+using System.Windows;
 
 namespace CyberKnights_Szafari.ViewModel
 {
@@ -74,6 +77,13 @@ namespace CyberKnights_Szafari.ViewModel
         public Double BoundY => Entity.Y - Radius;
 
         /// <summary>
+        /// Az entitás világításánal sugara, ha null, akkor nem világít
+        /// </summary>
+        public Double LightRadius { private set; get; } = 100;
+
+        public EllipseGeometry Light { private set; get; }
+
+        /// <summary>
         /// Sprite kirajzolása
         /// </summary>
         /// <param name="entity">A kirajzolandó entitás</param>
@@ -81,6 +91,7 @@ namespace CyberKnights_Szafari.ViewModel
         {
             Entity = entity;
             GetImage();
+            Light = new EllipseGeometry(new Point(Entity.X, Entity.Y), LightRadius, LightRadius);
         }
 
         public void UpdatePosition()
@@ -89,6 +100,11 @@ namespace CyberKnights_Szafari.ViewModel
             OnPropertyChanged(nameof(Y));
             OnPropertyChanged(nameof(BoundX));
             OnPropertyChanged(nameof(BoundY));
+        }
+
+        public void UpdateLighting()
+        {
+            Light.Center = new Point(Entity.X, Entity.Y);
         }
 
         public void RedrawSprite()

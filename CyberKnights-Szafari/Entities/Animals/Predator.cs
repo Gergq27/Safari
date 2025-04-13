@@ -31,6 +31,12 @@ namespace CyberKnights_Szafari.Entities.Animals
                 _knownPreys.Add(prey);
             }
         }
+
+        public override void StepAnimal()
+        {
+            throw new NotImplementedException();
+        }
+
         #endregion
     }
 }

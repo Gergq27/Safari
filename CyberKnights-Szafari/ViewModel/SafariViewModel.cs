@@ -18,6 +18,8 @@ using System.Windows.Media;
 using System.Windows;
 using Point = System.Drawing.Point;
 using System.Windows.Shapes;
+using System.Transactions;
+using CyberKnights_Szafari.Model.Time;
 
 namespace CyberKnights_Szafari.ViewModel
 {
@@ -49,6 +51,10 @@ namespace CyberKnights_Szafari.ViewModel
         /// A Canvas mozgatásához
         /// </summary>
         private TranslateTransform _canvasPan = new();
+
+        #endregion
+
+        #region Properties for View
 
         public string DifficultyString => _model.Difficulty switch
         {
@@ -89,6 +95,11 @@ namespace CyberKnights_Szafari.ViewModel
         public String GameTime => $"{_model.Time.Days + 1}. nap {_model.Time.Hours:D2}:{_model.Time.Minutes:D2}";
 
         /// <summary>
+        /// Nap vagy éjszaka
+        /// </summary>
+        public String IsNight => _model.TimeOfDay == TimeOfDay.Night ? "Visible" : "Hidden";
+
+        /// <summary>
         /// A safari szélessége
         /// </summary>
         public double ParkWidth => _model.ParkWidth;
@@ -116,6 +127,8 @@ namespace CyberKnights_Szafari.ViewModel
                 return transformGroup;
             }
         }
+
+        public GeometryGroup CanvasGeometry { get; set; } = new ();
 
         #endregion
 
@@ -183,6 +196,20 @@ namespace CyberKnights_Szafari.ViewModel
         private void UpdateSpritesPosition()
         {
             foreach (Sprite s in Sprites) s.UpdatePosition();
+        }
+
+        private void UpdateSpritesLighting()
+        {
+            CanvasGeometry.Children.Clear();
+            CanvasGeometry.Children.Add(new RectangleGeometry(new Rect(0, 0, _model.ParkWidth, _model.ParkHeight)));
+            foreach (Sprite s in Sprites)
+            {
+                if (s.LightRadius > 0)
+                {
+                    s.UpdateLighting();
+                    CanvasGeometry.Children.Add(s.Light);
+                }
+            }
         }
 
         private void UpdateMouseCursor()
@@ -255,6 +282,7 @@ namespace CyberKnights_Szafari.ViewModel
             CanvasRoadUpdate();
             UpdateGameMenu();
             UpdateMouseCursor();
+            OnPropertyChanged(nameof(IsNight));
         }
 
         #endregion
@@ -277,6 +305,7 @@ namespace CyberKnights_Szafari.ViewModel
         {
             UpdateGameMenu();
             UpdateSpritesPosition();
+            if (_model.TimeOfDay == TimeOfDay.Night) UpdateSpritesLighting();
         }
 
         private void Model_MoneyUpdatedEventHandler(object? sender, EventArgs e)
@@ -306,7 +335,8 @@ namespace CyberKnights_Szafari.ViewModel
 
         private void Model_TimeOfTheDayChanged(Object? sender, EventArgs e)
         {
-            //Napszak váltás TODO
+            Debug.WriteLine($"Time of the day changed!: {_model.TimeOfDay}");
+            OnPropertyChanged(nameof(IsNight));
         }
 
         #endregion
@@ -561,6 +591,7 @@ namespace CyberKnights_Szafari.ViewModel
                 }
             }
         }
+
         #endregion
     }
 }

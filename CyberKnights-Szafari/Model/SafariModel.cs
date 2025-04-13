@@ -12,6 +12,7 @@ using CyberKnights_Szafari.Model.SafariEventArgs;
 using System.Windows.Threading;
 using CyberKnights_Szafari.Entities.Jeep;
 using CyberKnights_Szafari.Entities.Landmarks;
+using CyberKnights_Szafari.Model.Time;
 
 namespace CyberKnights_Szafari.Model
 {
@@ -39,15 +40,9 @@ namespace CyberKnights_Szafari.Model
         private DispatcherTimer _modelTimer = new DispatcherTimer();
 
         /// <summary>
-        /// Mennyi idő telt el a legutóbbi napszakváltozás óta
-        /// </summary>
-        private TimeSpan _lastTimeOfTheDayChange;
-
-        /// <summary>
         /// Annak a küszöbszámlálója, hogy az előző termelődés óta hány tick telt el.
         /// </summary>
         private int _visitorArrivingThreshold = 0;
-
 
         #endregion
 
@@ -62,6 +57,11 @@ namespace CyberKnights_Szafari.Model
         /// Represents in-game time
         /// </summary>
         public TimeSpan Time { private set; get; }
+
+        /// <summary>
+        /// Represents the time of the day.
+        /// </summary>
+        public TimeOfDay TimeOfDay { private set; get; }
 
         /// <summary>
         /// List of all things in the Safari
@@ -83,9 +83,19 @@ namespace CyberKnights_Szafari.Model
         public double ParkHeight { get { return _parkHeight; } }
 
         /// <summary>
-        /// Megadja, hogy hány ezredmásodperc telik el tickenként
+        /// Megadja hány tick esemény legyen másodpercenként
         /// </summary>
-        public double GameSpeed { get; private set; } = 2000;
+        public double TickFrequency { get; private set; } = 60;
+
+        /// <summary>
+        /// Megadja, hogy a játékbeli idő hányszor gyorsabban telik, mint a valós idő
+        /// </summary>
+        public double GameSpeed { get; private set; } = 300;
+
+        /// <summary>
+        /// Mennyi idő telt el két tick között ezredmásodpercben
+        /// </summary>
+        public double TickTimeElapsed => GameSpeed * 1000.0 / TickFrequency;
 
         /// <summary>
         /// A látogatók száma a parkban.
@@ -107,14 +117,16 @@ namespace CyberKnights_Szafari.Model
             _parkHeight = parkHeight;
 
             Money = money;
-            Time = new(0);
+            Time = new(0, 17, 50, 0);
             Entities = [];
             Landmarks = [];
             Animals = [];
             Roads = [];
             Jeeps = [];
 
-            _modelTimer.Interval = TimeSpan.FromMilliseconds(1000.0 / 60.0);
+            TimeOfDay = TimeOfDayExtensions.GetTimeOfDay(Time);
+
+            _modelTimer.Interval = TimeSpan.FromMilliseconds(1000.0 / TickFrequency);
             _modelTimer.Tick += ModelTimer_Tick!;
             _modelTimer.Start();
         }
@@ -143,7 +155,7 @@ namespace CyberKnights_Szafari.Model
         private void ModelTimer_Tick(object sender, EventArgs e)
         {
 
-            Time += TimeSpan.FromMilliseconds(GameSpeed);
+            Time += TimeSpan.FromMilliseconds(TickTimeElapsed);
 
             //Random time to start jeeps
             /*if (Roads.Count>0)
@@ -169,16 +181,18 @@ namespace CyberKnights_Szafari.Model
 
             // Csak teszteléshez
             // Minden Állat random irányba mozog
-            Random r = new Random();
-            foreach(Entity entity in Entities)
-            {
-                if (entity is Animal)
-                {
-                    entity.X += r.NextDouble() * 20 - 10;
-                    entity.Y += r.NextDouble() * 20 - 10;
-                }
-            }
+            //Random r = new Random();
+            //foreach(Entity entity in Entities)
+            //{
+            //    if (entity is Animal)
+            //    {
+            //        entity.X += r.NextDouble() * 20 - 10;
+            //        entity.Y += r.NextDouble() * 20 - 10;
+            //    }
+            //}
+           
 
+            Debug.WriteLine("Tick: " + Time);
 
             CheckTimeOfTheDayChange();
             VisitorsArrive();
@@ -192,13 +206,11 @@ namespace CyberKnights_Szafari.Model
 
         private void CheckTimeOfTheDayChange()
         {
-            // Például 33 másodpercenként változik a napszak
-            TimeSpan interval = TimeSpan.FromMilliseconds(2000);
-
-            if (Time - _lastTimeOfTheDayChange >= interval)
+            TimeOfDay newTimeOfDay = TimeOfDayExtensions.GetTimeOfDay(Time);
+            if (newTimeOfDay != TimeOfDay)
             {
+                TimeOfDay = newTimeOfDay;
                 OnTimeOfTheDayChanged();
-                _lastTimeOfTheDayChange = Time;
             }
         }
 
@@ -375,8 +387,6 @@ namespace CyberKnights_Szafari.Model
         #endregion
 
         #region Public methods
-
-
 
         /// <summary>
         /// Létrehoz egy új entitást a megadott típus alapján.

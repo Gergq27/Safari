@@ -1,46 +1,46 @@
 ﻿<UserControl x:Class="CyberKnights_Szafari.View.SafariCanvas"
-             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
-             xmlns:local="clr-namespace:CyberKnights_Szafari.View" 
-             mc:Ignorable="d" 
-             d:DesignHeight="600" d:DesignWidth="600">
+            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+            xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+            xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+            xmlns:local="clr-namespace:CyberKnights_Szafari.View" 
+            mc:Ignorable="d" 
+            d:DesignHeight="600" d:DesignWidth="600">
     <Border
-        Background="olivedrab">
+       Background="olivedrab">
 
-        <!-- Mouse events to Commands -->
-        <i:Interaction.Triggers>
-            <i:EventTrigger EventName="MouseDown">
-                <i:InvokeCommandAction Command="{Binding CanvasMouseDownCommand}" 
-                PassEventArgsToCommand="True"/>
-            </i:EventTrigger>
-            <i:EventTrigger EventName="MouseUp">
-                <i:InvokeCommandAction Command="{Binding CanvasMouseUpCommand}" 
-                PassEventArgsToCommand="True"/>
-            </i:EventTrigger>
-            <i:EventTrigger EventName="MouseMove">
-                <i:InvokeCommandAction Command="{Binding CanvasMouseMoveCommand}" 
-                PassEventArgsToCommand="True"/>
-            </i:EventTrigger>
-            <i:EventTrigger EventName="PreviewMouseWheel">
-                <i:InvokeCommandAction Command="{Binding CanvasMouseWheelCommand}" 
-                PassEventArgsToCommand="True"/>
-            </i:EventTrigger>
-        </i:Interaction.Triggers>
+       <!-- Mouse events to Commands -->
+       <i:Interaction.Triggers>
+           <i:EventTrigger EventName="MouseDown">
+               <i:InvokeCommandAction Command="{Binding CanvasMouseDownCommand}" 
+               PassEventArgsToCommand="True"/>
+           </i:EventTrigger>
+           <i:EventTrigger EventName="MouseUp">
+               <i:InvokeCommandAction Command="{Binding CanvasMouseUpCommand}" 
+               PassEventArgsToCommand="True"/>
+           </i:EventTrigger>
+           <i:EventTrigger EventName="MouseMove">
+               <i:InvokeCommandAction Command="{Binding CanvasMouseMoveCommand}" 
+               PassEventArgsToCommand="True"/>
+           </i:EventTrigger>
+           <i:EventTrigger EventName="PreviewMouseWheel">
+               <i:InvokeCommandAction Command="{Binding CanvasMouseWheelCommand}" 
+               PassEventArgsToCommand="True"/>
+           </i:EventTrigger>
+       </i:Interaction.Triggers>
 
-        <Viewbox            
-        Stretch="Uniform">
+       <Viewbox            
+       Stretch="Uniform">
             <Canvas 
-            x:Name="GameCanvas"
-            ClipToBounds="True" 
-            Background="PaleGoldenrod"
-            Width="{Binding ParkWidth}"
-            Height="{Binding ParkHeight}"
-            RenderTransform="{Binding CanvasRender}"
-            RenderTransformOrigin="0.5,0.5"
-            Cursor="{Binding MouseCursor}">
+           x:Name="GameCanvas"
+           ClipToBounds="True" 
+           Background="PaleGoldenrod"
+           Width="{Binding ParkWidth}"
+           Height="{Binding ParkHeight}"
+           RenderTransform="{Binding CanvasRender}"
+           RenderTransformOrigin="0.5,0.5"
+           Cursor="{Binding MouseCursor}">
 
                 <!-- Roads -->
                 <ItemsControl ItemsSource="{Binding RoadItems}">
@@ -52,9 +52,9 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Line X1="{Binding X1}" Y1="{Binding Y1}"
-                            X2="{Binding X2}" Y2="{Binding Y2}"
-                            Stroke="DarkGray" StrokeThickness="7"
-                            StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                           X2="{Binding X2}" Y2="{Binding Y2}"
+                           Stroke="DarkGray" StrokeThickness="7"
+                           StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -96,11 +96,21 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Ellipse Width="{Binding Diameter}" Height="{Binding Diameter}" 
-                                   Stroke="Red" StrokeThickness="3" IsHitTestVisible="False" Opacity="0.25"/>
+                                  Stroke="Red" StrokeThickness="3" IsHitTestVisible="False" Opacity="0.25"/>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+
+                <!-- Night Rectangle -->
+                <Rectangle
+                    Fill="Black" 
+                    Opacity="0.8"
+                    Width="{Binding ParkWidth}"
+                    Height="{Binding ParkHeight}"       
+                    Clip="{Binding CanvasGeometry}"
+                    Visibility="{Binding IsNight}"
+                    IsHitTestVisible="False"/>
             </Canvas>
         </Viewbox>
-    </Border>
+   </Border>
 </UserControl>
