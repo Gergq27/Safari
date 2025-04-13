@@ -33,6 +33,9 @@ namespace CyberKnights_Szafari.Model
         /// </summary>
         private double _parkHeight;
 
+        /// <summary>
+        /// A látóhatár sugara, ameddig a látogatók és az állatok látnak.
+        /// </summary>
         private double _viewHorizonRadius = 800;
 
         /// <summary>
@@ -193,6 +196,7 @@ namespace CyberKnights_Szafari.Model
             UpdateAnimalMemories();
             StepAnimals();
 
+            DeleteEmptyEntities();
 
             OnTimeUpdated();
             //OnRoadUpdated();
@@ -416,6 +420,30 @@ namespace CyberKnights_Szafari.Model
             foreach (Animal animal in Animals)
             {
                 animal.StepAnimal(GameSpeed);
+            }
+        }
+
+        /// <summary>
+        /// Kitörtli a modellból azokat az entitásokat, amelyek már nem nem érdekesek.
+        /// </summary>
+        private void DeleteEmptyEntities()
+        {
+            List<Entity> entitiesToDelete = new List<Entity>(); 
+            foreach (Entity entity in Entities)
+            {
+                if (entity is Water water && water.GetLevel() <= 0)
+                {
+                    entitiesToDelete.Add(entity);
+                }
+                else if (entity is Plant plant && plant.GetLevel() <= 0)
+                {
+                    entitiesToDelete.Add(entity);
+                }
+            }
+            foreach (Entity entity in entitiesToDelete)
+            {
+                Entities.Remove(entity);
+                OnEntityDeleted(entity);
             }
         }
 

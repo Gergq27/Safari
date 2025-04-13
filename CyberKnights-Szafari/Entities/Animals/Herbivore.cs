@@ -56,7 +56,7 @@ namespace CyberKnights_Szafari.Entities.Animals
         protected override void SelectTarget()
         {
             // Szomjúság
-            if (_state == AnimalState.Group && Thirst > 200 && Thirst > Hunger)
+            if (_state == AnimalState.Group && Thirst > 3 && Thirst > Hunger)
             {
                 // Keressük a legközelebbi vizet
                 Water? nearestWater = null;
@@ -78,7 +78,7 @@ namespace CyberKnights_Szafari.Entities.Animals
                 }
             }
             // Éhség
-            else if (_state == AnimalState.Group && Hunger > 300 && Hunger > Thirst)
+            else if (_state == AnimalState.Group && Hunger > 3 && Hunger > Thirst)
             {
                 // Keressük a legközelebbi növényt
                 Plant? nearestPlant = null;
@@ -192,12 +192,16 @@ namespace CyberKnights_Szafari.Entities.Animals
                 //Ha víz volt a cél, akkor igyunk
                 if (_target is Water)
                 {
-                    Thirst = 0;
+                    Water water = (Water)_target;
+                    double drunk = water.Drink(Thirst);
+                    Thirst -= drunk;
                 }
                 //Ha növény volt a cél, akkor együnk
                 else if (_target is Plant)
                 {
-                    Hunger = 0;
+                    Plant plant = (Plant)_target;
+                    double eaten = plant.Eat(Hunger);
+                    Hunger -= eaten;
                 }
                 //Maradjunk a csordában
                 _state = AnimalState.Group;
@@ -216,10 +220,9 @@ namespace CyberKnights_Szafari.Entities.Animals
         public override void StepAnimal(double stepSize)
         {
             //Kellene fogyniuk a víznek és az ételnek
-            this.Hunger += 2;
-            this.Thirst += 3;
-            //Kellene öregedniük
-            this.Age++;
+            this.Hunger += _hungerRate;
+            this.Thirst += _thirstRate;
+            this.Age += 1;
             SelectTarget();
             MoveAnimal(stepSize);
 

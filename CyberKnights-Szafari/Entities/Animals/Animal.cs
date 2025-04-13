@@ -10,8 +10,10 @@ namespace CyberKnights_Szafari.Entities.Animals
     public abstract class Animal : Entity
     {
         public Int32 Age;
-        public Int32 Hunger;
-        public Int32 Thirst;
+        public double Hunger;
+        public double Thirst;
+        protected double _hungerRate;
+        protected double _thirstRate;
         protected AnimalState _state;
         protected Entity? _target;
 
@@ -33,6 +35,10 @@ namespace CyberKnights_Szafari.Entities.Animals
             Thirst = 0;
             _state = AnimalState.Group;
             _target = null;
+            //Random hunger and thirst rates
+            Random random = new Random();
+            _hungerRate = random.NextDouble() * 0.1 + 0.05;
+            _thirstRate = random.NextDouble() * 0.1 + 0.05;
         }
 
         /// <summary>
