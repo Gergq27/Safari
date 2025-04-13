@@ -6,9 +6,11 @@ using System.Threading.Tasks;
 
 namespace CyberKnights_Szafari.Entities.Animals
 {
+    /// <summary>
+    /// Az állat állapotát tárolja.
+    /// </summary>
     public enum AnimalState
     {
-        None,
         Hungry,
         Thirsty,
         Group

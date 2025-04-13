@@ -33,6 +33,8 @@ namespace CyberKnights_Szafari.Model
         /// </summary>
         private double _parkHeight;
 
+        private double _viewHorizonRadius = 800;
+
         /// <summary>
         /// A modell timerje, amely a játék időzítésére szolgál.
         /// </summary>
@@ -85,7 +87,7 @@ namespace CyberKnights_Szafari.Model
         /// <summary>
         /// Megadja, hogy hány ezredmásodperc telik el tickenként
         /// </summary>
-        public double GameSpeed { get; private set; } = 2000;
+        public double GameSpeed { get; private set; } = 1;
 
         /// <summary>
         /// A látogatók száma a parkban.
@@ -143,7 +145,7 @@ namespace CyberKnights_Szafari.Model
         private void ModelTimer_Tick(object sender, EventArgs e)
         {
 
-            Time += TimeSpan.FromMilliseconds(GameSpeed);
+            Time += TimeSpan.FromMilliseconds(GameSpeed*1000);
 
             //Random time to start jeeps
             /*if (Roads.Count>0)
@@ -169,22 +171,28 @@ namespace CyberKnights_Szafari.Model
 
             // Csak teszteléshez
             // Minden Állat random irányba mozog
-            Random r = new Random();
-            foreach(Entity entity in Entities)
-            {
-                if (entity is Animal)
-                {
-                    entity.X += r.NextDouble() * 20 - 10;
-                    entity.Y += r.NextDouble() * 20 - 10;
-                }
-            }
+            //Random r = new Random();
+            //foreach(Entity entity in Entities)
+            //{
+            //    if (entity is Animal)
+            //    {
+            //        entity.X += r.NextDouble() * 20 - 10;
+            //        entity.Y += r.NextDouble() * 20 - 10;
+            //    }
+            //}
 
 
             CheckTimeOfTheDayChange();
+
+            //Jeep logika
             VisitorsArrive();
             JeepStart();
             JeepStep();
-            
+
+            //Animal logika
+            UpdateAnimalMemories();
+            StepAnimals();
+
 
             OnTimeUpdated();
             //OnRoadUpdated();
@@ -370,6 +378,45 @@ namespace CyberKnights_Szafari.Model
             Money -= e.Price;
             OnMoneyUpdated();
             return true;
+        }
+
+        /// <summary>
+        /// Megkeresi az összes entitást a megadott körön belül. Ez a körbenézés segédeljárása.
+        /// </summary>
+        private List<Entity> GetEntitiesInRadius(double x, double y, double radius)
+        {
+            List<Entity> entities = new List<Entity>();
+            foreach (Entity entity in Entities)
+            {
+                if (Math.Sqrt((entity.X - x) * (entity.X - x) + (entity.Y - y) * (entity.Y - y)) <= radius)
+                {
+                    entities.Add(entity);
+                }
+            }
+            return entities;
+        }
+
+        /// <summary>
+        /// Firssíti az összes állat memóriáját a most látott entitásokkal.
+        /// </summary>
+        private void UpdateAnimalMemories()
+        {
+            foreach (Animal animal in Animals)
+            {
+                List<Entity> entities = GetEntitiesInRadius(animal.X, animal.Y, _viewHorizonRadius);
+                animal.SeenEntities(entities);
+            }
+        }
+
+        /// <summary>
+        /// Lépteti az összes állatot.
+        /// </summary>
+        private void StepAnimals()
+        {
+            foreach (Animal animal in Animals)
+            {
+                animal.StepAnimal(GameSpeed);
+            }
         }
 
         #endregion
