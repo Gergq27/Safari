@@ -301,7 +301,12 @@ namespace CyberKnights_Szafari.ViewModel
         }
         private void Model_EntityDeleted(Object? sender, EntityEventArgs e)
         {
-            Debug.WriteLine("Entity deleted!");
+            // Find the sprite that corresponds to the deleted entity.
+            var spriteToRemove = Sprites.FirstOrDefault(s => s.Entity == e.Entity);
+            if (spriteToRemove != null)
+            {
+                Sprites.Remove(spriteToRemove);
+            }
         }
 
         private void Model_TimeOfTheDayChanged(Object? sender, EventArgs e)

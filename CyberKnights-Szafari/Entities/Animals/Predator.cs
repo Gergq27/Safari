@@ -25,8 +25,13 @@ namespace CyberKnights_Szafari.Entities.Animals
         /// <summary>
         /// Tölti az állat által ismert entitásokat.
         /// </summary>
-        public override void SeenEntities(List<Entity> entities)
+        public override void SeenEntities(List<Entity> entities, double viewHorizonRadius)
         {
+
+            //Kitörlünk minden a látósugáron belüli dolgokat
+            _knownWaters.RemoveAll(water => Math.Sqrt(Math.Pow(water.X - X, 2) + Math.Pow(water.Y - Y, 2)) <= viewHorizonRadius);
+            _knownOtherAnimals.RemoveAll(animal => Math.Sqrt(Math.Pow(animal.X - X, 2) + Math.Pow(animal.Y - Y, 2)) <= viewHorizonRadius);
+            
             //Belepakoljuk a listákba azt, ami még nicns benne
             foreach (Entity entity in entities)
             {
@@ -39,6 +44,8 @@ namespace CyberKnights_Szafari.Entities.Animals
                     _knownOtherAnimals.Add(animal);
                 }
             }
+            
+
         }
 
         protected override void SelectTarget()

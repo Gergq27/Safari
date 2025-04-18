@@ -16,21 +16,44 @@ namespace CyberKnights_Szafari.Entities.Animals
         /// Tárolja a már látott növényeket.
         /// </summary>
         protected List<Plant> _knownPlants = new List<Plant>();
- 
+
 
         #endregion
 
         #region Constructor
         protected Herbivore(Double x, Double y, int r) : base(x, y, r)
         {
-
+            yearsToReproduce = 2000;
         }
         /// <summary>
         /// Tölti az állat által ismert entitásokat.
         /// </summary>
         /// <param name="entities"></param>
-        public override void SeenEntities(List<Entity> entities)
+        public override void SeenEntities(List<Entity> entities, double viewHorizonRadius)
         {
+            //Töröljük a látosugáron belüli dolgokat
+            for (int i = _knownWaters.Count - 1; i >= 0; i--)
+            {
+                if (Math.Sqrt(Math.Pow(_knownWaters[i].X - X, 2) + Math.Pow(_knownWaters[i].Y - Y, 2)) <= viewHorizonRadius)
+                {
+                    _knownWaters.RemoveAt(i);
+                }
+            }
+            for (int i = _knownPlants.Count - 1; i >= 0; i--)
+            {
+                if (Math.Sqrt(Math.Pow(_knownPlants[i].X - X, 2) + Math.Pow(_knownPlants[i].Y - Y, 2)) <= viewHorizonRadius)
+                {
+                    _knownPlants.RemoveAt(i);
+                }
+            }
+            for (int i = _knownOtherAnimals.Count - 1; i >= 0; i--)
+            {
+                if (Math.Sqrt(Math.Pow(_knownOtherAnimals[i].X - X, 2) + Math.Pow(_knownOtherAnimals[i].Y - Y, 2)) <= viewHorizonRadius)
+                {
+                    _knownOtherAnimals.RemoveAt(i);
+                }
+            }
+
             //Belepakoljuk a listákba azt, ami még nicns benne
             foreach (Entity entity in entities)
             {
@@ -55,10 +78,12 @@ namespace CyberKnights_Szafari.Entities.Animals
         /// </summary>
         protected override void SelectTarget()
         {
-            // Szomjúság
-            if (_state == AnimalState.Group && Thirst > 3 && Thirst > Hunger)
+            if (_target != null) return;
+
+            //Szomjas -e
+            if (Thirst > Animal._maxThirst / 2 && Thirst > Hunger)
             {
-                // Keressük a legközelebbi vizet
+                //Keressük a legközelebbi vizet
                 Water? nearestWater = null;
                 Double nearestDistance = Double.MaxValue;
                 foreach (Water water in _knownWaters)
@@ -70,17 +95,18 @@ namespace CyberKnights_Szafari.Entities.Animals
                         nearestWater = water;
                     }
                 }
-                // Ha van víz, akkor menjünk oda
+                //Ha van víz, akkor menjünk oda
                 if (nearestWater != null)
                 {
                     _target = nearestWater;
                     _state = AnimalState.Thirsty;
+                    return;
                 }
             }
-            // Éhség
-            else if (_state == AnimalState.Group && Hunger > 3 && Hunger > Thirst)
+            //Éhes -e
+            if (Hunger > Animal._maxHunger / 2 && Hunger > Thirst)
             {
-                // Keressük a legközelebbi növényt
+                //Keressük a legközelebbi növényt
                 Plant? nearestPlant = null;
                 Double nearestDistance = Double.MaxValue;
                 foreach (Plant plant in _knownPlants)
@@ -92,37 +118,54 @@ namespace CyberKnights_Szafari.Entities.Animals
                         nearestPlant = plant;
                     }
                 }
-                // Ha van növény, akkor menjünk oda
+                //Ha van növény, akkor menjünk oda
                 if (nearestPlant != null)
                 {
                     _target = nearestPlant;
                     _state = AnimalState.Hungry;
+                    return;
                 }
             }
-            // Egyébként pedig a csordában maradunk
+            //Most random döntünk arról, hogy a csordában akarunk -e maradni, vagy random mozgunk
+            Random rand = new Random();
+            if (rand.Next(0, 100) < 5)
+            {
+                //Random helyre mozgás
+                Random random = new Random();
+                double randomX = random.NextDouble() * 100; // Random X koordináta
+                double randomY = random.NextDouble() * 100; // Random Y koordináta
+                DummyEntity de = new DummyEntity(this.X + randomX * (Math.Pow(-1, random.Next(0, 2))), this.Y + randomY * (Math.Pow(-1, random.Next(0, 2))));
+                _target = de;
+                _state = AnimalState.Random;
+                return;
+            }
             else
             {
-                _state = AnimalState.Group;
-                // Keressük a legközelebbi csordatársat, aki velünk egytípusú
-                Herbivore? nearestAnimal = null;
-                Double nearestDistance = Double.MaxValue;
-                foreach (Animal animal in _knownOtherAnimals)
+                //Ha van csordatársunk, akkor menjünk oda
+                if (_knownOtherAnimals.Count > 0)
                 {
-                    if (animal is Herbivore otherAnimal && otherAnimal.GetType() == GetType() && otherAnimal._state == AnimalState.Group && otherAnimal != this)
+                    //Keressük a legközelebbi csordatársat, aki velünk egytípusú
+                    Herbivore? nearestAnimal = null;
+                    Double nearestDistance = Double.MaxValue;
+                    foreach (Animal animal in _knownOtherAnimals)
                     {
-                        Double distance = Math.Sqrt(Math.Pow(otherAnimal.X - X, 2) + Math.Pow(otherAnimal.Y - Y, 2));
-                        if (distance < nearestDistance)
+                        if (animal is Herbivore otherAnimal && otherAnimal.GetType() == GetType() && otherAnimal != this)
                         {
-                            nearestDistance = distance;
-                            nearestAnimal = otherAnimal;
+                            Double distance = Math.Sqrt(Math.Pow(otherAnimal.X - X, 2) + Math.Pow(otherAnimal.Y - Y, 2));
+                            if (distance < nearestDistance)
+                            {
+                                nearestDistance = distance;
+                                nearestAnimal = otherAnimal;
+                            }
                         }
                     }
-                }
-                // Ha van csordatársunk, akkor menjünk oda
-                if (nearestAnimal != null)
-                {
-                    _target = nearestAnimal;
-                    _state = AnimalState.Group;
+                    // Ha van csordatársunk, akkor menjünk oda
+                    if (nearestAnimal != null)
+                    {
+                        _target = nearestAnimal;
+                        _state = AnimalState.Group;
+                        return;
+                    }
                 }
             }
         }
@@ -132,61 +175,10 @@ namespace CyberKnights_Szafari.Entities.Animals
         /// </summary>
         protected override void MoveAnimal(double stepSize)
         {
-            //Ha nincs target, akkor random
-            if (_target == null)
-            {
-                Random rand = new Random();
-                X += (rand.NextDouble()-0.5)*2 * stepSize;
-                Y += (rand.NextDouble()-0.5)*2 * stepSize;
-                return;
-            }
-            //Ha csordában akarunk maradni
-            if (_state == AnimalState.Group && _target!=null)
-            {
-                //Néha oda is mozgunk, néha random megyünk valamennyit
-                Random rand = new Random();
-                if(rand.Next(0,100)<20)
-                {
-                    X += (rand.NextDouble() - 0.5) * 2 * stepSize;
-                    Y += (rand.NextDouble() - 0.5) * 2 * stepSize;
-                }
-                else
-                {
-                    //megyünk a csordatársunkhoz
-                    Double d = Math.Sqrt(Math.Pow(_target.X - X, 2) + Math.Pow(_target.Y - Y, 2));
-                    //random kiválaszjuk, hogy mennyrie közel
-                    double wantedDistance = rand.Next(10,50);
-                    if (d > wantedDistance)
-                    {
-                        //Lépés irányának kiszámítása
-                        Double stepX = (_target.X - X) / d;
-                        Double stepY = (_target.Y - Y) / d;
-                        //Lépés
-                        X += stepX * stepSize;
-                        Y += stepY * stepSize;
-                    }
-                    //Ha elértük a célt, akkor állítsuk le
-                    else
-                    {
-                        _target=null;
-                        _state = AnimalState.Group;
-                    }
-                    return;
-                }
-            }
             if (_target == null) return;
-            //egyébként pedig lépünk a cél felé
-            Double distance = Math.Sqrt(Math.Pow(_target.X - X, 2) + Math.Pow(_target.Y - Y, 2));
-            if (distance > 10) //EZ ITT A THRESHOLD
-            {
-                //Lépés irányának kiszámítása
-                Double stepX = (_target.X - X) / distance;
-                Double stepY = (_target.Y - Y) / distance;
-                //Lépés
-                X += stepX * stepSize;
-                Y += stepY * stepSize;
-            }
-            //Ha elértük a célt, akkor állítsuk le
+            //Mindig mozogjunk a cél fele
+            double distance = Math.Sqrt(Math.Pow(_target.X - X, 2) + Math.Pow(_target.Y - Y, 2));
+            //Odaérünk -e?
             if (distance < 10)
             {
                 //Ha víz volt a cél, akkor igyunk
@@ -203,14 +195,18 @@ namespace CyberKnights_Szafari.Entities.Animals
                     double eaten = plant.Eat(Hunger);
                     Hunger -= eaten;
                 }
-                //Maradjunk a csordában
-                _state = AnimalState.Group;
-                //A csordában maradás esetében menjünk random is valamennyit
-                Random rand = new Random();
-                //X += rand.NextDouble() * stepSize;
-                //Y += rand.NextDouble() * stepSize;
-                //Eltávolítjuk a célt
                 _target = null;
+            }
+            else
+            {
+                //Mozgunk a cél felé
+                //Lépés irányának kiszámítása
+                Double stepX = (_target.X - X) / distance;
+                Double stepY = (_target.Y - Y) / distance;
+
+                //Lépés
+                X += stepX * stepSize;
+                Y += stepY * stepSize;
             }
         }
 
@@ -222,12 +218,20 @@ namespace CyberKnights_Szafari.Entities.Animals
             //Kellene fogyniuk a víznek és az ételnek
             this.Hunger += _hungerRate;
             this.Thirst += _thirstRate;
+            this.yearsToReproduce -= 1; if (yearsToReproduce < 0) yearsToReproduce = 0;
             this.Age += 1;
             SelectTarget();
             MoveAnimal(stepSize);
 
             //DEBUG
-            //Debug.WriteLine($"Hunger: {Hunger}, Thirst: {Thirst}, AnimalState: {_state}, Target: {_target?.GetType().Name}");
+            Debug.WriteLine(
+            $"Hunger: {Hunger:F2}, " +
+            $"Thirst: {Thirst:F2}, " +
+            $"AnimalState: {_state}, " +
+            $"Target: {_target?.GetType().Name}, " +
+            $"YRP: {yearsToReproduce}, " +
+            $"Age: {Age}"
+            );
         }
         #endregion
 
