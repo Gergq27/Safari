@@ -128,13 +128,13 @@ namespace CyberKnights_Szafari.Entities.Animals
             }
             //Most random döntünk arról, hogy a csordában akarunk -e maradni, vagy random mozgunk
             Random rand = new Random();
-            if (rand.Next(0, 100) < 5)
+            if (rand.Next(0, 100) < 60)
             {
                 //Random helyre mozgás
                 Random random = new Random();
                 double randomX = random.NextDouble() * 100; // Random X koordináta
                 double randomY = random.NextDouble() * 100; // Random Y koordináta
-                DummyEntity de = new DummyEntity(this.X + randomX * (Math.Pow(-1, random.Next(0, 2))), this.Y + randomY * (Math.Pow(-1, random.Next(0, 2))));
+                DummyEntity de = new DummyEntity(this.X + (randomX - 50) * (Math.Pow(-1, random.Next(0, 2))), this.Y + (randomY - 50) * (Math.Pow(-1, random.Next(0, 2))));
                 _target = de;
                 _state = AnimalState.Random;
                 return;
