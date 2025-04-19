@@ -13,6 +13,7 @@ namespace CyberKnights_Szafari.Entities.Animals
     {
         Hungry,
         Thirsty,
-        Group
+        Group,
+        Random
     }
 }

@@ -33,6 +33,9 @@ namespace CyberKnights_Szafari.Model
         /// </summary>
         private double _parkHeight;
 
+        /// <summary>
+        /// A látóhatár sugara, ameddig a látogatók és az állatok látnak.
+        /// </summary>
         private double _viewHorizonRadius = 800;
 
         /// <summary>
@@ -192,7 +195,10 @@ namespace CyberKnights_Szafari.Model
             //Animal logika
             UpdateAnimalMemories();
             StepAnimals();
+            CreateNewAnimals();
 
+            DeleteDeadAnimals();
+            DeleteEmptyEntities();
 
             OnTimeUpdated();
             //OnRoadUpdated();
@@ -404,7 +410,7 @@ namespace CyberKnights_Szafari.Model
             foreach (Animal animal in Animals)
             {
                 List<Entity> entities = GetEntitiesInRadius(animal.X, animal.Y, _viewHorizonRadius);
-                animal.SeenEntities(entities);
+                animal.SeenEntities(entities, _viewHorizonRadius);
             }
         }
 
@@ -415,7 +421,132 @@ namespace CyberKnights_Szafari.Model
         {
             foreach (Animal animal in Animals)
             {
-                animal.StepAnimal(GameSpeed);
+                animal.StepAnimal(GameSpeed*2);
+            }
+        }
+
+        /// <summary>
+        /// Kitörtli a modellból azokat az entitásokat, amelyek már nem nem érdekesek.
+        /// </summary>
+        private void DeleteEmptyEntities()
+        {
+            List<Entity> entitiesToDelete = new List<Entity>(); 
+            foreach (Entity entity in Entities)
+            {
+                if (entity is Water water && water.GetLevel() <= 0)
+                {
+                    entitiesToDelete.Add(entity);
+                }
+                else if (entity is Plant plant && plant.GetLevel() <= 0)
+                {
+                    entitiesToDelete.Add(entity);
+                }
+            }
+            foreach (Entity entity in entitiesToDelete)
+            {
+                Entities.Remove(entity);
+                OnEntityDeleted(entity);
+            }
+        }
+
+        /// <summary>
+        /// Az állatok szaporodását kezeli. Ha van egy állat, amelyiknek van egy másik állat a közelében, akkor létrehoz egy új állatot.
+        /// </summary>
+        private void CreateNewAnimals()
+        {
+            //Végigmegyünk az összes állaton, és ha van ugyan olyan egymáshoz közel, akkor készítünk egy új állatot, mert szaporodott
+            List<Animal> animalsToCreate = new List<Animal>();
+            foreach (Animal animal in Animals)
+            {
+                Random rand = new Random();
+                if (rand.Next(0, 100) < 99) continue;
+
+                if (animal is Gazelle gazelle)
+                {
+                    foreach (Entity entity in GetEntitiesInRadius(animal.X, animal.Y, _viewHorizonRadius))
+                    {
+                        if (entity is Gazelle gazelle2 && entity != animal)
+                        {
+                            if(gazelle.yearsToReproduce!=0 || gazelle2.yearsToReproduce != 0) continue;
+                            animalsToCreate.Add(new Gazelle((animal.X + entity.X) / 2, (animal.Y + entity.Y) / 2));
+                            gazelle.yearsToReproduce = 1000;
+                            gazelle2.yearsToReproduce = 1000;
+
+                        }
+                        break;
+                    }
+                }
+                else if (animal is Lion lion)
+                {
+                    foreach (Entity entity in GetEntitiesInRadius(animal.X, animal.Y, _viewHorizonRadius))
+                    {
+                        if (entity is Lion lion2 && entity != animal)
+                        {
+                            if (lion.yearsToReproduce != 0 || lion2.yearsToReproduce != 0) continue;
+                            animalsToCreate.Add(new Lion((animal.X + entity.X) / 2, (animal.Y + entity.Y) / 2));
+                            lion.yearsToReproduce = 1000;
+                            lion2.yearsToReproduce = 1000;
+                        }
+                    }
+                    break;
+                }
+                else if(animal is Zebra zebra)
+                {
+                    foreach (Entity entity in GetEntitiesInRadius(animal.X, animal.Y, _viewHorizonRadius))
+                    {
+                        if (entity is Zebra zebra2 && entity != animal)
+                        {
+                            if (zebra.yearsToReproduce != 0 || zebra2.yearsToReproduce != 0) continue;
+                            animalsToCreate.Add(new Zebra((animal.X + entity.X) / 2, (animal.Y + entity.Y) / 2));
+                            zebra.yearsToReproduce = 1000;
+                            zebra2.yearsToReproduce = 1000;
+                        }
+                    }
+                    break;
+                }
+                else if (animal is Leopard leopard)
+                {
+                    foreach (Entity entity in GetEntitiesInRadius(animal.X, animal.Y, _viewHorizonRadius))
+                    {
+                        if (entity is Leopard leo2 && entity != animal)
+                        {
+                            if (leopard.yearsToReproduce != 0 || leo2.yearsToReproduce != 0) continue;
+                            animalsToCreate.Add(new Leopard((animal.X + entity.X) / 2, (animal.Y + entity.Y) / 2));
+                            leopard.yearsToReproduce = 1000;
+                            leo2.yearsToReproduce = 1000;
+                        }
+                    }
+                    break;
+                }
+            }
+            //Valóban új állatokat hozunk létre
+            foreach (Animal newAnimal in animalsToCreate)
+            {
+                if (!IsValidPlantPlacement(newAnimal.X, newAnimal.Y, newAnimal)) return;
+                Animals.Add(newAnimal);
+                Entities.Add(newAnimal);
+                OnEntityCreated(newAnimal);
+                break;
+            }
+        }
+
+        /// <summary>
+        /// Kitörli azokat az állatokat, amelyek már nem élnek.
+        /// </summary>
+        private void DeleteDeadAnimals()
+        {
+            List<Animal> animalsToDelete = new List<Animal>();
+            foreach (Animal animal in Animals)
+            {
+                if (animal.Age >= Animal._maxAge || animal.Hunger >= Animal._maxHunger || animal.Thirst >= Animal._maxThirst)
+                {
+                    animalsToDelete.Add(animal);
+                }
+            }
+            foreach (Animal animal in animalsToDelete)
+            {
+                Animals.Remove(animal);
+                OnEntityDeleted(animal);
             }
         }
 
@@ -449,6 +580,10 @@ namespace CyberKnights_Szafari.Model
                     e = new Gazelle(x, y); break;
                 case "lion":
                     e = new Lion(x, y); break;
+                case "zebra":
+                    e = new Zebra(x, y); break;
+                case "leopard":
+                    e = new Leopard(x, y); break;
                 default:
                     Debug.WriteLine("Entity Not Found!: " + type);
                     break;

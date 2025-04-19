@@ -9,10 +9,22 @@ namespace CyberKnights_Szafari.Entities.Plants
 {
     public abstract class Plant : Landmark
     {
-        protected Int32 Level;
+        protected double Level;
+        public double GetLevel() { return Level; }
 
         protected Plant(Double x, Double y, Int32 r, Int32 l) : base(x, y, r) {
             Level = l;
+        }
+
+        public double Eat(double hunger)
+        {
+            double eaten = Math.Min(Level, hunger);
+            Level -= eaten;
+            if (Level <= 0)
+            {
+                Level = 0;
+            }
+            return (double)eaten;
         }
     }
 }
