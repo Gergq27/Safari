@@ -63,11 +63,11 @@ namespace CyberKnights_Szafari.Model
         /// <summary>
         /// Megadja, hogy hányat kell lépni tickenként.
         /// </summary>
-        public double GameSpeed { get; private set; } = 5;
+        public double GameSpeed { get; set; } = 5;
 
         public int VisitorCount { get; private set; } = 0;
 
-        public Difficulty Difficulty { get; private set; } = Difficulty.Medium;
+        public Difficulty Difficulty { get; set; } = Difficulty.Medium;
         #endregion
 
         #region Constructors
@@ -509,6 +509,7 @@ namespace CyberKnights_Szafari.Model
         public void BuyJeep()
         {
             if (Money < 100) return;
+            if(Jeeps.Count >= 5) return; //Maximum 5 jeep lehet
             Money -= 100; OnMoneyUpdated();
             Jeep jeep = new Jeep(this);
             Jeeps.Add(jeep);

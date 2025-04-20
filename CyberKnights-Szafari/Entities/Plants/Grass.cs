@@ -10,6 +10,7 @@ namespace CyberKnights_Szafari.Entities.Plants
     {
         public Grass(double x, double y) : base(x, y, 7, 100)
         {
+            Price = 10;
         }
     }
 }
