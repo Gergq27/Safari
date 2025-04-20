@@ -12,13 +12,14 @@ using CyberKnights_Szafari.Model.SafariEventArgs;
 using System.Windows.Threading;
 using CyberKnights_Szafari.Entities.Jeep;
 using CyberKnights_Szafari.Entities.Landmarks;
+using CyberKnights_Szafari.Roads;
 
 namespace CyberKnights_Szafari.Model
 {
     /// <summary>
     /// The whole safari simulation model
     /// </summary>
-    public class SafariModel : IAnimal
+    public class SafariModel : IAnimal, IJeep
     {
 
         #region Fields
@@ -36,7 +37,7 @@ namespace CyberKnights_Szafari.Model
         #endregion
 
         #region Properties
-        public int Money { private set; get; }
+        public int Money { set; get; }
 
         /// <summary>
         /// Represents in-game, ellapsed time
@@ -49,7 +50,7 @@ namespace CyberKnights_Szafari.Model
         public List<Entity> Entities { private set; get; }
         public List<Landmark> Landmarks { private set; get; }
         public List<Animal> Animals { private set; get; }
-        public List<Road.Road> Roads { private set; get; }
+        public List<Road> Roads { private set; get; }
         public List<Jeep> Jeeps { private set; get; }
         public double ParkWidth { get; private set; }
         public double ParkHeight { get; private set; }
@@ -62,7 +63,7 @@ namespace CyberKnights_Szafari.Model
         /// <summary>
         /// Megadja, hogy hányat kell lépni tickenként.
         /// </summary>
-        public double GameSpeed { get; private set; } = 3;
+        public double GameSpeed { get; private set; } = 5;
 
         public int VisitorCount { get; private set; } = 0;
 
@@ -115,8 +116,10 @@ namespace CyberKnights_Szafari.Model
             //Napszakok
             CheckTimeOfTheDayChange();
 
-            //Jeep logika
+            //Látogatók
             VisitorsArrive();
+
+            //Jeep logika
             JeepStart();
             JeepStep();
 
@@ -195,18 +198,18 @@ namespace CyberKnights_Szafari.Model
             switch (Difficulty)
             {
                 case Difficulty.Easy:
-                    if(_visitorArrivingThreshold < 20) return; 
-                    probability = 10;
+                    if(_visitorArrivingThreshold < 150) return; 
+                    probability = 95;
                     maxDb = 3;
                     break;
                 case Difficulty.Medium:
-                    if (_visitorArrivingThreshold < 30) return; 
-                    probability = 5;
+                    if (_visitorArrivingThreshold < 175) return; 
+                    probability = 90;
                     maxDb = 2;
                     break;
                 case Difficulty.Hard:
-                    if (_visitorArrivingThreshold < 50) return; 
-                    probability = 4;
+                    if (_visitorArrivingThreshold < 200) return; 
+                    probability = 80;
                     maxDb = 1;
                     break;
                 default:
@@ -229,10 +232,6 @@ namespace CyberKnights_Szafari.Model
         /// </summary>
         private void JeepStart()
         {
-            //Egyáltalán ne mindig induljanak jeepek
-            Random random = new Random();
-            int p = random.Next(0, 100);
-            if (p < 95) return; 
             if(Jeeps.Count == 0) return;
             if(Roads.Count == 0) return;
             if(VisitorCount <= 0) return; 
@@ -245,7 +244,7 @@ namespace CyberKnights_Szafari.Model
                     Random r = new Random();
                     int roadId = r.Next(0, Roads.Count);
                     int visitorCount = r.Next(1, Math.Min(VisitorCount, 4));
-                    jeep.SetRoad(Roads[roadId], visitorCount);
+                    jeep.SetRoad(visitorCount, roadId);
                     VisitorCount -= visitorCount;
                     break;
                 }
@@ -265,8 +264,6 @@ namespace CyberKnights_Szafari.Model
         }
 
 
-
-
         /// <summary>
         /// Megnézi, hogy a lehelyezés valid-e.
         /// </summary>
@@ -284,7 +281,7 @@ namespace CyberKnights_Szafari.Model
                 }
             }
             //Útra szintné nem lehet tenni
-            foreach (Road.Road road in Roads)
+            foreach (Road road in Roads)
             {
                 foreach (Point point in road.Points)
                 {
@@ -442,7 +439,7 @@ namespace CyberKnights_Szafari.Model
         /// A model szerint ellenőrzni, hogy az adott út valid -e.
         /// </summary>
         /// <param name="road">A validálni kívánt út</param>
-        public bool IsTheRoadValid(Road.Road road)
+        public bool IsTheRoadValid(Road road)
         {
             //Meg kell nézni, hogy elég hosszú-e egyáltalán
             if (road.Points.Count < 2)
@@ -481,7 +478,7 @@ namespace CyberKnights_Szafari.Model
         /// Út hozzáadása a parkhoz.
         /// </summary>
         /// <param name="road">A hozzáadni kívánt út.</param>
-        public void AddRoad(Road.Road road)
+        public void AddRoad(Road road)
         {
             if (Money < 100) return;
             Debug.WriteLine("Adding road");
@@ -497,7 +494,7 @@ namespace CyberKnights_Szafari.Model
                     points.Add(road.Points[i]);
                 }
                 points.Add(new Point((int)ParkWidth, (int)ParkHeight));
-                Roads.Add(new Road.Road(points));
+                Roads.Add(new Road(points));
             }
             else
             {
@@ -513,7 +510,7 @@ namespace CyberKnights_Szafari.Model
         {
             if (Money < 100) return;
             Money -= 100; OnMoneyUpdated();
-            Jeep jeep = new Jeep();
+            Jeep jeep = new Jeep(this);
             Jeeps.Add(jeep);
             Entities.Add(jeep);
             OnEntityCreated(jeep); OnEntityUpdated(jeep);

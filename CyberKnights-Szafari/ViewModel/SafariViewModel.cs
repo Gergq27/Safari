@@ -1,6 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.Input;
 using CyberKnights_Szafari.Model;
-using CyberKnights_Szafari.Road;
+using CyberKnights_Szafari.Roads;
 using CyberKnights_Szafari.Entities.Plants;
 using System;
 using System.Collections.Generic;
@@ -447,9 +447,9 @@ namespace CyberKnights_Szafari.ViewModel
                             roadPoints.Add(new Point(_actualRoadPoint[i].X, _actualRoadPoint[i].Y));
                         }
                         //Most validálni kéne az utat, hogy az megfelelő-e
-                        if (_model.IsTheRoadValid(new Road.Road(roadPoints)))
+                        if (_model.IsTheRoadValid(new Road(roadPoints)))
                         {
-                            _model.AddRoad(new Road.Road(roadPoints));
+                            _model.AddRoad(new Road(roadPoints));
                         }
                         //Az egérkattintás státuszának visszaállítása
                         _mouseStatus.status = MouseClickStatus.None;
