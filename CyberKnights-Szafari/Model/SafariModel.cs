@@ -18,29 +18,10 @@ namespace CyberKnights_Szafari.Model
     /// <summary>
     /// The whole safari simulation model
     /// </summary>
-    public class SafariModel
+    public class SafariModel : IAnimal
     {
 
         #region Fields
-
-        /// <summary>
-        /// The width of the park ground.
-        /// </summary>
-        private double _parkWidth;
-
-        /// <summary>
-        /// The height of the park ground.
-        /// </summary>
-        private double _parkHeight;
-
-        /// <summary>
-        /// A látóhatár sugara, ameddig a látogatók és az állatok látnak.
-        /// </summary>
-        private double _viewHorizonRadius = 800;
-
-        /// <summary>
-        /// A modell timerje, amely a játék időzítésére szolgál.
-        /// </summary>
         private DispatcherTimer _modelTimer = new DispatcherTimer();
 
         /// <summary>
@@ -52,19 +33,13 @@ namespace CyberKnights_Szafari.Model
         /// Annak a küszöbszámlálója, hogy az előző termelődés óta hány tick telt el.
         /// </summary>
         private int _visitorArrivingThreshold = 0;
-
-
         #endregion
 
         #region Properties
-
-        /// <summary>
-        /// Actual money of the safari. "tőke" property
-        /// </summary>
         public int Money { private set; get; }
 
         /// <summary>
-        /// Represents in-game time
+        /// Represents in-game, ellapsed time
         /// </summary>
         public TimeSpan Time { private set; get; }
 
@@ -76,40 +51,29 @@ namespace CyberKnights_Szafari.Model
         public List<Animal> Animals { private set; get; }
         public List<Road.Road> Roads { private set; get; }
         public List<Jeep> Jeeps { private set; get; }
+        public double ParkWidth { get; private set; }
+        public double ParkHeight { get; private set; }
 
         /// <summary>
-        /// The width of the park ground.
+        /// A látóhatár sugara. Ez a távolság, ameddig a dolgok látnak.
         /// </summary>
-        public double ParkWidth { get { return _parkWidth; } }
+        public double ViewHorizonRadius { get; private set; } = 800;
 
         /// <summary>
-        /// The height of the park ground.
+        /// Megadja, hogy hányat kell lépni tickenként.
         /// </summary>
-        public double ParkHeight { get { return _parkHeight; } }
+        public double GameSpeed { get; private set; } = 3;
 
-        /// <summary>
-        /// Megadja, hogy hány ezredmásodperc telik el tickenként
-        /// </summary>
-        public double GameSpeed { get; private set; } = 1;
-
-        /// <summary>
-        /// A látogatók száma a parkban.
-        /// </summary>
         public int VisitorCount { get; private set; } = 0;
 
-        /// <summary>
-        /// A park nehézségi szintje.
-        /// </summary>
-        public Difficulty Difficulty { get; private set; } = Difficulty.Easy;
-
+        public Difficulty Difficulty { get; private set; } = Difficulty.Medium;
         #endregion
 
         #region Constructors
-
         public SafariModel(double parkWidth, double parkHeight, int money)
         {
-            _parkWidth = parkWidth;
-            _parkHeight = parkHeight;
+            ParkHeight = parkHeight;
+            ParkWidth = parkWidth;
 
             Money = money;
             Time = new(0);
@@ -140,51 +104,15 @@ namespace CyberKnights_Szafari.Model
         public event EventHandler? VisitorCountChanged;
         public event EventHandler? DifficultyChanged;
         public event EventHandler? JeepCountChanged;
-
         #endregion
 
         #region Private methods
-
         private void ModelTimer_Tick(object sender, EventArgs e)
         {
 
-            Time += TimeSpan.FromMilliseconds(GameSpeed*1000);
+            Time += TimeSpan.FromSeconds(1.0 * GameSpeed);
 
-            //Random time to start jeeps
-            /*if (Roads.Count>0)
-            {
-                //Keresünk egy jeepet, amelyik még nem indult el
-                foreach (Jeep jeep in Jeeps)
-                {
-                    if (jeep.State == JeepState.Waiting)
-                    {
-                        //Beállítjuk az útját random
-                        Random random = new Random();
-                        jeep.SetRoad(Roads[random.Next(0, Roads.Count)]);
-                        break;
-                    }
-                }
-            }
-           
-            //Move jeeps
-            foreach (Jeep jeep in Jeeps)
-            {
-                jeep.StepJeep();
-            }*/
-
-            // Csak teszteléshez
-            // Minden Állat random irányba mozog
-            //Random r = new Random();
-            //foreach(Entity entity in Entities)
-            //{
-            //    if (entity is Animal)
-            //    {
-            //        entity.X += r.NextDouble() * 20 - 10;
-            //        entity.Y += r.NextDouble() * 20 - 10;
-            //    }
-            //}
-
-
+            //Napszakok
             CheckTimeOfTheDayChange();
 
             //Jeep logika
@@ -193,12 +121,10 @@ namespace CyberKnights_Szafari.Model
             JeepStep();
 
             //Animal logika
-            UpdateAnimalMemories();
             StepAnimals();
-            CreateNewAnimals();
 
-            DeleteDeadAnimals();
-            DeleteEmptyEntities();
+            //Az elfogyott landmarkokat töröljük
+            DeleteEmptyLandmarks();
 
             OnTimeUpdated();
             //OnRoadUpdated();
@@ -215,22 +141,18 @@ namespace CyberKnights_Szafari.Model
                 _lastTimeOfTheDayChange = Time;
             }
         }
-
         public void OnEntityCreated(Entity e)
         {
             EntityCreated?.Invoke(this, new EntityEventArgs(e));
         }
-
         public void OnEntityUpdated(Entity e)
         {
             EntityUpdated?.Invoke(this, new EntityEventArgs(e));
         }
-
         public void OnEntityDeleted(Entity e)
         {
             EntityDeleted?.Invoke(this, new EntityEventArgs(e));
         }
-
         private void OnTimeUpdated()
         {
             TimeUpdated?.Invoke(this, EventArgs.Empty);
@@ -389,7 +311,7 @@ namespace CyberKnights_Szafari.Model
         /// <summary>
         /// Megkeresi az összes entitást a megadott körön belül. Ez a körbenézés segédeljárása.
         /// </summary>
-        private List<Entity> GetEntitiesInRadius(double x, double y, double radius)
+        public List<Entity> GetEntitiesInRadius(double x, double y, double radius)
         {
             List<Entity> entities = new List<Entity>();
             foreach (Entity entity in Entities)
@@ -403,152 +325,39 @@ namespace CyberKnights_Szafari.Model
         }
 
         /// <summary>
-        /// Firssíti az összes állat memóriáját a most látott entitásokkal.
-        /// </summary>
-        private void UpdateAnimalMemories()
-        {
-            foreach (Animal animal in Animals)
-            {
-                List<Entity> entities = GetEntitiesInRadius(animal.X, animal.Y, _viewHorizonRadius);
-                animal.SeenEntities(entities, _viewHorizonRadius);
-            }
-        }
-
-        /// <summary>
         /// Lépteti az összes állatot.
         /// </summary>
         private void StepAnimals()
         {
-            foreach (Animal animal in Animals)
+            for(int i = 0; i < Animals.Count; i++)
             {
-                animal.StepAnimal(GameSpeed*2);
+                Animals[i].StepAnimal();
             }
         }
 
         /// <summary>
-        /// Kitörtli a modellból azokat az entitásokat, amelyek már nem nem érdekesek.
+        /// Kitörtli a modellból azokat a landmarkokat, amik már nem élnek (kifogytak).
         /// </summary>
-        private void DeleteEmptyEntities()
+        private void DeleteEmptyLandmarks()
         {
-            List<Entity> entitiesToDelete = new List<Entity>(); 
-            foreach (Entity entity in Entities)
+            List<Landmark> landmarksToDelete = new List<Landmark>();
+            foreach (Landmark landmark in Landmarks)
             {
-                if (entity is Water water && water.GetLevel() <= 0)
+                if (landmark is Water water && water.GetLevel() <= 0)
                 {
-                    entitiesToDelete.Add(entity);
+                    landmarksToDelete.Add(landmark);
                 }
-                else if (entity is Plant plant && plant.GetLevel() <= 0)
+                else if (landmark is Plant plant && plant.GetLevel() <= 0)
                 {
-                    entitiesToDelete.Add(entity);
+                    landmarksToDelete.Add(landmark);
                 }
             }
-            foreach (Entity entity in entitiesToDelete)
+            foreach (Landmark landmark1 in landmarksToDelete)
             {
-                Entities.Remove(entity);
-                OnEntityDeleted(entity);
+                DeleteEntity(landmark1);
             }
         }
 
-        /// <summary>
-        /// Az állatok szaporodását kezeli. Ha van egy állat, amelyiknek van egy másik állat a közelében, akkor létrehoz egy új állatot.
-        /// </summary>
-        private void CreateNewAnimals()
-        {
-            //Végigmegyünk az összes állaton, és ha van ugyan olyan egymáshoz közel, akkor készítünk egy új állatot, mert szaporodott
-            List<Animal> animalsToCreate = new List<Animal>();
-            foreach (Animal animal in Animals)
-            {
-                Random rand = new Random();
-                if (rand.Next(0, 100) < 99) continue;
-
-                if (animal is Gazelle gazelle)
-                {
-                    foreach (Entity entity in GetEntitiesInRadius(animal.X, animal.Y, _viewHorizonRadius))
-                    {
-                        if (entity is Gazelle gazelle2 && entity != animal)
-                        {
-                            if(gazelle.yearsToReproduce!=0 || gazelle2.yearsToReproduce != 0) continue;
-                            animalsToCreate.Add(new Gazelle((animal.X + entity.X) / 2, (animal.Y + entity.Y) / 2));
-                            gazelle.yearsToReproduce = 1000;
-                            gazelle2.yearsToReproduce = 1000;
-
-                        }
-                        break;
-                    }
-                }
-                else if (animal is Lion lion)
-                {
-                    foreach (Entity entity in GetEntitiesInRadius(animal.X, animal.Y, _viewHorizonRadius))
-                    {
-                        if (entity is Lion lion2 && entity != animal)
-                        {
-                            if (lion.yearsToReproduce != 0 || lion2.yearsToReproduce != 0) continue;
-                            animalsToCreate.Add(new Lion((animal.X + entity.X) / 2, (animal.Y + entity.Y) / 2));
-                            lion.yearsToReproduce = 1000;
-                            lion2.yearsToReproduce = 1000;
-                        }
-                    }
-                    break;
-                }
-                else if(animal is Zebra zebra)
-                {
-                    foreach (Entity entity in GetEntitiesInRadius(animal.X, animal.Y, _viewHorizonRadius))
-                    {
-                        if (entity is Zebra zebra2 && entity != animal)
-                        {
-                            if (zebra.yearsToReproduce != 0 || zebra2.yearsToReproduce != 0) continue;
-                            animalsToCreate.Add(new Zebra((animal.X + entity.X) / 2, (animal.Y + entity.Y) / 2));
-                            zebra.yearsToReproduce = 1000;
-                            zebra2.yearsToReproduce = 1000;
-                        }
-                    }
-                    break;
-                }
-                else if (animal is Leopard leopard)
-                {
-                    foreach (Entity entity in GetEntitiesInRadius(animal.X, animal.Y, _viewHorizonRadius))
-                    {
-                        if (entity is Leopard leo2 && entity != animal)
-                        {
-                            if (leopard.yearsToReproduce != 0 || leo2.yearsToReproduce != 0) continue;
-                            animalsToCreate.Add(new Leopard((animal.X + entity.X) / 2, (animal.Y + entity.Y) / 2));
-                            leopard.yearsToReproduce = 1000;
-                            leo2.yearsToReproduce = 1000;
-                        }
-                    }
-                    break;
-                }
-            }
-            //Valóban új állatokat hozunk létre
-            foreach (Animal newAnimal in animalsToCreate)
-            {
-                if (!IsValidPlantPlacement(newAnimal.X, newAnimal.Y, newAnimal)) return;
-                Animals.Add(newAnimal);
-                Entities.Add(newAnimal);
-                OnEntityCreated(newAnimal);
-                break;
-            }
-        }
-
-        /// <summary>
-        /// Kitörli azokat az állatokat, amelyek már nem élnek.
-        /// </summary>
-        private void DeleteDeadAnimals()
-        {
-            List<Animal> animalsToDelete = new List<Animal>();
-            foreach (Animal animal in Animals)
-            {
-                if (animal.Age >= Animal._maxAge || animal.Hunger >= Animal._maxHunger || animal.Thirst >= Animal._maxThirst)
-                {
-                    animalsToDelete.Add(animal);
-                }
-            }
-            foreach (Animal animal in animalsToDelete)
-            {
-                Animals.Remove(animal);
-                OnEntityDeleted(animal);
-            }
-        }
 
         #endregion
 
@@ -577,13 +386,13 @@ namespace CyberKnights_Szafari.Model
                 case "tree":
                     e = new Tree(x, y); break;
                 case "gazelle":
-                    e = new Gazelle(x, y); break;
+                    e = new Gazelle(x, y, this); break;
                 case "lion":
-                    e = new Lion(x, y); break;
+                    e = new Lion(x, y, this); break;
                 case "zebra":
-                    e = new Zebra(x, y); break;
+                    e = new Zebra(x, y, this); break;
                 case "leopard":
-                    e = new Leopard(x, y); break;
+                    e = new Leopard(x, y, this); break;
                 default:
                     Debug.WriteLine("Entity Not Found!: " + type);
                     break;
@@ -607,6 +416,29 @@ namespace CyberKnights_Szafari.Model
         }
 
         /// <summary>
+        /// Kitörli az entitást a parkból.
+        /// </summary>
+        public void DeleteEntity(Entity e)
+        {
+            if (e == null) return;
+            if (Entities.Contains(e))
+            {
+                Entities.Remove(e);
+                OnEntityDeleted(e);
+            }
+            if (e is Animal animal)
+            {
+                Animals.Remove(animal);
+                OnEntityDeleted(animal);
+            }
+            else if (e is Landmark landmark)
+            {
+                Landmarks.Remove(landmark);
+                OnEntityDeleted(landmark);
+            }
+        }
+
+        /// <summary>
         /// A model szerint ellenőrzni, hogy az adott út valid -e.
         /// </summary>
         /// <param name="road">A validálni kívánt út</param>
@@ -619,14 +451,14 @@ namespace CyberKnights_Szafari.Model
                 return false;
             }
             //A kezdete legyen a bejárat közelében, ami a (0,0) pont
-            double threshold = _parkHeight / 10;
+            double threshold = ParkHeight / 10;
             if (Math.Sqrt(Math.Pow(road.Points[0].X, 2) + Math.Pow(road.Points[0].Y, 2)) > threshold)
             {
                 Debug.WriteLine("The road is too far from the entrance.");
                 return false;
             }
             //Az út vége legyen a jobb alsóban
-            if (Math.Sqrt(Math.Pow(road.Points[road.Points.Count - 1].X - _parkWidth, 2) + Math.Pow(road.Points[road.Points.Count - 1].Y - _parkHeight, 2)) > threshold)
+            if (Math.Sqrt(Math.Pow(road.Points[road.Points.Count - 1].X - ParkWidth, 2) + Math.Pow(road.Points[road.Points.Count - 1].Y - ParkHeight, 2)) > threshold)
             {
                 Debug.WriteLine("The road is too far from the exit.");
                 return false;
@@ -664,7 +496,7 @@ namespace CyberKnights_Szafari.Model
                 {
                     points.Add(road.Points[i]);
                 }
-                points.Add(new Point((int)_parkWidth, (int)_parkHeight));
+                points.Add(new Point((int)ParkWidth, (int)ParkHeight));
                 Roads.Add(new Road.Road(points));
             }
             else

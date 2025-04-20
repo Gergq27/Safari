@@ -140,6 +140,20 @@ namespace CyberKnights_Szafari.ViewModel
                     Offset = 60;
                     Color = "blue";
                     break;
+                case Herbivore:
+                    Image = @"../Assets/Images/flower1.png";
+                    Width = 50;
+                    Height = 50;
+                    Offset = 25;
+                    Color = "green";
+                    break;
+                case Predator:
+                    Image = @"../Assets/Images/flower2.png";
+                    Width = 50;
+                    Height = 50;
+                    Offset = 25;
+                    Color = "red";
+                    break;
                 default:
                     Image = @"../Assets/Images/flower1.png";
                     break;

@@ -11,75 +11,32 @@ namespace CyberKnights_Szafari.Entities.Animals
 {
     public abstract class Predator : Animal
     {
-        #region Fields
-
-        #endregion
-
         #region Constructor
-        protected Predator(Double x, Double y, int r) : base(x, y, r)
-        {
-            yearsToReproduce = 2000;
-        }
+        protected Predator(Double x, Double y, int r, IAnimal animalInterfaceToModel) : base(x, y, r, animalInterfaceToModel) { }
         #endregion
 
-        #region Public Methods
         /// <summary>
-        /// Tölti az állat által ismert entitásokat.
-        /// </summary>
-        /// <param name="entities"></param>
-        public override void SeenEntities(List<Entity> entities, double viewHorizonRadius)
-        {
-            //Töröljük a látosugáron belüli dolgokat
-            for (int i = _knownWaters.Count - 1; i >= 0; i--)
-            {
-                if (Math.Sqrt(Math.Pow(_knownWaters[i].X - X, 2) + Math.Pow(_knownWaters[i].Y - Y, 2)) <= viewHorizonRadius)
-                {
-                    _knownWaters.RemoveAt(i);
-                }
-            }
-            for (int i = _knownOtherAnimals.Count - 1; i >= 0; i--)
-            {
-                if (Math.Sqrt(Math.Pow(_knownOtherAnimals[i].X - X, 2) + Math.Pow(_knownOtherAnimals[i].Y - Y, 2)) <= viewHorizonRadius)
-                {
-                    _knownOtherAnimals.RemoveAt(i);
-                }
-            }
-
-            //Belepakoljuk a listákba azt, ami még nicns benne
-            foreach (Entity entity in entities)
-            {
-                if (entity is Water water && !_knownWaters.Contains(water))
-                {
-                    _knownWaters.Add(water);
-                }
-                else if (entity is Animal animal && !_knownOtherAnimals.Contains(animal) && animal != this)
-                {
-                    _knownOtherAnimals.Add(animal);
-                }
-            }
-        }
-
-
-        /// <summary>
-        /// Ez eggyel lépteti az állatot.
+        /// Kiválasztja a célt, ahova az állat menni fog.
         /// </summary>
         protected override void SelectTarget()
         {
             if (_target != null) return;
-
             //Szomjas -e
-            if (Thirst > Animal._maxThirst / 2 && Thirst > Hunger)
+            if (Thirst > MaxThirst / 3 && Thirst > Hunger)
             {
                 //Keressük a legközelebbi vizet
                 Water? nearestWater = null;
                 Double nearestDistance = Double.MaxValue;
-                foreach (Water water in _knownWaters)
+                foreach (Landmark landmark in _knownLandmarks)
                 {
-                    Double distance = Math.Sqrt(Math.Pow(water.X - X, 2) + Math.Pow(water.Y - Y, 2));
-                    if (distance < nearestDistance)
+                    if (landmark is Water water)
                     {
-                        nearestDistance = distance;
-                        nearestWater = water;
+                        Double distance = Math.Sqrt(Math.Pow(water.X - X, 2) + Math.Pow(water.Y - Y, 2));
+                        if (distance < nearestDistance)
+                        {
+                            nearestDistance = distance;
+                            nearestWater = water;
+                        }
                     }
                 }
                 //Ha van víz, akkor menjünk oda
@@ -91,9 +48,9 @@ namespace CyberKnights_Szafari.Entities.Animals
                 }
             }
             //Éhes -e
-            if (Hunger > Animal._maxHunger / 2 && Hunger > Thirst)
+            if (Hunger > MaxHunger / 3 && Hunger > Thirst)
             {
-                //Keressük a legközelebbi prédát, ami n9vényevő
+                //Keressük a legközelebbi prédát, ami növényevő
                 Herbivore? herbivore = null;
                 Double nearestDistance = Double.MaxValue;
                 foreach (Animal animal in _knownOtherAnimals)
@@ -118,13 +75,21 @@ namespace CyberKnights_Szafari.Entities.Animals
             }
             //Most random döntünk arról, hogy a csordában akarunk -e maradni, vagy random mozgunk
             Random rand = new Random();
-            if (rand.Next(0, 100) < 60)
+            if (rand.Next(0, 100) < 20)
             {
                 //Random helyre mozgás
                 Random random = new Random();
-                double randomX = random.NextDouble() * 100; // Random X koordináta
-                double randomY = random.NextDouble() * 100; // Random Y koordináta
-                DummyEntity de = new DummyEntity(this.X + (randomX-50) * (Math.Pow(-1, random.Next(0, 2))), this.Y + (randomY-50) * (Math.Pow(-1, random.Next(0, 2))));
+                double randomX = random.NextDouble() * (_animalInterfaceToModel.ParkWidth / 8); // Random X koordináta
+                double randomY = random.NextDouble() * (_animalInterfaceToModel.ParkHeight / 8); // Random Y koordináta
+                DummyEntity de = new DummyEntity(this.X + (randomX - 50) * (Math.Pow(-1, random.Next(0, 2))), this.Y + (randomY - 50) * (Math.Pow(-1, random.Next(0, 2))));
+                //Ez bent van -e a pályán?
+                if (de.X < 0 || de.X > _animalInterfaceToModel.ParkWidth || de.Y < 0 || de.Y > _animalInterfaceToModel.ParkHeight)
+                {
+                    //Ha nem, akkor semmi
+                    _target = null;
+                    _state = AnimalState.Group;
+                    return;
+                }
                 _target = de;
                 _state = AnimalState.Random;
                 return;
@@ -161,7 +126,7 @@ namespace CyberKnights_Szafari.Entities.Animals
         }
 
         /// <summary>
-        /// Ez mozgatja az állatot.
+        /// Ez mozgatja az állatot a target felé.
         /// </summary>
         protected override void MoveAnimal(double stepSize)
         {
@@ -182,7 +147,7 @@ namespace CyberKnights_Szafari.Entities.Animals
                 else if (_target is Herbivore)
                 {
                     Herbivore herbivore = (Herbivore)_target;
-                    herbivore.Age = Int32.MaxValue;
+                    herbivore.Kill();
                     this.Hunger = 0;
                 }
                 _target = null;
@@ -199,32 +164,5 @@ namespace CyberKnights_Szafari.Entities.Animals
                 Y += stepY * stepSize;
             }
         }
-
-        /// <summary>
-        /// Ez eggyel lépteti az állatot.
-        /// </summary>
-        public override void StepAnimal(double stepSize)
-        {
-            //Kellene fogyniuk a víznek és az ételnek
-            this.Hunger += _hungerRate;
-            this.Thirst += _thirstRate;
-            this.yearsToReproduce -= 1; if (yearsToReproduce < 0) yearsToReproduce = 0;
-            this.Age += 1;
-            SelectTarget();
-            MoveAnimal(stepSize);
-
-            //DEBUG
-            Debug.WriteLine(
-            $"Hunger: {Hunger:F2}, " +
-            $"Thirst: {Thirst:F2}, " +
-            $"AnimalState: {_state}, " +
-            $"Target: {_target?.GetType().Name}, " +
-            $"YRP: {yearsToReproduce}, " +
-            $"Age: {Age}"
-            );
-        }
-
-
-        #endregion
     }
 }
