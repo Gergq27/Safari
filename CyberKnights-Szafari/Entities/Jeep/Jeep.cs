@@ -4,74 +4,120 @@ using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using CyberKnights_Szafari.Road;
+using CyberKnights_Szafari.Entities.Animals;
+using CyberKnights_Szafari.Entities.Landmarks;
+using CyberKnights_Szafari.Roads;
 
 namespace CyberKnights_Szafari.Entities.Jeep
 {
     public class Jeep : Entity
     {
-        #region Fields
         private int roadPointId;
-        private Road.Road? _road;
-        public int CarriedVisitorCount { get; private set; } = 0;
-        #endregion
-
-        #region Properties
+        private int roadId=-1;
         public JeepState State { get; private set; } = new JeepState();
-        #endregion
+        public int CarriedVisitorCount { get; private set; } = 0;
+        public List<Entity> SeenEntities { get; private set; } = new List<Entity>();
+        IJeep jeepInterfaceToModel;
 
         #region Constructor
-        public Jeep() : base(0, 0, 25)
+        public Jeep(IJeep jeepInterfaceToModel) : base(0, 0, 25)
         {
             State = JeepState.Waiting;
             roadPointId = 0;
-            _road = null;
+            roadId = -1;
             IsVisible = false;
+            this.jeepInterfaceToModel = jeepInterfaceToModel;
         }
         #endregion
 
         #region Public methods
-        public void SetRoad(Road.Road road, int visitorCount)
+        /// <summary>
+        /// Ráteszi a jeepet egy útra, nulláz mindent kezdőértékre.
+        /// </summary>
+        public void SetRoad(int visitorCount, int roadId)
         {
-            if (road == null) return;
-            _road = road;
-            roadPointId = 0;
             State = JeepState.MovingForward;
             CarriedVisitorCount = visitorCount;
+            roadPointId = 0;
+            X = jeepInterfaceToModel.Roads[roadId].Points[0].X;
+            Y = jeepInterfaceToModel.Roads[roadId].Points[0].Y;
+            this.roadId = roadId;
+            IsVisible = true;
+            SeenEntities.Clear();
         }
+        /// <summary>
+        /// Lépteti a jeepet.
+        /// </summary>
         public void StepJeep()
         {
-            if (_road == null) return;
+            if (State == JeepState.Waiting) return;
 
-            ///DEGUB
-            //Debug.WriteLine("Jeep" + roadPointId + " " + X + " " + Y );
-
+            Road aktRoad = jeepInterfaceToModel.Roads[roadId];
+            //Mindig a roadPointId -> roadPointId+1 között megyünk, GameSpeed-nek megfelelően
             //Előre megyünk
-            if (State == JeepState.MovingForward && roadPointId < _road.Points.Count)
+            if (State == JeepState.MovingForward && roadPointId < aktRoad.Points.Count-1)
             {
-                //Beállítjuk a következő pontot
-                X = _road.Points[roadPointId].X;
-                Y = _road.Points[roadPointId].Y;
-                roadPointId++;
-                if(roadPointId == _road.Points.Count-1)
+                //Beállítjuk a következő pozíciót
+                double distance = Math.Sqrt(Math.Pow(aktRoad.Points[roadPointId].X - aktRoad.Points[roadPointId + 1].X, 2) +
+                    Math.Pow(aktRoad.Points[roadPointId].Y - aktRoad.Points[roadPointId + 1].Y, 2));
+                X += (aktRoad.Points[roadPointId + 1].X - aktRoad.Points[roadPointId].X) / distance * jeepInterfaceToModel.GameSpeed;
+                Y += (aktRoad.Points[roadPointId + 1].Y - aktRoad.Points[roadPointId].Y) / distance * jeepInterfaceToModel.GameSpeed;
+                //Ha elértük a következő pontot, akkor lépünk egyet
+                if (Math.Sqrt(Math.Pow(X - aktRoad.Points[roadPointId + 1].X, 2) + Math.Pow(Y - aktRoad.Points[roadPointId + 1].Y, 2)) <= jeepInterfaceToModel.GameSpeed)
+                {
+                    roadPointId++;
+                    X = aktRoad.Points[roadPointId].X;
+                    Y = aktRoad.Points[roadPointId].Y;
+                }
+                //Ha elértük a végpontot, akkor visszafelé megyünk
+                if (roadPointId == aktRoad.Points.Count - 1)
                 {
                     State = JeepState.MovingBackward;
-
                 }
             }
             //Visszafelé megyünk
             else if (State == JeepState.MovingBackward && roadPointId > 0)
             {
-                //Beállítjuk a következő pontot
-                X = _road.Points[roadPointId].X;
-                Y = _road.Points[roadPointId].Y;
-                roadPointId--;
+                double distance = Math.Sqrt(Math.Pow(aktRoad.Points[roadPointId].X - aktRoad.Points[roadPointId - 1].X, 2) +
+                    Math.Pow(aktRoad.Points[roadPointId].Y - aktRoad.Points[roadPointId - 1].Y, 2));
+                X -= (aktRoad.Points[roadPointId].X - aktRoad.Points[roadPointId - 1].X) / distance * jeepInterfaceToModel.GameSpeed;
+                Y -= (aktRoad.Points[roadPointId].Y - aktRoad.Points[roadPointId - 1].Y) / distance * jeepInterfaceToModel.GameSpeed;
+                //Ha elértük a következő pontot, akkor lépünk egyet
+                if (Math.Sqrt(Math.Pow(X - aktRoad.Points[roadPointId - 1].X, 2) + Math.Pow(Y - aktRoad.Points[roadPointId - 1].Y, 2)) <= jeepInterfaceToModel.GameSpeed)
+                {
+                    roadPointId--;
+                    X = aktRoad.Points[roadPointId].X;
+                    Y = aktRoad.Points[roadPointId].Y;
+                }
+                //Ha elértük a kezdőpontot, akkor megállunk
+                if (roadPointId == 0)
+                {
+                    State = JeepState.Waiting;
+                    roadId = -1;
+                    roadPointId = 0;
+                }
             }
-            else
+
+            //DEBUG
+            //Debug.WriteLine($"Jeep: {X:F2}, {Y:F2}, RoadPointId: {roadPointId}, RoadId: {roadId}, State: {State}");
+
+            //Ha a jeep látómezejében van egy entity, akkor azt hozzáadjuk a látott entitásokhoz
+            List<Entity> aktEntities = jeepInterfaceToModel.GetEntitiesInRadius(X, Y, jeepInterfaceToModel.ViewHorizonRadius);
+            foreach (Entity entity in aktEntities)
             {
-                State = JeepState.Waiting;
-                _road = null;
-                roadPointId = 0;
+                if (!SeenEntities.Contains(entity))
+                {
+                    SeenEntities.Add(entity);
+                    //A látott entitásonként kap is pénzt a parkigazgató
+                    if (entity is Animal animal)
+                    {
+                        jeepInterfaceToModel.Money += (animal.Price/5)*CarriedVisitorCount;
+                    }
+                    else if (entity is Landmark landmark)
+                    {
+                        jeepInterfaceToModel.Money += (landmark.Price / 8) * CarriedVisitorCount;
+                    }
+                }
             }
         }
         #endregion
