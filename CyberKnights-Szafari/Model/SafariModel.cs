@@ -23,7 +23,7 @@ namespace CyberKnights_Szafari.Model
     {
 
         #region Fields
-        private DispatcherTimer _modelTimer = new DispatcherTimer();
+        private ISafariTimer _modelTimer;
 
         /// <summary>
         /// Mennyi idő telt el a legutóbbi napszakváltozás óta
@@ -71,10 +71,11 @@ namespace CyberKnights_Szafari.Model
         #endregion
 
         #region Constructors
-        public SafariModel(double parkWidth, double parkHeight, int money)
+        public SafariModel(double parkWidth, double parkHeight, int money, ISafariTimer timer)
         {
             ParkHeight = parkHeight;
             ParkWidth = parkWidth;
+            _modelTimer = timer;
 
             Money = money;
             Time = new(0);
@@ -84,7 +85,6 @@ namespace CyberKnights_Szafari.Model
             Roads = [];
             Jeeps = [];
 
-            _modelTimer.Interval = TimeSpan.FromMilliseconds(1000.0 / 60.0);
             _modelTimer.Tick += ModelTimer_Tick!;
             _modelTimer.Start();
         }
