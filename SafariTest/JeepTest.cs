@@ -379,7 +379,7 @@ namespace SafariTest
         }
     }
 
-        public class IJeepMock : IJeep
+        class IJeepMock : IJeep
         {
             public int Money { get; set; }
             public List<Entity> Entities { get; set; } = new List<Entity>();

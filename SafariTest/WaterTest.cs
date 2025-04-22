@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 namespace SafariTest
 {
     [TestClass]
-    public class TestWater
+    public class WaterTest
     {
         [TestMethod]
         public void TestWater_Drink()
