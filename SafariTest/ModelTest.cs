@@ -307,7 +307,29 @@ namespace SafariTest
             Assert.IsTrue(model.Landmarks.Count == 0);
             Assert.IsTrue(model.Animals.Count == 0);
         }
- 
+        [TestMethod]
+        public void TestGetEntitiesInRadius()
+        {
+            SafariTimerMock timer = new SafariTimerMock();
+            SafariModel model = new SafariModel(1000, 1000, Int32.MaxValue, timer);
+            //Teszt
+            model.CreateEntity("water", 0, 0);
+            model.CreateEntity("tree", 100, 100);
+            model.CreateEntity("bush", 200, 200);
+            model.CreateEntity("flower", 300, 300);
+            //Get entities in radius
+            List<Entity> e1 = model.GetEntitiesInRadius(0, 0, 100);
+            Assert.AreEqual(1, e1.Count);
+
+            // radius≈142 → water+tree
+            List<Entity> e2 = model.GetEntitiesInRadius(0, 0, 142);
+            Assert.AreEqual(2, e2.Count);
+
+            // radius≈283 → water+tree+bush
+            List<Entity> e3 = model.GetEntitiesInRadius(0, 0, 283);
+            Assert.AreEqual(3, e3.Count);
+
+        }
 
 
     }

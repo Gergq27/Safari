@@ -14,6 +14,9 @@ namespace CyberKnights_Szafari.Entities.Jeep
     {
         private int roadPointId;
         private int roadId=-1;
+        public int RoadId => roadId;
+        public int RoadPointId => roadPointId;
+
         public JeepState State { get; private set; } = new JeepState();
         public int CarriedVisitorCount { get; private set; } = 0;
         public List<Entity> SeenEntities { get; private set; } = new List<Entity>();
@@ -95,6 +98,7 @@ namespace CyberKnights_Szafari.Entities.Jeep
                     State = JeepState.Waiting;
                     roadId = -1;
                     roadPointId = 0;
+                    IsVisible = false;
                 }
             }
 
