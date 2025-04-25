@@ -18,11 +18,12 @@ before_script:
   - apt-get update
   - apt-get install -y dotnet-sdk-8.0  # Változtathatod a verziót, ha másra van szükséged
   - dotnet --version  # Ellenőrizzük a telepítést 
+  - ls -alh  
 
 build:
   stage: build
   script:
-    - dotnet build CyberKnights-Szafari.sln --configuration $CONFIGURATION
+    - dotnet build src/CyberKnights-Szafari.sln --configuration $CONFIGURATION
   only:
     - master
 
