@@ -253,6 +253,9 @@ namespace CyberKnights_Szafari.ViewModel
             DefaultZoomCommand = new RelayCommand(DefaultZoomHandler!);
             BuyJeepCommand = new RelayCommand(BuyJeepHandler!);
 
+            // Entitások másolása
+            foreach (var entity in _model.Entities) Sprites.Add(new Sprite(entity));            
+
             //Frissítjük a nézetet
             CanvasRoadUpdate();
             UpdateGameMenu();
