@@ -11,7 +11,7 @@ namespace CyberKnights_Szafari.Entities.Landmarks
         protected double Level;
         public double GetLevel() { return Level; }
 
-        public Water(Double x, Double y, Int32 l) : base(x, y, 50)
+        public Water(Double x, Double y, Int32 l) : base(x, y, 75)
         {
             Level = l;
             Price = 20;

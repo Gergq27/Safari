@@ -5,7 +5,7 @@
             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
             xmlns:local="clr-namespace:CyberKnights_Szafari.View"
             mc:Ignorable="d" 
-            d:DesignHeight="36" d:DesignWidth="700">
+            d:DesignHeight="50" d:DesignWidth="700">
 
    <UserControl.Resources>
        <Style x:Key="ImageButton" TargetType="Button">
@@ -29,17 +29,19 @@
        </Style>
        <Style TargetType="Image">
            <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality"/>
+           <Setter Property="Width" Value="20"/>
        </Style>
-        <Style TargetType="TextBlock">
-            <Setter Property="FontSize" Value="14"/>
+       <Style TargetType="TextBlock">
+            <Setter Property="FontSize" Value="17"/>
            <Setter Property="VerticalAlignment" Value="Center"/>
-           <Setter Property="Padding" Value="5,0,0,0"/>
+           <Setter Property="Padding" Value="8,0,0,0"/>
+            <Setter Property="Foreground" Value="#3D321E"/>
        </Style>
    </UserControl.Resources>
 
    <Border
-       Background="white"
-       BorderBrush="Black"
+       Background="#FFF6E6"
+       BorderBrush="#3D321E"
        BorderThickness="2"
        CornerRadius="5">
 
@@ -48,38 +50,38 @@
            HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
 
            <StackPanel Orientation="Horizontal" Margin="10, 0">
-               <Image Source="/Assets/Images/home.png" Height="17"/>
+               <Image Source="/Assets/Icons/money.png"/>
                <TextBlock Text="{Binding Money}" d:Text="1200"/>
            </StackPanel>
 
            <StackPanel Orientation="Horizontal" Margin="10, 0">
-               <Image Source="/Assets/Images/home.png" Height="17"/>
+                <Image Source="/Assets/Icons/time.png"/>
                <TextBlock Text="{Binding GameTime}" d:Text="10. nap 10:10"/>
            </StackPanel>
 
             <StackPanel Orientation="Horizontal" Margin="10, 0">
-                <Image Source="/Assets/Images/home.png" Height="17"/>
+                <Image Source="/Assets/Icons/users.png"/>
                <TextBlock Text="{Binding VisitorCount}" d:Text="5"/>
            </StackPanel>
 
             <StackPanel Orientation="Horizontal" Margin="10, 0">
-                <Image Source="/Assets/Images/home.png" Height="17"/>
+                <Image Source="/Assets/Icons/gamepad.png"/>
                 <TextBlock Text="{Binding DifficultyString}" d:Text="Könnyű"/>
             </StackPanel>
 
             <StackPanel Orientation="Horizontal" Margin="10, 0">
-                <Image Source="/Assets/Images/home.png" Height="17"/>
+                <Image Source="/Assets/Icons/car.png"/>
                 <TextBlock Text="{Binding JeepCount}" d:Text="2"/>
             </StackPanel>
 
-            <Button Command="{Binding ZoomCommand}" Style="{StaticResource ImageButton}" CommandParameter="in">
-               <Image Source="/Assets/Images/home.png" Height="17"/>
+            <Button Command="{Binding ZoomCommand}" Style="{StaticResource ImageButton}" CommandParameter="in" Margin="10 0 0 0">
+               <Image Source="/Assets/Icons/zoomout.png"/>
            </Button>
-           <Button Command="{Binding DefaultZoomCommand}" Style="{StaticResource ImageButton}">
-               <Image Source="/Assets/Images/home.png" Height="17"/>
+           <Button Command="{Binding DefaultZoomCommand}" Style="{StaticResource ImageButton}" Margin="7, 0">
+               <Image Source="/Assets/Icons/home.png"/>
            </Button>
            <Button Command="{Binding ZoomCommand}" Style="{StaticResource ImageButton}" CommandParameter="out">
-               <Image Source="/Assets/Images/home.png" Height="17"/>
+                <Image Source="/Assets/Icons/zoomin.png"/>
            </Button>
        </StackPanel>
        

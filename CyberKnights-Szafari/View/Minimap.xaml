@@ -7,10 +7,10 @@
              mc:Ignorable="d" 
              d:DesignHeight="200" d:DesignWidth="200">
     <Border
-    CornerRadius="7"
-        BorderBrush="Brown"
+        CornerRadius="7"
         BorderThickness="2"
-    Background="darkkhaki">
+        BorderBrush="#3D321E"
+        Background="#FFF6E6">
         <Viewbox>
             <Canvas 
                 ClipToBounds="True" 
@@ -28,7 +28,7 @@
                         <DataTemplate>
                             <Line X1="{Binding X1}" Y1="{Binding Y1}"
                               X2="{Binding X2}" Y2="{Binding Y2}"
-                              Stroke="Gray" StrokeThickness="20"
+                              Stroke="#343535" StrokeThickness="20"
                               StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

@@ -23,7 +23,7 @@ namespace CyberKnights_Szafari.Entities.Jeep
         IJeep jeepInterfaceToModel;
 
         #region Constructor
-        public Jeep(IJeep jeepInterfaceToModel) : base(0, 0, 25)
+        public Jeep(IJeep jeepInterfaceToModel) : base(0, 0, 35)
         {
             State = JeepState.Waiting;
             roadPointId = 0;

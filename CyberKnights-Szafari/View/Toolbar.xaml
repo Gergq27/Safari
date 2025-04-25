@@ -13,7 +13,9 @@
             <Setter Property="Width" Value="50"/>
             <Setter Property="Height" Value="50"/>
             <Setter Property="Margin" Value="5, 0"/>
-            <Setter Property="Background" Value="Ghostwhite"/>
+            <Setter Property="Background" Value="#FFF6E6"/>
+            <Setter Property="BorderBrush" Value="#3D321E"/>
+            <Setter Property="Foreground" Value="#3D321E"/>
 
             <Setter Property="Template">
                 <Setter.Value>
@@ -50,17 +52,21 @@
     
     <Border
         HorizontalAlignment="Center"
-        Background="LightGray"
         CornerRadius="5"
         BorderThickness="2"
-        BorderBrush="DarkGray">
+        Background="#CCBBA7"
+        BorderBrush="#3D321E">
 
         <StackPanel
             HorizontalAlignment="Center"
             Orientation="Horizontal">
 
-            <Button Content="Út" Command="{Binding DrawRoadCommand}"/>
-            <Button Content="Jeep" Command="{Binding BuyJeepCommand}"/>
+            <Button Command="{Binding DrawRoadCommand}">
+                <Image Source="/Assets/Images/road.png"/>
+            </Button>
+            <Button Command="{Binding BuyJeepCommand}">
+                <Image Source="/Assets/Images/car.png"/>
+            </Button>
             <Button Command="{Binding CreateEntityCommand}" CommandParameter="grass">
                 <Image Source="/Assets/Images/grass.png"/>
             </Button>

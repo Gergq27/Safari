@@ -7,8 +7,15 @@
              xmlns:local="clr-namespace:CyberKnights_Szafari.View" 
              mc:Ignorable="d" 
              d:DesignHeight="600" d:DesignWidth="600">
+
+    <UserControl.Resources>
+        <Style TargetType="Image">
+            <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality"/>
+        </Style>
+    </UserControl.Resources>
+    
     <Border
-        Background="olivedrab">
+        Background="#BAA377">
 
         <!-- Mouse events to Commands -->
         <i:Interaction.Triggers>
@@ -35,7 +42,7 @@
             <Canvas 
             x:Name="GameCanvas"
             ClipToBounds="True" 
-            Background="PaleGoldenrod"
+            Background="#F0EBB6"
             Width="{Binding ParkWidth}"
             Height="{Binding ParkHeight}"
             RenderTransform="{Binding CanvasRender}"
@@ -53,7 +60,7 @@
                         <DataTemplate>
                             <Line X1="{Binding X1}" Y1="{Binding Y1}"
                             X2="{Binding X2}" Y2="{Binding Y2}"
-                            Stroke="DarkGray" StrokeThickness="7"
+                            Stroke="#151515" StrokeThickness="10"
                             StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
