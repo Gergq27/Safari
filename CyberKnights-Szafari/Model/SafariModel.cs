@@ -34,6 +34,13 @@ namespace CyberKnights_Szafari.Model
         /// Annak a küszöbszámlálója, hogy az előző termelődés óta hány tick telt el.
         /// </summary>
         private int _visitorArrivingThreshold = 0;
+
+        /// <summary>
+        /// Ettől az időponttól kezdve a küszöbértékek felett vagyunk
+        /// </summary>
+        private TimeSpan _thresholdsGoodFromThisTime = TimeSpan.FromMinutes(0);
+        private Boolean _areWeAboveThreshold = false;
+
         #endregion
 
         #region Properties
@@ -130,7 +137,9 @@ namespace CyberKnights_Szafari.Model
             DeleteEmptyLandmarks();
 
             OnTimeUpdated();
-            //OnRoadUpdated();
+
+            //Ellenőrizzük, hogy a játék véget ért-e
+            CheckGameEnd();
         }
 
         private void CheckTimeOfTheDayChange()
@@ -155,6 +164,14 @@ namespace CyberKnights_Szafari.Model
         public void OnEntityDeleted(Entity e)
         {
             EntityDeleted?.Invoke(this, new EntityEventArgs(e));
+        }
+        private void OnGameWon()
+        {
+            GameWonEvent?.Invoke(this, EventArgs.Empty);
+        }
+        private void OnGameLost()
+        {
+            GameLostEvent?.Invoke(this, EventArgs.Empty);
         }
         private void OnTimeUpdated()
         {
@@ -185,6 +202,86 @@ namespace CyberKnights_Szafari.Model
         {
             JeepCountChanged?.Invoke(this, EventArgs.Empty);
         }
+        /// <summary>
+        /// Ellenőrzi, hogy a játék véget ért-, majd kiadja a megfelelő eseményt.
+        /// </summary>
+        private void CheckGameEnd()
+        {
+            List<Herbivore> Herbivores = new List<Herbivore>();
+            List<Predator> Predators = new List<Predator>();
+            foreach (Animal animal in Animals)
+            {
+                if (animal is Herbivore herbivore)
+                {
+                    Herbivores.Add(herbivore);
+                }
+                else if (animal is Predator predator)
+                {
+                    Predators.Add(predator);
+                }
+            }
+            if (Herbivores.Count + Predators.Count == 0 && Time >= TimeSpan.FromDays(5)) OnGameLost();
+            if (Money <= 100) OnGameLost();
+            if (Difficulty == Difficulty.Easy)
+            {
+                if (Herbivores.Count >= 10 && Predators.Count >= 10 && VisitorCount >= 7 && Money >= 3000)
+                {
+                    if (!_areWeAboveThreshold)
+                    {
+                        _thresholdsGoodFromThisTime = Time;
+                        _areWeAboveThreshold = true;
+                    }
+                }
+                else
+                {
+                    _areWeAboveThreshold = false;
+                }
+                if (Time - _thresholdsGoodFromThisTime >= TimeSpan.FromDays(90) && _areWeAboveThreshold)
+                {
+                    OnGameWon();
+                }
+            }
+            else if (Difficulty == Difficulty.Medium)
+            {
+                if (Herbivores.Count >= 15 && Predators.Count >= 15 && VisitorCount >= 8 && Money >= 6000)
+                {
+                    if (!_areWeAboveThreshold)
+                    {
+                        _thresholdsGoodFromThisTime = Time;
+                        _areWeAboveThreshold = true;
+                    }
+                }
+                else
+                {
+                    _areWeAboveThreshold = false;
+                }
+                if (Time - _thresholdsGoodFromThisTime >= TimeSpan.FromDays(180) && _areWeAboveThreshold)
+                {
+                    OnGameWon();
+                }
+            }
+            else if (Difficulty == Difficulty.Hard)
+            {
+                if (Herbivores.Count >= 20 && Predators.Count >= 20 && VisitorCount >= 9 && Money >= 12000)
+                {
+                    if (!_areWeAboveThreshold)
+                    {
+                        _thresholdsGoodFromThisTime = Time;
+                        _areWeAboveThreshold = true;
+                    }
+                }
+                else
+                {
+                    _areWeAboveThreshold = false;
+                }
+                if (Time - _thresholdsGoodFromThisTime >= TimeSpan.FromDays(360) && _areWeAboveThreshold)
+                {
+                    OnGameWon();
+                }
+            }
+            return;
+        }
+
 
         /// <summary>
         /// A látogatók érkezését szimulálja, a nehézségi szint függvényében.
