@@ -1,30 +1,22 @@
 # .gitlab-ci.yml
-image: mcr.microsoft.com/dotnet/sdk:8.0
+image: mcr.microsoft.com/dotnet/sdk:8.0-windowsservercore-ltsc2022   # Windows-alapú .NET 8 SDK-kép
 
 stages:
   - build
   - test
-
-# NuGet-csomagok gyorsítótárazása (opcionális, de gyorsít)
-cache:
-  key: "$CI_PROJECT_NAME"
-  paths:
-    - .nuget/packages/
-
-before_script:
-  - dotnet --info   # gyors ellenőrzés
 
 ########################################
 # BUILD
 ########################################
 build:
   stage: build
+  tags: [windows]                      # a saját Windows runnered tag-je
   script:
     - dotnet restore CyberKnights-Szafari/CyberKnights-Szafari.sln
-    - dotnet build  CyberKnights-Szafari/CyberKnights-Szafari.sln --configuration Release --no-restore
+    - dotnet build  CyberKnights-Szafari/CyberKnights-Szafari.sln -c Release --no-restore
   artifacts:
     paths:
-      - "**/bin/Release/**"
+      - '**\bin\Release\**'            # a Windows elválasztó marad
     expire_in: 1 week
 
 ########################################
@@ -32,10 +24,11 @@ build:
 ########################################
 test:
   stage: test
+  tags: [windows]
   script:
-    - dotnet test CyberKnights-Szafari.Tests/CyberKnights-Szafari.Tests.csproj --configuration Release --no-build
+    - dotnet test CyberKnights-Szafari.Tests/CyberKnights-Szafari.Tests.csproj -c Release --no-build
   artifacts:
     when: always
     paths:
-      - "**/TestResults/"
+      - '**\TestResults\'
     expire_in: 1 week
