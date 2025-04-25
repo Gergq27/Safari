@@ -8,28 +8,33 @@ variables:
   CONFIGURATION: "Release"
 
 before_script:
+  # Telepítjük a .NET SDK-t, ha szükséges
   - export PATH="$PATH:$HOME/.dotnet/tools"
-  # Frissítjük a csomaglistát és telepítjük a .NET SDK-t a Microsoft csomagkezelőjéből
+  - echo "Setting up Windows environment for .NET build"
   - apt-get update
   - apt-get install -y wget apt-transport-https software-properties-common
   - wget https://packages.microsoft.com/config/ubuntu/22.04/prod.list
   - mv prod.list /etc/apt/sources.list.d/microsoft-prod.list
   - wget -q https://packages.microsoft.com/keys/microsoft.asc -O- | apt-key add -
   - apt-get update
-  - apt-get install -y dotnet-sdk-8.0  # Változtathatod a verziót, ha másra van szükséged
-  - dotnet --version  # Ellenőrizzük a telepítést 
-  - ls -alh  
+  - apt-get install -y dotnet-sdk-8.0
+  - dotnet --version
+  - ls -alh
 
 build:
   stage: build
   script:
-  - dotnet build CyberKnights-Szafari/CyberKnights-Szafari.sln --configuration $CONFIGURATION
+    - echo "Building on Windows"
+    - dotnet build CyberKnights-Szafari/CyberKnights-Szafari.sln --configuration $CONFIGURATION
   only:
     - master
+  tags:
+    - windows # Fontos, hogy Windows runner-t használj
 
 test:
   stage: test
   script:
+    - echo "Running tests on Windows"
     - dotnet test CyberKnights-Szafari.csproj --configuration $CONFIGURATION --collect:"XPlat Code Coverage"
   artifacts:
     paths:
@@ -37,11 +42,16 @@ test:
   coverage: '/Total\s+[\d]+\s+[\d]+\s+([\d.]+)%/'
   only:
     - master
+  tags:
+    - windows # Fontos, hogy Windows runner-t használj
 
 analyze:
   stage: analyze
   script:
+    - echo "Analyzing code format"
     - dotnet tool install --global dotnet-format
     - dotnet format --verify-no-changes
   only:
     - master
+  tags:
+    - windows # Fontos, hogy Windows runner-t használj
