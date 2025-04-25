@@ -9,7 +9,12 @@ variables:
 
 before_script:
   - export PATH="$PATH:$HOME/.dotnet/tools"
-  - dotnet restore
+  - apt-get update && apt-get install -y wget
+  - wget https://download.visualstudio.microsoft.com/download/pr/6f73566b-65a6-4e07-8a34-f7e8d21933c7/4e9e6a08a28fc44c8d1d4647b4c4e496/dotnet-sdk-6.0.400-linux-x64.tar.gz
+  - mkdir -p $HOME/dotnet
+  - tar zxf dotnet-sdk-6.0.400-linux-x64.tar.gz -C $HOME/dotnet
+  - export PATH=$HOME/dotnet:$PATH
+  - dotnet --version 
 
 build:
   stage: build
