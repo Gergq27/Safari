@@ -1,5 +1,5 @@
 # .gitlab-ci.yml
-image: mcr.microsoft.com/dotnet/sdk:8.0-windowsservercore-ltsc2022   # Windows-alapú .NET 8 SDK-kép
+image: mcr.microsoft.com/dotnet/sdk:8.0
 
 stages:
   - build
