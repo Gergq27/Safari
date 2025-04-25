@@ -23,7 +23,7 @@ before_script:
 build:
   stage: build
   script:
-    - dotnet build src/CyberKnights-Szafari.sln --configuration $CONFIGURATION
+  - dotnet build CyberKnights-Szafari/CyberKnights-Szafari.sln --configuration $CONFIGURATION
   only:
     - master
 
