@@ -21,10 +21,11 @@ build:
 test:
   stage: test
   script:
-    - dotnet test CyberKnights-Szafari.csproj --configuration $CONFIGURATION --collect:"XPlat Code Coverage" --logger:trx
+    - dotnet test CyberKnights-Szafari.csproj --configuration $CONFIGURATION --collect:"XPlat Code Coverage"
   artifacts:
-    reports:
-      cobertura: "**/coverage.cobertura.xml"
+    paths:
+      - "**/TestResults/"
+  coverage: '/Total\s+[\d]+\s+[\d]+\s+([\d.]+)%/'
   only:
     - master
 
