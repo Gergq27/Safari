@@ -30,7 +30,7 @@ test:
     - mkdir build && cd build
     - cmake ..
     - make test
-    - dotnet test CyberKnights-Szafari.csproj --configuration $CONFIGURATION --collect:"XPlat Code Coverage"
+    - dotnet test CyberKnights-Szafari/CyberKnights-Szafari.csproj --configuration $CONFIGURATION --collect:"XPlat Code Coverage"
   artifacts:
     paths:
       - "**/TestResults/"
