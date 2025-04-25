@@ -21,6 +21,7 @@ namespace CyberKnights_Szafari.Model
     /// </summary>
     public class SafariModel : IAnimal, IJeep
     {
+        //CItest
 
         #region Fields
         private ISafariTimer _modelTimer;
