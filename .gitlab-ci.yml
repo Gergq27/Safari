@@ -20,9 +20,6 @@ before_script:
 build:
   stage: build
   script:
-    - mkdir build && cd build
-    - cmake ..
-    - make install
     - dotnet build CyberKnights-Szafari.sln --configuration $CONFIGURATION
   only:
     - master
