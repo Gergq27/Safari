@@ -8,6 +8,8 @@
              d:DesignHeight="200" d:DesignWidth="200">
     <Border
     CornerRadius="7"
+        BorderBrush="Brown"
+        BorderThickness="2"
     Background="darkkhaki">
         <Viewbox>
             <Canvas 

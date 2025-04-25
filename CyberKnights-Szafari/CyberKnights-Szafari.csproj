@@ -11,6 +11,8 @@
 
   <ItemGroup>
     <None Remove="Assets\Images\flower.png" />
+    <None Remove="Assets\Images\home.png" />
+    <None Remove="Assets\Images\zoom.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -26,8 +28,10 @@
     <Resource Include="Assets\Images\flower2.png" />
     <Resource Include="Assets\Images\flower3.png" />
     <Resource Include="Assets\Images\grass.png" />
+    <Resource Include="Assets\Images\home.png" />
     <Resource Include="Assets\Images\tree.png" />
     <Resource Include="Assets\Images\water.png" />
+    <Resource Include="Assets\Images\zoom.png" />
   </ItemGroup>
 
 </Project>
