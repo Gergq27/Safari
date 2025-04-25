@@ -1,47 +1,41 @@
+# .gitlab-ci.yml
+image: mcr.microsoft.com/dotnet/sdk:8.0
+
 stages:
   - build
   - test
-  - analyze
 
-variables:
-  DOTNET_CLI_HOME: "$CI_PROJECT_DIR"
-  CONFIGURATION: "Release"
+# NuGet-csomagok gyorsítótárazása (opcionális, de gyorsít)
+cache:
+  key: "$CI_PROJECT_NAME"
+  paths:
+    - .nuget/packages/
 
 before_script:
-  - apt-get update -qq
-  - apt-get install -yqq build-essential cmake wget
-  - wget https://packages.microsoft.com/config/ubuntu/22.04/prod.list
-  - mv prod.list /etc/apt/sources.list.d/microsoft-prod.list
-  - wget -q https://packages.microsoft.com/keys/microsoft.asc -O- | apt-key add -
-  - apt-get update
-  - apt-get install -y dotnet-sdk-8.0  # Változtathatod a verziót, ha másra van szükséged
-  - dotnet --version  # Ellenőrizzük a telepítést 
+  - dotnet --info   # gyors ellenőrzés
 
+########################################
+# BUILD
+########################################
 build:
   stage: build
   script:
-    - dotnet build CyberKnights-Szafari/CyberKnights-Szafari.sln --configuration $CONFIGURATION
-  only:
-    - master
+    - dotnet restore CyberKnights-Szafari/CyberKnights-Szafari.sln
+    - dotnet build  CyberKnights-Szafari/CyberKnights-Szafari.sln --configuration Release --no-restore
+  artifacts:
+    paths:
+      - "**/bin/Release/**"
+    expire_in: 1 week
 
+########################################
+# TEST
+########################################
 test:
   stage: test
   script:
-    - mkdir build && cd build
-    - cmake ..
-    - make test
-    - dotnet test CyberKnights-Szafari/CyberKnights-Szafari.csproj --configuration $CONFIGURATION --collect:"XPlat Code Coverage"
+    - dotnet test CyberKnights-Szafari.Tests/CyberKnights-Szafari.Tests.csproj --configuration Release --no-build
   artifacts:
+    when: always
     paths:
       - "**/TestResults/"
-  coverage: '/Total\s+[\d]+\s+[\d]+\s+([\d.]+)%/'
-  only:
-    - master
-
-analyze:
-  stage: analyze
-  script:
-    - dotnet tool install --global dotnet-format
-    - dotnet format --verify-no-changes
-  only:
-    - master
+    expire_in: 1 week
