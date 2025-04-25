@@ -1,3 +1,5 @@
+image: mcr.microsoft.com/dotnet/sdk:8.0
+
 stages:
   - build
   - test
@@ -17,8 +19,8 @@ before_script:
   - wget -q https://packages.microsoft.com/keys/microsoft.asc -O- | apt-key add -
   - apt-get update
   - apt-get install -y dotnet-sdk-8.0  # Változtathatod a verziót, ha másra van szükséged
-  - dotnet --version  # Ellenőrizzük a telepítést 
-  - ls -alh  
+  - dotnet --version  # Ellenőrizzük a telepítést
+  - ls -alh
 
 build:
   stage: build
@@ -30,7 +32,7 @@ build:
 test:
   stage: test
   script:
-    - dotnet test CyberKnights-Szafari/CyberKnights-Szafari.csproj --configuration $CONFIGURATION --collect:"XPlat Code Coverage"
+    - dotnet test CyberKnights-Szafari/SafariTest/SafariTest.csproj --configuration $CONFIGURATION
   artifacts:
     paths:
       - "**/TestResults/"
