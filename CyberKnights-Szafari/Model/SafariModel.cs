@@ -21,6 +21,7 @@ namespace CyberKnights_Szafari.Model
     /// </summary>
     public class SafariModel : IAnimal, IJeep
     {
+        //CItest
 
         #region Fields
         private ISafariTimer _modelTimer;
@@ -56,7 +57,8 @@ namespace CyberKnights_Szafari.Model
         /// </summary>
         public List<Entity> Entities { private set; get; }
         public List<Landmark> Landmarks { private set; get; }
-        public List<Animal> Animals { private set; get; }
+        public List<Herbivore> Herbivores { private set; get; }
+        public List<Predator> Predators { private set; get; }
         public List<Road> Roads { private set; get; }
         public List<Jeep> Jeeps { private set; get; }
         public double ParkWidth { get; private set; }
@@ -88,7 +90,8 @@ namespace CyberKnights_Szafari.Model
             Time = new(0);
             Entities = [];
             Landmarks = [];
-            Animals = [];
+            Herbivores = [];
+            Predators = [];
             Roads = [];
             Jeeps = [];
 
@@ -142,10 +145,74 @@ namespace CyberKnights_Szafari.Model
             CheckGameEnd();
         }
 
+        private Int32 CheckGameEnd()
+        {
+            if (Herbivores.Count + Predators.Count == 0 && Time >= TimeSpan.FromDays(5)) return 0;
+            if (Money <= 100) return 0;
+            if (Difficulty == Difficulty.Easy)
+            {
+                if(Herbivores.Count  >= 10 && Predators.Count >= 10 && VisitorCount >= 7 && Money >= 3000)
+                {
+                    if (!_areWeAboveThreshold)
+                    {
+                        _thresholdsGoodFromThisTime = Time;
+                        _areWeAboveThreshold = true;
+                    }
+                }
+                else
+                {
+                    _areWeAboveThreshold = false;
+                }
+                if(Time - _thresholdsGoodFromThisTime >= TimeSpan.FromDays(90) && _areWeAboveThreshold)
+                {
+                    return 1;
+                }
+            }
+            else if (Difficulty == Difficulty.Medium)
+            {
+                if (Herbivores.Count >= 15 && Predators.Count >= 15 && VisitorCount >= 8 && Money >= 6000)
+                {
+                    if (!_areWeAboveThreshold)
+                    {
+                        _thresholdsGoodFromThisTime = Time;
+                        _areWeAboveThreshold = true;
+                    }
+                }
+                else
+                {
+                    _areWeAboveThreshold = false;
+                }
+                if (Time - _thresholdsGoodFromThisTime >= TimeSpan.FromDays(180) && _areWeAboveThreshold)
+                {
+                    return 1;
+                }
+            }
+            else if (Difficulty == Difficulty.Hard) 
+            {
+                if (Herbivores.Count >= 20 && Predators.Count >= 20 && VisitorCount >= 9 && Money >= 12000)
+                {
+                    if (!_areWeAboveThreshold)
+                    {
+                        _thresholdsGoodFromThisTime = Time;
+                        _areWeAboveThreshold = true;
+                    }
+                }
+                else
+                {
+                    _areWeAboveThreshold = false;
+                }
+                if (Time - _thresholdsGoodFromThisTime >= TimeSpan.FromDays(360) && _areWeAboveThreshold)
+                {
+                    return 1;
+                }
+            }
+            return 2;
+        }
+
         private void CheckTimeOfTheDayChange()
         {
             // Például 33 másodpercenként változik a napszak
-            TimeSpan interval = TimeSpan.FromMilliseconds(2000);
+            TimeSpan interval = TimeSpan.FromMilliseconds(20000);
 
             if (Time - _lastTimeOfTheDayChange >= interval)
             {
@@ -282,6 +349,16 @@ namespace CyberKnights_Szafari.Model
             return;
         }
 
+
+        private void OnGameWon()
+        {
+            GameWonEvent?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void OnGameLost()
+        {
+            GameLostEvent?.Invoke(this, EventArgs.Empty);
+        }
 
         /// <summary>
         /// A látogatók érkezését szimulálja, a nehézségi szint függvényében.
@@ -423,9 +500,13 @@ namespace CyberKnights_Szafari.Model
         /// </summary>
         private void StepAnimals()
         {
-            for(int i = 0; i < Animals.Count; i++)
+            for(int i = 0; i < Herbivores.Count; i++)
             {
-                Animals[i].StepAnimal();
+                Herbivores[i].StepAnimal();
+            }
+            for (int i = 0; i < Predators.Count; i++)
+            {
+                Predators[i].StepAnimal();
             }
         }
 
@@ -496,8 +577,10 @@ namespace CyberKnights_Szafari.Model
             if (!IsEnoughMoney(e)) return;
             switch (e)
             {
-                case Animal a:
-                    Animals.Add(a); break;
+                case Herbivore a:
+                    Herbivores.Add(a); break;
+                case Predator a:
+                    Predators.Add(a); break;
                 case Landmark a:
                     Landmarks.Add(a); break;
                 default: break;
@@ -520,10 +603,15 @@ namespace CyberKnights_Szafari.Model
                 Entities.Remove(e);
                 OnEntityDeleted(e);
             }
-            if (e is Animal animal)
+            if (e is Herbivore herbivore)
             {
-                Animals.Remove(animal);
-                OnEntityDeleted(animal);
+                Herbivores.Remove(herbivore);
+                OnEntityDeleted(herbivore);
+            }
+            else if (e is Predator predator)
+            {
+                Predators.Remove(predator);
+                OnEntityDeleted(predator);
             }
             else if (e is Landmark landmark)
             {

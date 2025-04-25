@@ -327,6 +327,15 @@ namespace CyberKnights_Szafari.ViewModel
             //Napszak váltás TODO
         }
 
+        private void Model_GameWon(Object? sender, EventArgs e)
+        {
+            //TODO
+        }
+        private void Model_GameLost(Object? sender, EventArgs e)
+        {
+            //TODO
+        }
+
         #endregion
 
         #region Command Methods
