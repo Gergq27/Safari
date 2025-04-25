@@ -21,7 +21,6 @@ namespace CyberKnights_Szafari.Model
     /// </summary>
     public class SafariModel : IAnimal, IJeep
     {
-        //CItest
 
         #region Fields
         private ISafariTimer _modelTimer;
@@ -57,8 +56,7 @@ namespace CyberKnights_Szafari.Model
         /// </summary>
         public List<Entity> Entities { private set; get; }
         public List<Landmark> Landmarks { private set; get; }
-        public List<Herbivore> Herbivores { private set; get; }
-        public List<Predator> Predators { private set; get; }
+        public List<Animal> Animals { private set; get; }
         public List<Road> Roads { private set; get; }
         public List<Jeep> Jeeps { private set; get; }
         public double ParkWidth { get; private set; }
@@ -90,8 +88,7 @@ namespace CyberKnights_Szafari.Model
             Time = new(0);
             Entities = [];
             Landmarks = [];
-            Herbivores = [];
-            Predators = [];
+            Animals = [];
             Roads = [];
             Jeeps = [];
 
@@ -145,74 +142,10 @@ namespace CyberKnights_Szafari.Model
             CheckGameEnd();
         }
 
-        private Int32 CheckGameEnd()
-        {
-            if (Herbivores.Count + Predators.Count == 0 && Time >= TimeSpan.FromDays(5)) return 0;
-            if (Money <= 100) return 0;
-            if (Difficulty == Difficulty.Easy)
-            {
-                if(Herbivores.Count  >= 10 && Predators.Count >= 10 && VisitorCount >= 7 && Money >= 3000)
-                {
-                    if (!_areWeAboveThreshold)
-                    {
-                        _thresholdsGoodFromThisTime = Time;
-                        _areWeAboveThreshold = true;
-                    }
-                }
-                else
-                {
-                    _areWeAboveThreshold = false;
-                }
-                if(Time - _thresholdsGoodFromThisTime >= TimeSpan.FromDays(90) && _areWeAboveThreshold)
-                {
-                    return 1;
-                }
-            }
-            else if (Difficulty == Difficulty.Medium)
-            {
-                if (Herbivores.Count >= 15 && Predators.Count >= 15 && VisitorCount >= 8 && Money >= 6000)
-                {
-                    if (!_areWeAboveThreshold)
-                    {
-                        _thresholdsGoodFromThisTime = Time;
-                        _areWeAboveThreshold = true;
-                    }
-                }
-                else
-                {
-                    _areWeAboveThreshold = false;
-                }
-                if (Time - _thresholdsGoodFromThisTime >= TimeSpan.FromDays(180) && _areWeAboveThreshold)
-                {
-                    return 1;
-                }
-            }
-            else if (Difficulty == Difficulty.Hard) 
-            {
-                if (Herbivores.Count >= 20 && Predators.Count >= 20 && VisitorCount >= 9 && Money >= 12000)
-                {
-                    if (!_areWeAboveThreshold)
-                    {
-                        _thresholdsGoodFromThisTime = Time;
-                        _areWeAboveThreshold = true;
-                    }
-                }
-                else
-                {
-                    _areWeAboveThreshold = false;
-                }
-                if (Time - _thresholdsGoodFromThisTime >= TimeSpan.FromDays(360) && _areWeAboveThreshold)
-                {
-                    return 1;
-                }
-            }
-            return 2;
-        }
-
         private void CheckTimeOfTheDayChange()
         {
             // Például 33 másodpercenként változik a napszak
-            TimeSpan interval = TimeSpan.FromMilliseconds(20000);
+            TimeSpan interval = TimeSpan.FromMilliseconds(2000);
 
             if (Time - _lastTimeOfTheDayChange >= interval)
             {
@@ -350,16 +283,6 @@ namespace CyberKnights_Szafari.Model
         }
 
 
-        private void OnGameWon()
-        {
-            GameWonEvent?.Invoke(this, EventArgs.Empty);
-        }
-
-        private void OnGameLost()
-        {
-            GameLostEvent?.Invoke(this, EventArgs.Empty);
-        }
-
         /// <summary>
         /// A látogatók érkezését szimulálja, a nehézségi szint függvényében.
         /// </summary>
@@ -372,28 +295,28 @@ namespace CyberKnights_Szafari.Model
             switch (Difficulty)
             {
                 case Difficulty.Easy:
-                    if(_visitorArrivingThreshold < 150) return; 
+                    if (_visitorArrivingThreshold < 150) return;
                     probability = 95;
                     maxDb = 3;
                     break;
                 case Difficulty.Medium:
-                    if (_visitorArrivingThreshold < 175) return; 
+                    if (_visitorArrivingThreshold < 175) return;
                     probability = 90;
                     maxDb = 2;
                     break;
                 case Difficulty.Hard:
-                    if (_visitorArrivingThreshold < 200) return; 
+                    if (_visitorArrivingThreshold < 200) return;
                     probability = 80;
                     maxDb = 1;
                     break;
                 default:
                     break;
             }
-            if(VisitorCount+ maxDb > 10) maxDb = 10 - VisitorCount; //Ha már 10 látogató van, akkor nem érkezhet több
+            if (VisitorCount + maxDb > 10) maxDb = 10 - VisitorCount; //Ha már 10 látogató van, akkor nem érkezhet több
             Random random = new Random();
             int p = random.Next(0, 100);
             int db = random.Next(0, maxDb);
-            if(db > 0) _visitorArrivingThreshold = 0; //Ha érkezett látogató, akkor újraindítjuk a számlálót    
+            if (db > 0) _visitorArrivingThreshold = 0; //Ha érkezett látogató, akkor újraindítjuk a számlálót    
             if (p < probability)
             {
                 VisitorCount += db;
@@ -406,9 +329,9 @@ namespace CyberKnights_Szafari.Model
         /// </summary>
         private void JeepStart()
         {
-            if(Jeeps.Count == 0) return;
-            if(Roads.Count == 0) return;
-            if(VisitorCount <= 0) return; 
+            if (Jeeps.Count == 0) return;
+            if (Roads.Count == 0) return;
+            if (VisitorCount <= 0) return;
             //Keresünk egy jeepet, amelyik még nem indult el
             foreach (Jeep jeep in Jeeps)
             {
@@ -500,13 +423,9 @@ namespace CyberKnights_Szafari.Model
         /// </summary>
         private void StepAnimals()
         {
-            for(int i = 0; i < Herbivores.Count; i++)
+            for (int i = 0; i < Animals.Count; i++)
             {
-                Herbivores[i].StepAnimal();
-            }
-            for (int i = 0; i < Predators.Count; i++)
-            {
-                Predators[i].StepAnimal();
+                Animals[i].StepAnimal();
             }
         }
 
@@ -577,10 +496,8 @@ namespace CyberKnights_Szafari.Model
             if (!IsEnoughMoney(e)) return;
             switch (e)
             {
-                case Herbivore a:
-                    Herbivores.Add(a); break;
-                case Predator a:
-                    Predators.Add(a); break;
+                case Animal a:
+                    Animals.Add(a); break;
                 case Landmark a:
                     Landmarks.Add(a); break;
                 default: break;
@@ -603,15 +520,10 @@ namespace CyberKnights_Szafari.Model
                 Entities.Remove(e);
                 OnEntityDeleted(e);
             }
-            if (e is Herbivore herbivore)
+            if (e is Animal animal)
             {
-                Herbivores.Remove(herbivore);
-                OnEntityDeleted(herbivore);
-            }
-            else if (e is Predator predator)
-            {
-                Predators.Remove(predator);
-                OnEntityDeleted(predator);
+                Animals.Remove(animal);
+                OnEntityDeleted(animal);
             }
             else if (e is Landmark landmark)
             {
@@ -694,7 +606,7 @@ namespace CyberKnights_Szafari.Model
         public void BuyJeep()
         {
             if (Money < 100) return;
-            if(Jeeps.Count >= 5) return; //Maximum 5 jeep lehet
+            if (Jeeps.Count >= 5) return; //Maximum 5 jeep lehet
             Money -= 100; OnMoneyUpdated();
             Jeep jeep = new Jeep(this);
             Jeeps.Add(jeep);

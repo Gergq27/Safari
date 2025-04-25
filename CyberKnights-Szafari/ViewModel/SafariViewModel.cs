@@ -14,7 +14,7 @@ using System.Threading.Tasks;
 using System.Windows.Input;
 using CyberKnights_Szafari.Model.SafariEventArgs;
 using System.Windows.Controls;
-using System.Windows.Media; 
+using System.Windows.Media;
 using System.Windows;
 using Point = System.Drawing.Point;
 using System.Windows.Shapes;
@@ -202,10 +202,10 @@ namespace CyberKnights_Szafari.ViewModel
         {
             RoadItems.Clear();
             //Grid frissítése az utakkal
-            for(int i = 0; i < _model.Roads.Count; i++)
+            for (int i = 0; i < _model.Roads.Count; i++)
             {
                 //Az út szakaszai
-                for(int j = 1; j < _model.Roads[i].Points.Count; j++)
+                for (int j = 1; j < _model.Roads[i].Points.Count; j++)
                 {
                     RoadItem roadItem = new RoadItem();
                     roadItem.X1 = _model.Roads[i].Points[j - 1].X;
@@ -325,15 +325,6 @@ namespace CyberKnights_Szafari.ViewModel
         private void Model_TimeOfTheDayChanged(Object? sender, EventArgs e)
         {
             //Napszak váltás TODO
-        }
-
-        private void Model_GameWon(Object? sender, EventArgs e)
-        {
-            //TODO
-        }
-        private void Model_GameLost(Object? sender, EventArgs e)
-        {
-            //TODO
         }
 
         #endregion
@@ -538,7 +529,7 @@ namespace CyberKnights_Szafari.ViewModel
                 }
             }
         }
-        
+
         /// <summary>
         /// Az Egérgörgő esemény kelezelője
         /// </summary>
@@ -565,7 +556,7 @@ namespace CyberKnights_Szafari.ViewModel
         private void MayAddPointToRoad(double x, double y)
         {
             //Ha üres, akkor biztosan bele kell tenni
-            if (_actualRoadPoint.Count==0) { _actualRoadPoint.Add(new Point((int)x, (int)y)); return; }
+            if (_actualRoadPoint.Count == 0) { _actualRoadPoint.Add(new Point((int)x, (int)y)); return; }
             //Megnézzük az utolsó pontot: ha mondjuk egy küszöbértéknél messzebb van, akkor beletesszük
             double tavKuszob = 2;
             if (Math.Sqrt(Math.Pow(_actualRoadPoint.Last().X - x, 2) + Math.Pow(_actualRoadPoint.Last().Y - y, 2)) > tavKuszob)
