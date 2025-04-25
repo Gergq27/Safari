@@ -53,5 +53,3 @@ analyze:
     - dotnet format --verify-no-changes
   only:
     - master
-  tags:
-    - windows # Fontos, hogy Windows runner-t használj
