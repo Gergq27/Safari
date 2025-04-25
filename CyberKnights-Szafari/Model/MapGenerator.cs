@@ -16,17 +16,34 @@ namespace CyberKnights_Szafari.Model
     {
         private SafariModel _model;
         private ImprovedPerlin _perlin = new();
-        private ImprovedPerlin _perlin2 = new();
         private Random _random = new();
         private const float _scale = 0.002F;
-        private const float _scale2 = 0.002F;
         private int _seed;
 
         public MapGenerator(SafariModel model)
         {
             _model = model;
-            _seed = _random.Next(int.MinValue, int.MaxValue);
+            _seed = _random.Next(int.MinValue + 10000, int.MaxValue - 10000);
 
+        }
+
+        public void PlaceEntity(int step, double threshold, double chance, float noise, Action<double, double> place)
+        {
+            for (int i = 100; i < _model.ParkWidth; i += step)
+            {
+                for (int j = 100; j < _model.ParkHeight; j += step)
+                {
+                    if (_random.NextDouble() > chance) continue;
+
+                    int displacement = step / 4;
+                    float x = i + _random.Next(-displacement, displacement);
+                    float y = j + _random.Next(-displacement, displacement);
+
+                    float v = (_perlin.GetValue((x + _seed) * _scale, (y + _seed) * _scale, 0.5F) + 1) / 2 + _random.NextSingle() * noise;
+
+                    if (threshold < v) place(x, y);
+                }
+            }
         }
 
         public void GenerateMap()
@@ -41,24 +58,10 @@ namespace CyberKnights_Szafari.Model
             }
 
 
-            for (int i = 100; i < _model.ParkWidth; i += 50)
-            {
-                for (int j = 100; j < _model.ParkHeight; j += 50) {
-
-
-                    float x = i; // + _random.Next(-30, 30);
-                    float y = j; // + _random.Next(-30, 30);
-
-
-                    float v = (_perlin.GetValue((x + _seed) * _scale, (y + _seed) * _scale, 0.5F) + 1) / 2;
-                    Debug.WriteLine($"x: {x}, y: {y}, v: {v}");
-
-                    if (0.55 < v && v <= 0.65) Debug.WriteLineIf(!_model.AddEntity(new Grass(x, y)), "Counldn't place bush");
-                    else if (0.65 < v && v <= 0.7) Debug.WriteLineIf(!_model.AddEntity(new Flower(x, y)), "Counldn't place bush");
-                    else if (0.7 < v && v <= 0.8) Debug.WriteLineIf(!_model.AddEntity(new Bush(x, y)), "Counldn't place bush");
-                    else if (0.8 < v) Debug.WriteLineIf(!_model.AddEntity(new Tree(x, y)), "Counldn't place tree");
-                }
-            }
+            PlaceEntity(140, 0.8, 0.6, 0.05F, (x, y) => _model.AddEntity(new Tree(x, y)));
+            PlaceEntity(100, 0.75, 0.5, 0.05F, (x, y) => _model.AddEntity(new Bush(x, y)));
+            PlaceEntity(85, 0.7, 0.7, 0.07F, (x, y) => _model.AddEntity(new Flower(x, y)));
+            PlaceEntity(75, 0.6, 0.7, 0.07F, (x, y) => _model.AddEntity(new Grass(x, y)));
         }
     }
 }

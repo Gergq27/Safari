@@ -70,7 +70,7 @@
                         <Style>
                             <Setter Property="Canvas.Left" Value="{Binding X}"/>
                             <Setter Property="Canvas.Top" Value="{Binding Y}"/>
-                            <Setter Property="Canvas.ZIndex" Value="{Binding Y}"/>
+                            <Setter Property="Canvas.ZIndex" Value="{Binding Z}"/>
                         </Style>
                     </ItemsControl.ItemContainerStyle>
                     <ItemsControl.ItemTemplate>
@@ -81,7 +81,7 @@
                 </ItemsControl>
 
                 <!--Bounding Circles for game model -->
-                <ItemsControl ItemsSource="{Binding Sprites}">
+                <!--<ItemsControl ItemsSource="{Binding Sprites}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <Canvas />
@@ -99,7 +99,7 @@
                                    Stroke="Red" StrokeThickness="3" IsHitTestVisible="False" Opacity="0.25"/>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                </ItemsControl>-->
             </Canvas>
         </Viewbox>
     </Border>
