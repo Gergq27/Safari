@@ -243,6 +243,7 @@ namespace CyberKnights_Szafari.ViewModel
             _model.GameLostEvent += new EventHandler(Model_GameLost);
 
 
+
             //Commandok
             DrawRoadCommand = new RelayCommand(DrawRoadCommandHandler!);
             CreateEntityCommand = new RelayCommand<String?>(CreateEntityHandler!);
@@ -295,6 +296,16 @@ namespace CyberKnights_Szafari.ViewModel
         {
             Sprites.Add(new Sprite(e.Entity));
         }
+
+        private void Model_GameWon(Object? sender, EventArgs e)
+        {
+            //TODO
+        }
+        private void Model_GameLost(Object? sender, EventArgs e)
+        {
+            //TODO
+        }
+
 
         private void Model_EntityUpdated(Object? sender, EntityEventArgs e)
         {
