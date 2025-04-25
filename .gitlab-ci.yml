@@ -1,0 +1,37 @@
+stages:
+  - build
+  - test
+  - analyze
+
+variables:
+  DOTNET_CLI_HOME: "$CI_PROJECT_DIR"
+  CONFIGURATION: "Release"
+
+before_script:
+  - export PATH="$PATH:$HOME/.dotnet/tools"
+  - dotnet restore
+
+build:
+  stage: build
+  script:
+    - dotnet build CyberKnights-Szafari.sln --configuration $CONFIGURATION
+  only:
+    - master
+
+test:
+  stage: test
+  script:
+    - dotnet test CyberKnights-Szafari.csproj --configuration $CONFIGURATION --collect:"XPlat Code Coverage" --logger:trx
+  artifacts:
+    reports:
+      cobertura: "**/coverage.cobertura.xml"
+  only:
+    - master
+
+analyze:
+  stage: analyze
+  script:
+    - dotnet tool install --global dotnet-format
+    - dotnet format --verify-no-changes
+  only:
+    - master
