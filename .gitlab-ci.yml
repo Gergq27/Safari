@@ -23,14 +23,14 @@ before_script:
 build:
   stage: build
   script:
-    - dotnet build CyberKnights-Szafari.sln --configuration $CONFIGURATION
+    - dotnet build CyberKnights-Szafari/CyberKnights-Szafari.sln --configuration $CONFIGURATION
   only:
     - master
 
 test:
   stage: test
   script:
-    - dotnet test CyberKnights-Szafari.csproj --configuration $CONFIGURATION --collect:"XPlat Code Coverage"
+    - dotnet test CyberKnights-Szafari/CyberKnights-Szafari.csproj --configuration $CONFIGURATION --collect:"XPlat Code Coverage"
   artifacts:
     paths:
       - "**/TestResults/"
