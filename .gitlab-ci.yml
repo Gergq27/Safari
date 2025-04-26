@@ -5,8 +5,7 @@ stages:
   - test
 
 variables:
-  # Egységes név a teszt eredmény fájlnak (TRX formátumban) – gyökérkönyvtárban
-  TEST_RESULTS_PATH: "test_results.trx"
+  TEST_RESULTS_PATH: $CI_PROJECT_DIR/test_results.xml
 
 ########################################
 # BUILD
@@ -24,19 +23,26 @@ build:
 ########################################
 # TEST
 ########################################
-# A teszt futás TRX fájlt generál a gyökérbe ($CI_PROJECT_DIR).
-# A GitLab képes értelmezni a TRX fájlt JUnit riportként a jobb integrációért.
+# A teszt code coverage-t is generál és az eredményt XML formátumban menti
+# A GitLab képes értelmezni az XML fájlt JUnit riportként
 ########################################
 test:
   stage: test
   script:
-    # A --logger LogFileName paraméterének megadjuk a teljes elérési utat a $CI_PROJECT_DIR használatával,
-    # hogy a TRX fájl biztosan a gyökérkönyvtárba kerüljön, ahol az artifacts:paths keresi.
-    - dotnet test SafariTest/SafariTest.csproj -c Release --no-build -p:EnableWindowsTargeting=true --logger "trx;LogFileName=$CI_PROJECT_DIR/$TEST_RESULTS_PATH"
+    - dotnet add SafariTest/SafariTest.csproj package coverlet.collector
+    - dotnet add SafariTest/SafariTest.csproj package JunitXml.TestLogger
+    - dotnet test CyberKnights-Szafari/CyberKnights-Szafari.sln -c Release --no-build -p:EnableWindowsTargeting=true --collect:"XPlat Code Coverage" --logger:"junit;LogFilePath=$TEST_RESULTS_PATH"
+    - mkdir -p coverage-report
+    - cp **/coverage.cobertura.xml ./coverage-report/
+  coverage: '/Line coverage: (\d+.\d+)%/'
   artifacts:
-    when: always # Eredményeket akkor is mentsük, ha a teszt sikertelen
+    when: always
     paths:
-      - $TEST_RESULTS_PATH # Ez így már jó, mert a fájl a gyökérben lesz
-    reports: # GitLab Test Report integráció (TRX formátumot is kezel JUnit-ként)
-      junit: $TEST_RESULTS_PATH 
+      - $TEST_RESULTS_PATH
+      - coverage-report/
+    reports:
+      junit: $TEST_RESULTS_PATH
+      coverage_report:
+        coverage_format: cobertura
+        path: "**/coverage.cobertura.xml"
     expire_in: 1 week
