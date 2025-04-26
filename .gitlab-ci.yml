@@ -27,17 +27,16 @@ test:
     # (opcionálisan) ha kell restore
     - dotnet restore SafariTest/SafariTest.csproj -p:EnableWindowsTargeting=true
 
-    # futtatás Coverlet-tal: generál egy coverage.xml-t a repo gyökerébe
-    - dotnet test SafariTest/SafariTest.csproj \
-        -c Release \
-        --no-build \
+    - dotnet test SafariTest/SafariTest.csproj -c Release --no-build \
         -p:EnableWindowsTargeting=true \
         -p:CollectCoverage=true \
         -p:CoverletOutputFormat=opencover \
-        -p:CoverletOutput=../coverage.xml
+        -p:CoverletOutputDirectory=../ \
+        -p:CoverletOutput=coverage.xml
 
   artifacts:
     when: always
     paths:
       - coverage.xml
     expire_in: 1 week
+
