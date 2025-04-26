@@ -15,7 +15,7 @@ build:
   before_script:
     - dotnet --version
   script:
-    - dotnet restore CyberKnights-Szafari/CyberKnights-Szafari.sln
+    - dotnet restore CyberKnights-Szafari/CyberKnights-Szafari.sln -p:EnableWindowsTargeting=true
     - dotnet build CyberKnights-Szafari/CyberKnights-Szafari.sln --no-restore -p:EnableWindowsTargeting=true
 
 unit_test:
