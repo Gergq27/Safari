@@ -29,8 +29,6 @@ build:
 ########################################
 test:
   stage: test
-  # A build stage-ből származó artifact-okra van szükség
-  needs: [build] 
   script:
     # A --logger LogFileName paraméterének megadjuk a teljes elérési utat a $CI_PROJECT_DIR használatával,
     # hogy a TRX fájl biztosan a gyökérkönyvtárba kerüljön, ahol az artifacts:paths keresi.
