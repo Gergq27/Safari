@@ -22,10 +22,22 @@ build:
 ########################################
 test:
   stage: test
+  image: mcr.microsoft.com/dotnet/sdk:8.0
   script:
-    - dotnet test SafariTest/SafariTest.csproj -c Release --no-build -p:EnableWindowsTargeting=true
+    # (opcionálisan) ha kell restore
+    - dotnet restore SafariTest/SafariTest.csproj -p:EnableWindowsTargeting=true
+
+    # futtatás Coverlet-tal: generál egy coverage.xml-t a repo gyökerébe
+    - dotnet test SafariTest/SafariTest.csproj \
+        -c Release \
+        --no-build \
+        -p:EnableWindowsTargeting=true \
+        -p:CollectCoverage=true \
+        -p:CoverletOutputFormat=opencover \
+        -p:CoverletOutput=../coverage.xml
+
   artifacts:
     when: always
     paths:
-      - "**/TestResults/"
+      - coverage.xml
     expire_in: 1 week
