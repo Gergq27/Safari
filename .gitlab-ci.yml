@@ -23,7 +23,7 @@ unit_test:
   stage: test
   before_script:
     - dotnet --info
-    - dotnet restore SafariTest/SafariTest.csproj
+    - dotnet restore SafariTest/SafariTest.csproj -p:EnableWindowsTargeting=true
   script:
     - mkdir -p junit report
 
