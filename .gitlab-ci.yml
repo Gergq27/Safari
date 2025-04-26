@@ -29,6 +29,7 @@ unit_test:
 
     - >
       dotnet test SafariTest/SafariTest.csproj -p:EnableWindowsTargeting=true
+      --framework net8.0
       --no-restore
       --logger:"junit;LogFilePath=junit/SafariTest-test-result.xml;MethodFormat=Class;FailureBodyFormat=Verbose"
       --collect:"XPlat Code Coverage"
