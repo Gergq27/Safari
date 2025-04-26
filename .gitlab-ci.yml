@@ -24,15 +24,21 @@ build:
 ########################################
 # TEST
 ########################################
-# A teszt futás TRX fájlt generál a gyökérbe.
+# A teszt futás TRX fájlt generál a gyökérbe ($CI_PROJECT_DIR).
+# A GitLab képes értelmezni a TRX fájlt JUnit riportként a jobb integrációért.
 ########################################
-
 test:
   stage: test
+  # A build stage-ből származó artifact-okra van szükség
+  needs: [build] 
   script:
-    - dotnet test SafariTest/SafariTest.csproj -c Release --no-build -p:EnableWindowsTargeting=true --logger "trx;LogFileName=$TEST_RESULTS_PATH"
+    # A --logger LogFileName paraméterének megadjuk a teljes elérési utat a $CI_PROJECT_DIR használatával,
+    # hogy a TRX fájl biztosan a gyökérkönyvtárba kerüljön, ahol az artifacts:paths keresi.
+    - dotnet test SafariTest/SafariTest.csproj -c Release --no-build -p:EnableWindowsTargeting=true --logger "trx;LogFileName=$CI_PROJECT_DIR/$TEST_RESULTS_PATH"
   artifacts:
-    when: always
+    when: always # Eredményeket akkor is mentsük, ha a teszt sikertelen
     paths:
-      - $TEST_RESULTS_PATH
+      - $TEST_RESULTS_PATH # Ez így már jó, mert a fájl a gyökérben lesz
+    reports: # GitLab Test Report integráció (TRX formátumot is kezel JUnit-ként)
+      junit: $TEST_RESULTS_PATH 
     expire_in: 1 week
