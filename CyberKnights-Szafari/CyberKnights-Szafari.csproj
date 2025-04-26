@@ -20,6 +20,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\CyberKnights-Szafari_Model\CyberKnights-Szafari_Model.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Resource Include="Assets\Images\bush.png" />
     <Resource Include="Assets\Images\flower.png" />
     <Resource Include="Assets\Images\flower1.png" />

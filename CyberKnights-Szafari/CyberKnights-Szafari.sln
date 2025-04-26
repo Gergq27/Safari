@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CyberKnights-Szafari", "Cyb
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SafariTest", "..\SafariTest\SafariTest.csproj", "{B12F696D-D8B4-4E67-BFC0-7015E3D66140}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CyberKnights-Szafari_Model", "..\CyberKnights-Szafari_Model\CyberKnights-Szafari_Model.csproj", "{D175ACBD-3825-474B-903B-18E23211A87F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{B12F696D-D8B4-4E67-BFC0-7015E3D66140}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B12F696D-D8B4-4E67-BFC0-7015E3D66140}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B12F696D-D8B4-4E67-BFC0-7015E3D66140}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D175ACBD-3825-474B-903B-18E23211A87F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D175ACBD-3825-474B-903B-18E23211A87F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D175ACBD-3825-474B-903B-18E23211A87F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D175ACBD-3825-474B-903B-18E23211A87F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -9,7 +9,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using CyberKnights_Szafari.Model.SafariEventArgs;
-using System.Windows.Threading;
 using CyberKnights_Szafari.Entities.Jeep;
 using CyberKnights_Szafari.Entities.Landmarks;
 using CyberKnights_Szafari.Roads;
