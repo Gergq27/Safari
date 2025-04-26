@@ -16,7 +16,7 @@ build:
     - dotnet --version
   script:
     - dotnet restore CyberKnights-Szafari/CyberKnights-Szafari.sln
-    - dotnet build CyberKnights-Szafari/CyberKnights-Szafari.sln --no-restore
+    - dotnet build CyberKnights-Szafari/CyberKnights-Szafari.sln --no-restore -p:EnableWindowsTargeting=true
 
 unit_test:
   image: mcr.microsoft.com/dotnet/sdk:8.0
