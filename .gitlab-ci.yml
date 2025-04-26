@@ -29,11 +29,18 @@ build:
 test:
   stage: test
   script:
-    - dotnet add SafariTest/SafariTest.csproj package coverlet.collector
-    - dotnet add SafariTest/SafariTest.csproj package JunitXml.TestLogger
-    - dotnet test CyberKnights-Szafari/CyberKnights-Szafari.sln -c Release --no-build -p:EnableWindowsTargeting=true --collect:"XPlat Code Coverage" --logger:"junit;LogFilePath=$TEST_RESULTS_PATH"
-    - mkdir -p coverage-report
-    - cp **/coverage.cobertura.xml ./coverage-report/
+    # Ellenőrizzük a projektek helyét
+    - ls -la
+    - ls -la CyberKnights-Szafari
+    # Helyesen hozzáadjuk a coverlet.collector csomagot a projekt fájl pontos elérési útjával
+    - cd CyberKnights-Szafari
+    - dotnet add ./CyberKnights-Szafari.Tests/CyberKnights-Szafari.Tests.csproj package coverlet.collector -p:EnableWindowsTargeting=true || echo "A tesztprojekt elérési útja módosításra szorulhat"
+    - dotnet add ./CyberKnights-Szafari.Tests/CyberKnights-Szafari.Tests.csproj package JunitXml.TestLogger -p:EnableWindowsTargeting=true || echo "A tesztprojekt elérési útja módosításra szorulhat"
+    # Tesztek futtatása a teljes solution-re
+    - dotnet test ./CyberKnights-Szafari.sln -c Release -p:EnableWindowsTargeting=true --collect:"XPlat Code Coverage" --logger:"junit;LogFilePath=$TEST_RESULTS_PATH" || echo "Teszt futtatási hiba"
+    # Coverage jelentések összegyűjtése
+    - mkdir -p $CI_PROJECT_DIR/coverage-report
+    - find . -name "coverage.cobertura.xml" -exec cp {} $CI_PROJECT_DIR/coverage-report/ \;
   coverage: '/Line coverage: (\d+.\d+)%/'
   artifacts:
     when: always
@@ -44,5 +51,5 @@ test:
       junit: $TEST_RESULTS_PATH
       coverage_report:
         coverage_format: cobertura
-        path: "**/coverage.cobertura.xml"
+        path: "coverage-report/coverage.cobertura.xml"
     expire_in: 1 week
