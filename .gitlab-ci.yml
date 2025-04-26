@@ -1,55 +1,89 @@
+
 image: mcr.microsoft.com/dotnet/sdk:8.0
 
 stages:
   - build
   - test
+  - deploy
+
+include:
+  # Security scanning
+  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
+  - template: Jobs/Secret-Detection.gitlab-ci.yml
+  - template: Jobs/SAST.gitlab-ci.yml
+  # .NET/C# code quality (Windows runner)
+  - component: szofttech.inf.elte.hu/components/code-quality-dotnet/windows@2
 
 variables:
-  TEST_RESULTS_PATH: $CI_PROJECT_DIR/test_results.xml
+  # Enable Advanced SAST (Ultimate)
+  GITLAB_ADVANCED_SAST_ENABLED: "true"
 
-########################################
-# BUILD
-########################################
-build:
+# --- BUILD ---
+build_safari:
   stage: build
+  # Windows runner with full desktop packs
+  image: mcr.microsoft.com/dotnet/sdk:8.0-windowsservercore-ltsc2019
+  tags:
+    - windows
+  before_script:
+    - dotnet --version
   script:
-    - dotnet restore CyberKnights-Szafari/CyberKnights-Szafari.sln -p:EnableWindowsTargeting=true
-    - dotnet build CyberKnights-Szafari/CyberKnights-Szafari.sln -c Release --no-restore -p:EnableWindowsTargeting=true
-  artifacts:
-    paths:
-      - "**/bin/Release/**"
-    expire_in: 1 week
+    - dotnet build CyberKnights-Safari/CyberKnights-Safari.sln
 
-########################################
-# TEST
-########################################
-# A teszt code coverage-t is generál és az eredményt XML formátumban menti
-# A GitLab képes értelmezni az XML fájlt JUnit riportként
-########################################
-test:
+# --- TEST ---
+test_safari:
   stage: test
+  image: mcr.microsoft.com/dotnet/sdk:8.0-windowsservercore-ltsc2019
+  tags:
+    - windows
+  before_script:
+    # Restore just the test project’s packages into .nuget folder
+    - dotnet restore SafariTest/SafariTest.csproj --packages .nuget
   script:
-    # Ellenőrizzük a projektek helyét
-    - ls -la
-    - ls -la CyberKnights-Szafari
-    # Helyesen hozzáadjuk a coverlet.collector csomagot a projekt fájl pontos elérési útjával
-    - cd CyberKnights-Szafari
-    - dotnet add ./CyberKnights-Szafari.Tests/CyberKnights-Szafari.Tests.csproj package coverlet.collector -p:EnableWindowsTargeting=true || echo "A tesztprojekt elérési útja módosításra szorulhat"
-    - dotnet add ./CyberKnights-Szafari.Tests/CyberKnights-Szafari.Tests.csproj package JunitXml.TestLogger -p:EnableWindowsTargeting=true || echo "A tesztprojekt elérési útja módosításra szorulhat"
-    # Tesztek futtatása a teljes solution-re
-    - dotnet test ./CyberKnights-Szafari.sln -c Release -p:EnableWindowsTargeting=true --collect:"XPlat Code Coverage" --logger:"junit;LogFilePath=$TEST_RESULTS_PATH" || echo "Teszt futtatási hiba"
-    # Coverage jelentések összegyűjtése
-    - mkdir -p $CI_PROJECT_DIR/coverage-report
-    - find . -name "coverage.cobertura.xml" -exec cp {} $CI_PROJECT_DIR/coverage-report/ \;
-  coverage: '/Line coverage: (\d+.\d+)%/'
+    # Run tests, output JUnit for GitLab UI, collect code coverage
+    - >
+      dotnet test SafariTest/SafariTest.csproj --no-restore
+      --logger:"junit;LogFilePath=../junit/{assembly}-test-result.xml;MethodFormat=Class;FailureBodyFormat=Verbose"
+      --collect:"XPlat Code Coverage"
+    # Install ReportGenerator tool
+    - dotnet tool install --tool-path . dotnet-reportgenerator-globaltool
+    # Merge coverage reports and output Cobertura + HTML
+    - ./reportgenerator "-reports:$CI_PROJECT_DIR/*/TestResults/*/coverage.cobertura.xml" "-targetdir:report" "-reporttypes:Cobertura"
+    - ./reportgenerator "-reports:$CI_PROJECT_DIR/*/TestResults/*/coverage.cobertura.xml" "-targetdir:report/html" "-reporttypes:Html"
+    # Extract overall coverage percentage
+    - |
+      line_rate="$(head -n 3 ./report/Cobertura.xml | sed 'N;N;s/.*line-rate=\"\([^\" ]*\).*/\1/g')"
+      coverage=$(echo "${line_rate} * 100" | bc)
+      printf "TOTAL_COVERAGE=%2.2f\n" "$coverage"
   artifacts:
-    when: always
     paths:
-      - $TEST_RESULTS_PATH
-      - coverage-report/
+      - ./junit/*test-result.xml
+      - ./*/TestResults/*/coverage.cobertura.xml
+      - ./report/html/
     reports:
-      junit: $TEST_RESULTS_PATH
+      junit:
+        - ./junit/*test-result.xml
       coverage_report:
         coverage_format: cobertura
-        path: "coverage-report/coverage.cobertura.xml"
+        path: ./*/TestResults/*/coverage.cobertura.xml
+  coverage: '/TOTAL_COVERAGE=(\d+\.\d+)/'
+  cache:
+    key: "nuget-$CI_COMMIT_REF_SLUG"
+    paths:
+      - .nuget
+
+# --- DEPLOY / PUBLISH ---
+deploy_safari:
+  stage: deploy
+  image: mcr.microsoft.com/dotnet/sdk:8.0-windowsservercore-ltsc2019
+  tags:
+    - windows
+  script:
+    # Publish Release build into “published/”
+    - dotnet publish CyberKnights-Safari/CyberKnights-Safari.sln -c Release -o published
+  artifacts:
+    paths:
+      - published/
     expire_in: 1 week
+  only:
+    - master
