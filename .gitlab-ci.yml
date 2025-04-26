@@ -28,7 +28,7 @@ unit_test:
     - mkdir -p junit report
 
     - >
-      dotnet test SafariTest/SafariTest.csproj
+      dotnet test SafariTest/SafariTest.csproj -p:EnableWindowsTargeting=true
       --no-restore
       --logger:"junit;LogFilePath=junit/SafariTest-test-result.xml;MethodFormat=Class;FailureBodyFormat=Verbose"
       --collect:"XPlat Code Coverage"
