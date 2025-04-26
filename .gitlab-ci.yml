@@ -4,6 +4,10 @@ stages:
   - build
   - test
 
+variables:
+  # Egységes név a teszt eredmény fájlnak (TRX formátumban) – gyökérkönyvtárban
+  TEST_RESULTS_PATH: "test_results.trx"
+
 ########################################
 # BUILD
 ########################################
@@ -11,7 +15,7 @@ build:
   stage: build
   script:
     - dotnet restore CyberKnights-Szafari/CyberKnights-Szafari.sln -p:EnableWindowsTargeting=true
-    - dotnet build  CyberKnights-Szafari/CyberKnights-Szafari.sln -c Release --no-restore -p:EnableWindowsTargeting=true
+    - dotnet build CyberKnights-Szafari/CyberKnights-Szafari.sln -c Release --no-restore -p:EnableWindowsTargeting=true
   artifacts:
     paths:
       - "**/bin/Release/**"
@@ -20,12 +24,15 @@ build:
 ########################################
 # TEST
 ########################################
+# A teszt futás TRX fájlt generál a gyökérbe.
+########################################
+
 test:
   stage: test
   script:
-    - dotnet test SafariTest/SafariTest.csproj -c Release --no-build -p:EnableWindowsTargeting=true
+    - dotnet test SafariTest/SafariTest.csproj -c Release --no-build -p:EnableWindowsTargeting=true --logger "trx;LogFileName=$TEST_RESULTS_PATH"
   artifacts:
     when: always
     paths:
-      - "**/TestResults/"
+      - $TEST_RESULTS_PATH
     expire_in: 1 week
