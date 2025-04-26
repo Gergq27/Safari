@@ -22,7 +22,7 @@ namespace CyberKnights_Szafari.Entities.Animals
         {
             if (_target != null) return;
             //Szomjas -e
-            if (Thirst > MaxThirst / 3 && Thirst > Hunger)
+            if (Thirst > MaxThirst / 3 && Thirst >= Hunger)
             {
                 //Keressük a legközelebbi vizet
                 Water? nearestWater = null;
