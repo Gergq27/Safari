@@ -527,6 +527,14 @@ namespace CyberKnights_Szafari.Model
         public bool AddEntity(Entity e)
         {
             if (!IsValidPlantPlacement(e.X, e.Y, e)) return false;
+            switch (e)
+            {
+                case Animal a:
+                    Animals.Add(a); break;
+                case Landmark a:
+                    Landmarks.Add(a); break;
+                default: break;
+            }
             Entities.Add(e);
             OnEntityCreated(e);
             return true;
