@@ -54,6 +54,11 @@ namespace CyberKnights_Szafari.ViewModel
         public Double Y => Entity.Y - Height + Offset;
 
         /// <summary>
+        /// A Sprite Z koordinátája
+        /// </summary>
+        public Double Z => Entity.Y;
+
+        /// <summary>
         /// A entitás sugara a modelben
         /// </summary>
         public Double Radius => Entity.Radius;

@@ -97,6 +97,9 @@ namespace CyberKnights_Szafari.Model
             Roads = [];
             Jeeps = [];
 
+            MapGenerator mapGenerator = new MapGenerator(this);
+            mapGenerator.GenerateMap();
+
             _modelTimer.Tick += ModelTimer_Tick!;
             _modelTimer.Start();
         }
@@ -516,6 +519,14 @@ namespace CyberKnights_Szafari.Model
                 Entities.Add(e);
                 OnEntityCreated(e);
             }
+        }
+
+        public bool AddEntity(Entity e)
+        {
+            if (!IsValidPlantPlacement(e.X, e.Y, e)) return false;
+            Entities.Add(e);
+            OnEntityCreated(e);
+            return true;
         }
 
         /// <summary>
