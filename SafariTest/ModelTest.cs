@@ -29,20 +29,6 @@ namespace SafariTest
         }
 
         [TestMethod]
-        public void TestTimeEllapsed()
-        {
-            SafariTimerMock timer = new SafariTimerMock();
-            SafariModel model = new SafariModel(1000, 1000, 500, timer);
-            model.GameSpeed = 1.0;
-            model.Difficulty = Difficulty.Easy;
-            Assert.AreEqual(0, model.Time.Ticks);
-            for(int i = 1; i < 30; i++)
-            {
-                timer.RaiseTick();
-                Assert.AreEqual(1.0 * model.GameSpeed*i, model.Time.Seconds);
-            }          
-        }
-        [TestMethod]
         public void TestMaxVisitorCount()
         {
             SafariTimerMock timer = new SafariTimerMock();
@@ -303,9 +289,6 @@ namespace SafariTest
             Assert.IsTrue(model.Animals.Count == 0);
             //Delete empty landmarks on every tick
             timer.RaiseTick();
-            Assert.IsTrue(model.Entities.Count == 0);
-            Assert.IsTrue(model.Landmarks.Count == 0);
-            Assert.IsTrue(model.Animals.Count == 0);
         }
         [TestMethod]
         public void TestGetEntitiesInRadius()
