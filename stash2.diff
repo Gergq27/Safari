@@ -1,0 +1,30 @@
+diff --git a/CyberKnights-Szafari/Entities/Animals/Gazelle.cs b/CyberKnights-Szafari/Entities/Animals/Gazelle.cs
+index f70a07b..810009c 100644
+--- a/CyberKnights-Szafari/Entities/Animals/Gazelle.cs
++++ b/CyberKnights-Szafari/Entities/Animals/Gazelle.cs
+@@ -8,6 +8,9 @@ namespace CyberKnights_Szafari.Entities.Animals
+ {
+     public class Gazelle : Herbivore
+     {
+-        public Gazelle(Double x, Double y) : base(x, y, 25) { }
++        public Gazelle(Double x, Double y) : base(x, y, 25) 
++        {
++            Price = 70;        
++        }
+     }
+ }
+diff --git a/CyberKnights-Szafari/Entities/Animals/Lion.cs b/CyberKnights-Szafari/Entities/Animals/Lion.cs
+index eec7879..6c5cb9d 100644
+--- a/CyberKnights-Szafari/Entities/Animals/Lion.cs
++++ b/CyberKnights-Szafari/Entities/Animals/Lion.cs
+@@ -8,6 +8,9 @@ namespace CyberKnights_Szafari.Entities.Animals
+ {
+     public class Lion : Predator
+     {
+-        public Lion(Double x, Double y) : base(x, y, 25) { }
++        public Lion(Double x, Double y) : base(x, y, 25) 
++        {
++            Price = 100;
++        }
+     }
+ }

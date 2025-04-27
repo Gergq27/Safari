@@ -129,9 +129,9 @@ namespace CyberKnights_Szafari.Entities.Animals
         /// <summary>
         /// Ez mozgatja az állatot a target felé.
         /// </summary>
-        protected override void MoveAnimal(double stepSize)
+        protected override String MoveAnimal(double stepSize)
         {
-            if (_target == null) return;
+            if (_target == null) return null!;
             //Mindig mozogjunk a cél fele
             double distance = Math.Sqrt(Math.Pow(_target.X - X, 2) + Math.Pow(_target.Y - Y, 2));
             //Odaérünk -e?
@@ -152,10 +152,38 @@ namespace CyberKnights_Szafari.Entities.Animals
                     Hunger -= eaten;
                 }
                 _target = null;
+                return null!;
                 
             }
             else
             {
+                if (_knownOtherAnimals.Count > 0 && _target is not Water && _target is not Plant)
+                {
+                    //Keressük a legközelebbi csordatársat, aki velünk egytípusú
+                    Herbivore? nearestAnimal = null;
+                    Double nearestDistance = Double.MaxValue;
+                    foreach (Animal animal in _knownOtherAnimals)
+                    {
+                        if (animal is Herbivore otherAnimal && otherAnimal.GetType() == GetType() && otherAnimal != this)
+                        {
+                            Double distance0 = Math.Sqrt(Math.Pow(otherAnimal.X - X, 2) + Math.Pow(otherAnimal.Y - Y, 2));
+                            if (distance < nearestDistance)
+                            {
+                                nearestDistance = distance0;
+                                nearestAnimal = otherAnimal;
+                            }
+                        }
+                    }
+                    if (nearestAnimal != null && nearestAnimal.YearsToReproduce == 0)
+                    {
+                        Random random = new Random();
+                        if (random.Next(0, 1000) < 1 && YearsToReproduce == 0 && nearestDistance < Radius * 2)
+                        {
+                            return this.GetType().Name.ToLower();
+                        }
+                    }
+                }
+                
                 //Mozgunk a cél felé
                 //Lépés irányának kiszámítása
                 Double stepX = (_target.X - X) / distance;
@@ -164,6 +192,7 @@ namespace CyberKnights_Szafari.Entities.Animals
                 //Lépés
                 X += stepX * stepSize;
                 Y += stepY * stepSize;
+                return null!;
             }
         }
 

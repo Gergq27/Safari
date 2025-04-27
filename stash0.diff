@@ -1,0 +1,198 @@
+diff --git a/CyberKnights-Szafari_Model/Entities/Animals/Animal.cs b/CyberKnights-Szafari_Model/Entities/Animals/Animal.cs
+index 6c588fa..b87e0ea 100644
+--- a/CyberKnights-Szafari_Model/Entities/Animals/Animal.cs
++++ b/CyberKnights-Szafari_Model/Entities/Animals/Animal.cs
+@@ -17,7 +17,7 @@ namespace CyberKnights_Szafari.Entities.Animals
+         public Int32 MaxAge { get; protected set; }
+         public Int32 MaxHunger { get; protected set; }
+         public Int32 MaxThirst { get; protected set; }
+-        public Int32 YearsToReproduce { get; protected set; } = 0;
++        public Int32 YearsToReproduce { get; protected set; } = 100;
+ 
+         protected IAnimal _animalInterfaceToModel;
+         protected double _hungerRate;
+@@ -41,22 +41,22 @@ namespace CyberKnights_Szafari.Entities.Animals
+             switch(_animalInterfaceToModel.Difficulty)
+             {
+                 case Difficulty.Easy:
+-                    _hungerRate = random.NextDouble() * 0.001 + 0.005;
+-                    _thirstRate = random.NextDouble() * 0.002 + 0.005;
++                    _hungerRate = random.NextDouble() * 0.0001 + 0.005;
++                    _thirstRate = random.NextDouble() * 0.0002 + 0.005;
+                     MaxAge = 20000;
+                     MaxHunger = 150;
+                     MaxThirst = 150;
+                     break;
+                 case Difficulty.Medium:
+-                    _hungerRate = random.NextDouble() * 0.02 + 0.05;
+-                    _thirstRate = random.NextDouble() * 0.02 + 0.05;
++                    _hungerRate = random.NextDouble() * 0.002 + 0.05;
++                    _thirstRate = random.NextDouble() * 0.002 + 0.05;
+                     MaxAge = 10000;
+                     MaxHunger = 100;
+                     MaxThirst = 100;
+                     break;
+                 case Difficulty.Hard:
+-                    _hungerRate = random.NextDouble() * 0.03 + 0.05;
+-                    _thirstRate = random.NextDouble() * 0.03 + 0.05;
++                    _hungerRate = random.NextDouble() * 0.003 + 0.05;
++                    _thirstRate = random.NextDouble() * 0.003 + 0.05;
+                     MaxAge = 5000;
+                     MaxHunger = 80;
+                     MaxThirst = 80;
+@@ -112,7 +112,7 @@ namespace CyberKnights_Szafari.Entities.Animals
+         /// <summary>
+         /// Az állat léptetése.
+         /// </summary>
+-        public void StepAnimal()
++        public String StepAnimal()
+         {
+             //Kellene fogyniuk a víznek és az ételnek
+             this.Hunger += _hungerRate*_animalInterfaceToModel.GameSpeed;
+@@ -125,6 +125,7 @@ namespace CyberKnights_Szafari.Entities.Animals
+             SelectTarget();
+             MoveAnimal(_animalInterfaceToModel.GameSpeed);
+             CheckIfDead();
++            
+ 
+             //DEBUG
+             Debug.WriteLine(
+@@ -137,6 +138,8 @@ namespace CyberKnights_Szafari.Entities.Animals
+                 $"L: {_knownLandmarks.Count}, " +
+                 $"A: {_knownOtherAnimals.Count}, " 
+                 );
++
++            return Reproduce();
+         }
+         protected abstract void SelectTarget();
+         protected abstract void MoveAnimal(double stepSize);
+@@ -153,5 +156,8 @@ namespace CyberKnights_Szafari.Entities.Animals
+         {
+             this.Age = MaxAge;
+         }
++
++        protected abstract String Reproduce();
++        
+     }
+ }
+diff --git a/CyberKnights-Szafari_Model/Entities/Animals/Herbivore.cs b/CyberKnights-Szafari_Model/Entities/Animals/Herbivore.cs
+index ba3192c..a49940f 100644
+--- a/CyberKnights-Szafari_Model/Entities/Animals/Herbivore.cs
++++ b/CyberKnights-Szafari_Model/Entities/Animals/Herbivore.cs
+@@ -4,6 +4,7 @@ using System;
+ using System.Collections.Generic;
+ using System.Diagnostics;
+ using System.Linq;
++using System.Runtime.CompilerServices;
+ using System.Text;
+ using System.Threading.Tasks;
+ 
+@@ -167,6 +168,36 @@ namespace CyberKnights_Szafari.Entities.Animals
+             }
+         }
+ 
++        protected override String Reproduce()
++        {
++            if (_knownOtherAnimals.Count > 0 && YearsToReproduce == 0)
++            {
++                //Keressük a legközelebbi csordatársat, aki velünk egytípusú
++                Herbivore? nearestAnimal = null;
++                Double nearestDistance = Double.MaxValue;
++                foreach (Animal animal in _knownOtherAnimals)
++                {
++                    if (animal is Herbivore otherAnimal && otherAnimal.GetType() == GetType() && otherAnimal != this && otherAnimal.YearsToReproduce == 0)
++                    {
++                        Double distance = Math.Sqrt(Math.Pow(otherAnimal.X - X, 2) + Math.Pow(otherAnimal.Y - Y, 2));
++                        if (distance < nearestDistance)
++                        {
++                            nearestDistance = distance;
++                            nearestAnimal = otherAnimal;
++                        }
++                    }
++                }
++                // Ha van csordatársunk, akkor menjünk oda
++                if (nearestAnimal != null && nearestDistance < 2 * this.Radius)
++                {
++                    this.YearsToReproduce = 1000;
++                    nearestAnimal.YearsToReproduce = 1000;                   
++                    return this.GetType().Name.ToLower();
++                }
++            }
++            return null!;
++        }
++
+ 
+     }
+ }
+diff --git a/CyberKnights-Szafari_Model/Entities/Animals/Predator.cs b/CyberKnights-Szafari_Model/Entities/Animals/Predator.cs
+index 6dccc88..442840e 100644
+--- a/CyberKnights-Szafari_Model/Entities/Animals/Predator.cs
++++ b/CyberKnights-Szafari_Model/Entities/Animals/Predator.cs
+@@ -164,5 +164,35 @@ namespace CyberKnights_Szafari.Entities.Animals
+                 Y += stepY * stepSize;
+             }
+         }
++
++        protected override String Reproduce()
++        {
++            if (_knownOtherAnimals.Count > 0 && YearsToReproduce == 0)
++            {
++                //Keressük a legközelebbi csordatársat, aki velünk egytípusú
++                Predator? nearestAnimal = null;
++                Double nearestDistance = Double.MaxValue;
++                foreach (Animal animal in _knownOtherAnimals)
++                {
++                    if (animal is Predator otherAnimal && otherAnimal.GetType() == GetType() && otherAnimal != this && otherAnimal.YearsToReproduce == 0)
++                    {
++                        Double distance = Math.Sqrt(Math.Pow(otherAnimal.X - X, 2) + Math.Pow(otherAnimal.Y - Y, 2));
++                        if (distance < nearestDistance)
++                        {
++                            nearestDistance = distance;
++                            nearestAnimal = otherAnimal;
++                        }
++                    }
++                }
++                // Ha van csordatársunk, akkor menjünk oda
++                if (nearestAnimal != null && nearestDistance < 2 * this.Radius)
++                {
++                    this.YearsToReproduce = 10;
++                    nearestAnimal.YearsToReproduce = 10;
++                    return this.GetType().Name.ToLower();
++                }
++            }
++            return null!;
++        }
+     }
+ }
+diff --git a/CyberKnights-Szafari_Model/Model/SafariModel.cs b/CyberKnights-Szafari_Model/Model/SafariModel.cs
+index 3bc1739..fba4a75 100644
+--- a/CyberKnights-Szafari_Model/Model/SafariModel.cs
++++ b/CyberKnights-Szafari_Model/Model/SafariModel.cs
+@@ -424,7 +424,11 @@ namespace CyberKnights_Szafari.Model
+         {
+             for (int i = 0; i < Animals.Count; i++)
+             {
+-                Animals[i].StepAnimal();
++                if(Animals[i].StepAnimal() != null)
++                {
++                    Debug.WriteLine(Animals[i].GetType().Name.ToLower());
++                    CreateEntity(Animals[i].GetType().Name.ToLower(), Animals[i].X, Animals[i].Y);
++                }
+             }
+         }
+ 
+diff --git a/SafariTest/AnimalTest.cs b/SafariTest/AnimalTest.cs
+index 4882b49..057be42 100644
+--- a/SafariTest/AnimalTest.cs
++++ b/SafariTest/AnimalTest.cs
+@@ -469,6 +469,10 @@ namespace SafariTest
+             X += stepSize;
+             Y += stepSize;
+         }
++        protected override string Reproduce()
++        {
++            return "";
++        }
+     }
+ 
+     public class DummyHerbivore : Herbivore

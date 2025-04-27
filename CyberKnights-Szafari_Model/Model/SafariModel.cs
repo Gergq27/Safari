@@ -434,9 +434,19 @@ namespace CyberKnights_Szafari.Model
         /// </summary>
         private void StepAnimals()
         {
+            List<String> newAnimals = new List<String>();
             for (int i = 0; i < Animals.Count; i++)
             {
-                Animals[i].StepAnimal();
+                newAnimals.Add(Animals[i].StepAnimal());
+            }
+
+            for (int j = 0; j < Animals.Count; j++)
+            {
+                if(j < newAnimals.Count - 1)
+                {
+                    String child = newAnimals[j];
+                    CreateEntity(child, Animals[j].X, Animals[j].Y);
+                }
             }
         }
 
@@ -485,7 +495,7 @@ namespace CyberKnights_Szafari.Model
                 case "bush":
                     e = new Bush(x, y); break;
                 case "water":
-                    e = new Water(x, y, 100); break;
+                    e = new Water(x, y, 1000); break;
                 case "tree":
                     e = new Tree(x, y); break;
                 case "gazelle":

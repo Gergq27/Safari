@@ -17,7 +17,7 @@ namespace CyberKnights_Szafari.Entities.Animals
         public Int32 MaxAge { get; protected set; }
         public Int32 MaxHunger { get; protected set; }
         public Int32 MaxThirst { get; protected set; }
-        public Int32 YearsToReproduce { get; protected set; } = 0;
+        public Int32 YearsToReproduce { get; protected set; } = 100;
 
         protected IAnimal _animalInterfaceToModel;
         protected double _hungerRate;
@@ -48,15 +48,15 @@ namespace CyberKnights_Szafari.Entities.Animals
                     MaxThirst = 150;
                     break;
                 case Difficulty.Medium:
-                    _hungerRate = random.NextDouble() * 0.02 + 0.05;
-                    _thirstRate = random.NextDouble() * 0.02 + 0.05;
+                    _hungerRate = random.NextDouble() * 0.002 + 0.05;
+                    _thirstRate = random.NextDouble() * 0.002 + 0.05;
                     MaxAge = 10000;
                     MaxHunger = 100;
                     MaxThirst = 100;
                     break;
                 case Difficulty.Hard:
-                    _hungerRate = random.NextDouble() * 0.03 + 0.05;
-                    _thirstRate = random.NextDouble() * 0.03 + 0.05;
+                    _hungerRate = random.NextDouble() * 0.003 + 0.05;
+                    _thirstRate = random.NextDouble() * 0.003 + 0.05;
                     MaxAge = 5000;
                     MaxHunger = 80;
                     MaxThirst = 80;
@@ -112,7 +112,7 @@ namespace CyberKnights_Szafari.Entities.Animals
         /// <summary>
         /// Az állat léptetése.
         /// </summary>
-        public void StepAnimal()
+        public String StepAnimal()
         {
             //Kellene fogyniuk a víznek és az ételnek
             this.Hunger += _hungerRate*_animalInterfaceToModel.GameSpeed;
@@ -120,12 +120,14 @@ namespace CyberKnights_Szafari.Entities.Animals
             this.YearsToReproduce -= (int)(1*_animalInterfaceToModel.GameSpeed); if (YearsToReproduce < 0) YearsToReproduce = 0;
             this.Age += 1;
 
+            String newAnimal = null!;
 
             UpdateAnimalMemory();
             SelectTarget();
-            MoveAnimal(_animalInterfaceToModel.GameSpeed);
+            newAnimal = (MoveAnimal(_animalInterfaceToModel.GameSpeed));
             CheckIfDead();
-
+            
+            
             //DEBUG
             Debug.WriteLine(
                 $"Hunger: {Hunger:F2}, " +
@@ -137,9 +139,10 @@ namespace CyberKnights_Szafari.Entities.Animals
                 $"L: {_knownLandmarks.Count}, " +
                 $"A: {_knownOtherAnimals.Count}, " 
                 );
+            return newAnimal;
         }
         protected abstract void SelectTarget();
-        protected abstract void MoveAnimal(double stepSize);
+        protected abstract String MoveAnimal(double stepSize);
 
         protected void CheckIfDead()
         {
