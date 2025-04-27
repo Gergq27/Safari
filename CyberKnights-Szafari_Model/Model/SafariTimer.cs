@@ -17,7 +17,7 @@ namespace CyberKnights_Szafari.Model
 
         public SafariTimer()
         {
-            _syncContext = SynchronizationContext.Current;              // UI-szálon hozd létre!
+            _syncContext = SynchronizationContext.Current;
             _timer = new Timer(OnTimer, null,
                                      Timeout.InfiniteTimeSpan,
                                      Timeout.InfiniteTimeSpan);
@@ -25,7 +25,6 @@ namespace CyberKnights_Szafari.Model
 
         private void OnTimer(object? _)
         {
-            // Ha van dispatcher-képességű context: oda postolunk, különben direkt hívás
             if (_syncContext is not null)
             {
                 _syncContext.Post(static state =>
