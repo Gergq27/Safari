@@ -12,16 +12,22 @@ using CyberKnights_Szafari.Model.SafariEventArgs;
 using CyberKnights_Szafari.Entities.Jeep;
 using CyberKnights_Szafari.Entities.Landmarks;
 using CyberKnights_Szafari.Roads;
+using Newtonsoft.Json;
+using System.Runtime.Serialization;
 
 namespace CyberKnights_Szafari.Model
 {
     /// <summary>
     /// The whole safari simulation model
     /// </summary>
+    /// 
+    [JsonObject(MemberSerialization.OptIn)]
     public class SafariModel : IAnimal, IJeep
     {
 
         #region Fields
+
+        [JsonIgnore]
         private ISafariTimer _modelTimer;
 
         /// <summary>
@@ -114,6 +120,12 @@ namespace CyberKnights_Szafari.Model
         #endregion
 
         #region Private methods
+        [OnDeserialized]
+        private void OnDeserialized(StreamingContext ctx)
+        {
+            _modelTimer.Tick += ModelTimer_Tick!;
+            _modelTimer.Start();
+        }
         private void ModelTimer_Tick(object sender, EventArgs e)
         {
 
@@ -455,8 +467,6 @@ namespace CyberKnights_Szafari.Model
         #endregion
 
         #region Public methods
-
-
 
         /// <summary>
         /// Létrehoz egy új entitást a megadott típus alapján.
