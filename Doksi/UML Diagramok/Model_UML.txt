@@ -1,168 +1,190 @@
 @startuml
+' Model package
+package "CyberKnights_Szafari.Model" {
+  class SafariModel implements IAnimal, IJeep {
+    - _modelTimer : ISafariTimer
+    - _lastTimeOfTheDayChange : TimeSpan
+    - _visitorArrivingThreshold : Int32
+    - _thresholdsGoodFromThisTime : TimeSpan
+    - _areWeAboveThreshold : Boolean
 
-class SafariModel {
-  - _timer : DispatcherTimer
-  - _dataAccess : ISafariDataAccess
-  + Entities : Iterable<Entity> {private set; get}
-  + Jeeps : Iterable<Jeep> {private set; get}
-  + Roads : Iterable<Road> {private set; get}
-  + Difficulty : Difficulty {private set; get}
-  + GameSpeed : Int32 {private set; get}
-  + Time : TimeSpan {private set; get}
-  + Money : Int32 {private set; get}
-  + IsPaused : Bool {private set; get}
-  + ParkSize : Int32 {private set; get}
+    + Money : Int32
+    + Time : TimeSpan {get; private}
+    + Entities : List<Entity> {get; private}
+    + Landmarks : List<Landmark> {get; private}
+    + Animals : List<Animal> {get; private}
+    + Roads : List<Road> {get; private}
+    + Jeeps : List<Jeep> {get; private}
+    + ParkWidth : Double {get; private}
+    + ParkHeight : Double {get; private}
+    + ViewHorizonRadius : Double = 800 {get; private}
+    + GameSpeed : Double {get; set}
+    + VisitorCount : Int32 {get; private}
+    + Difficulty : Difficulty {get; set}
 
-  + EntityCreated<EntityEventArgs> : event
-  + EntityUpdated<EntityEventArgs> : event
-  + EntityDeleted<EntityEventArgs> : event
-  + AllEntityUpdated : event
-  + JeepStarted : event
-  + JeepReturned : event
-  + NewVisitorArrived : event
-  + GameOver : event
-  + GameWon : event
-  + GameLoaded : event
-  + GameSaved : event
-  + Tick : event
+    + SafariModel(parkWidth, parkHeight, money, timer)
+    + CreateEntity(type, x, y)
+    + DeleteEntity(e)
+    + AddRoad(road)
+    + BuyJeep()
+    + IsTheRoadValid(road) : Bool
+    + GetEntitiesInRadius(x, y, radius) : List<Entity>
+  }
 
-  - IsGameOver() : Bool
-  - TickEventHandler()
-  - IsRoadValid(r : Road) : Bool
-  - AddRoad()
-  - AddJeep()
-  - AddVisitor()
-  
-  + SafariGameModel(defaults : GameSettings, dataAccess : ISafariDataAccess)
-  + PauseGame()
-  + ResumeGame()
-  + TogglePause()
-  + CreateEntity()
-  + LoadGame(ISafariDataAccess dataAccess)
-  + SaveGame(ISafariDataAccess dataAccess)
-  + FindClosestEntityType(e : Entity)
-}
+  interface ISafariTimer {
+    + Start()
+    + Stop()
+    + Tick : event
+  }
+  class SafariTimer
+  class SafariTimerMock {
+    + RaiseTick()
+  }
 
-SafariModel ..> ISafariDataAccess : uses
-SafariModel::Entities o-- Entity
-SafariModel::Jeeps o-- Jeep
-SafariModel::Roads o-- Road
-
-interface ISafariDataAccess {
-  + Load()
-  + Save()
-}
-
-class SafariFileAccess extends ISafariDataAccess {
-  + Load()
-  + Save()
-}
-
-class Road {
-  - _points : List<Point>
-  + Points : List<Point>
-  + Road()
-}
-
-abstract Entity {
-  + X : Double { protected set; get; }
-  + Y : Double { protected set; get; }
-  + Radius : Double { protected set; get; }
-  + IsVisible : Bool { get; set; }
-  # Entity(x, y : Double, r : Int32)
-}
-
-class Jeep extends Entity {
-  + State : JeepStart
-  + CurrentRoad : Road
-  + CurrentLocation : Point
-  + Visitors : Int32
-  + Jeep()
-  + StartJourney()
-  + EmptyVisitors()
-}
-
-abstract Animal extends Entity {
-  - _hungerRate : Int32
-  + Age : Int32
-  + Hunger : Int32
-  + Thirst : Int32
-  + Action : AnimalState
-  + LifeStage : AnimalLifeStage
-  + Animal(x, y, r : Double)
-  + UpdateState()
-}
-
-abstract Predator extends Animal {
-  # Predator(x, y, r : Double)
-  + CurrentPrey : Herbivore?
-}
-
-abstract Herbivore extends Animal {
-  # Herbivore(x, y, r : Double)
-}
-
-class Lion extends Predator {
-  + Lion(x, y : Double)
-}
-
-class Leopard extends Predator {
-  + Leopard(x, y, r : Double)
-}
-
-class Zebra extends Herbivore {
-  + Zebra(x, y, r : Double)
-}
-
-class Gazelle extends Herbivore {
-  + Gazelle(x, y, r : Double)
-}
-
-abstract Landmark extends Entity {
-  # Landmark(x, y, r : Double)
-}
-
-class WaterSource extends Landmark
-{
-  + WaterSource(x,y : Double)
-  + Level : Int32 { private set; get; }
-  + Capacity : Int32 { private init; get; }
-}
-
-abstract Plant extends Landmark
-{
-  + Plant(x,y : Double)
-  + Level : Int32
-}
-
-class Bush extends Plant {
-  + Bush(x, y, r : Double, l : Int32)
-}
-
-class Grass extends Plant {
-  + Grass(x, y, r : Double, l : Int32)
-}
-
-class Tree extends Plant {
-  + Tree(x, y, r : Double, l : Int32)
-}
-
-class Flower extends Plant {
-  + Flower(x, y, r : Double, l : Int32)
-}
-
-enum Difficulty {
+  enum Difficulty {
     Easy
     Medium
     Hard
+  }
 }
 
-class GameSettings {
-    + Money : const Int32
-    + ParkSize : const Int32
-    + AnimalCount : const Int32
-
-    + {static} GetGameDefults() : GameSettings
+' Core entity
+package "CyberKnights_Szafari.Entities" {
+  abstract class Entity {
+    + X : Double
+    + Y : Double
+    + Radius : Int32
+    + Price : Int32
+    + IsVisible : Bool
+  }
 }
 
+' Roads
+package "CyberKnights_Szafari.Roads" {
+  class Road {
+    - _points : List<Point>
+    + Points : List<Point>
+  }
+}
+
+' Animals
+package "CyberKnights_Szafari.Entities.Animals" {
+  interface IAnimal {
+    + ParkWidth : Double
+    + ParkHeight : Double
+    + ViewHorizonRadius : Double
+    + GameSpeed : Double
+    + Difficulty : Difficulty
+    + GetEntitiesInRadius(x, y, radius) : List<Entity>
+    + CreateEntity(type, x, y)
+    + DeleteEntity(e)
+  }
+
+  abstract class Animal {
+    + Age : Int32
+    + Hunger : Double
+    + Thirst : Double
+    + MaxAge : Int32
+    + MaxHunger : Int32
+    + MaxThirst : Int32
+    + YearsToReproduce : Int32
+    - _hungerRate : Double
+    - _thirstRate : Double
+    - _state : AnimalState
+    - _target : Entity?
+    - _knownLandmarks : List<Landmark>
+    - _knownOtherAnimals : List<Animal>
+    + StepAnimal()
+    # SelectTarget()
+    # MoveAnimal(stepSize)
+    + Kill()
+  }
+
+  abstract class Herbivore
+  abstract class Predator
+  class Gazelle
+  class Zebra
+  class Leopard
+  class Lion
+
+  enum AnimalState {
+    Hungry
+    Thirsty
+    Group
+    Random
+  }
+}
+
+' Jeeps
+package "CyberKnights_Szafari.Entities.Jeep" {
+  interface IJeep {
+    + Money : Int32
+    + Entities : List<Entity>
+    + Roads : List<Road>
+    + GetEntitiesInRadius(x, y, radius) : List<Entity>
+    + ViewHorizonRadius : Double
+    + GameSpeed : Double
+  }
+
+  class Jeep {
+    - roadPointId : Int32
+    - roadId : Int32
+    + RoadPointId : Int32
+    + RoadId : Int32
+    + State : JeepState
+    + CarriedVisitorCount : Int32
+    + SeenEntities : List<Entity>
+    + Jeep(interface)
+    + SetRoad(visitorCount, roadId)
+    + StepJeep()
+  }
+
+  enum JeepState {
+    Waiting
+    MovingForward
+    MovingBackward
+  }
+}
+
+' Landmarks & Plants
+package "CyberKnights_Szafari.Entities.Landmarks" {
+  abstract class Landmark
+  class Water {
+    + Level : Double {get}
+    + Drink(thirst) : Double
+  }
+}
+
+package "CyberKnights_Szafari.Entities.Plants" {
+  abstract class Plant {
+    + Level : Double {get}
+    + Eat(hunger) : Double
+  }
+  class Bush
+  class Flower
+  class Grass
+  class Tree
+}
+
+' Relationships
+SafariModel ..> ISafariTimer
+SafariModel ..|> IAnimal
+SafariModel ..|> IJeep
+SafariTimer --|> ISafariTimer
+SafariTimerMock --|> ISafariTimer
+Animal --|> Herbivore
+Animal --|> Predator
+Herbivore --|> Gazelle
+Herbivore --|> Zebra
+Predator --|> Lion
+Predator --|> Leopard
+Entity --|> Animal
+Entity --|> Landmark
+Landmark --|> Plant
+Plant --|> Bush
+Plant --|> Flower
+Plant --|> Grass
+Plant --|> Tree
+Entity --|> Jeep
+Jeep ..> IJeep
 @enduml
