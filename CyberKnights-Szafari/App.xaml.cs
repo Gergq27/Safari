@@ -58,6 +58,7 @@ namespace CyberKnights_Szafari
         private void GameLostEventHandler(object sender, EventArgs e)
         {
             MessageBox.Show("GAMELOST");
+
         }
 
         /// <summary>
@@ -66,6 +67,7 @@ namespace CyberKnights_Szafari
         private void GameWonEventHandler(object sender, EventArgs e)
         {
             MessageBox.Show("GAMEWON");
+
         }
 
         #endregion

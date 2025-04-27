@@ -164,6 +164,10 @@ namespace CyberKnights_Szafari.Model
                 _lastTimeOfTheDayChange = Time;
             }
         }
+        private void StopTimer()
+        {
+            _modelTimer.Stop();
+        }
         public void OnEntityCreated(Entity e)
         {
             EntityCreated?.Invoke(this, new EntityEventArgs(e));
@@ -231,8 +235,20 @@ namespace CyberKnights_Szafari.Model
                     Predators.Add(predator);
                 }
             }
-            if (Herbivores.Count + Predators.Count == 0 && Time >= TimeSpan.FromDays(5)) OnGameLost();
-            if (Money <= 100) OnGameLost();
+            if (Herbivores.Count + Predators.Count == 0 && Time >= TimeSpan.FromSeconds(6000)) 
+            {
+                StopTimer();
+                OnGameLost();
+                
+            } 
+            if (Money <= 100) 
+            {
+                StopTimer();
+                OnGameLost();
+                
+            }
+            
+
             if (Difficulty == Difficulty.Easy)
             {
                 if (Herbivores.Count >= 10 && Predators.Count >= 10 && VisitorCount >= 7 && Money >= 3000)
@@ -249,7 +265,9 @@ namespace CyberKnights_Szafari.Model
                 }
                 if (Time - _thresholdsGoodFromThisTime >= TimeSpan.FromDays(90) && _areWeAboveThreshold)
                 {
+                    StopTimer();
                     OnGameWon();
+                    
                 }
             }
             else if (Difficulty == Difficulty.Medium)
@@ -268,7 +286,9 @@ namespace CyberKnights_Szafari.Model
                 }
                 if (Time - _thresholdsGoodFromThisTime >= TimeSpan.FromDays(180) && _areWeAboveThreshold)
                 {
+                    StopTimer();
                     OnGameWon();
+                    
                 }
             }
             else if (Difficulty == Difficulty.Hard)
@@ -287,7 +307,9 @@ namespace CyberKnights_Szafari.Model
                 }
                 if (Time - _thresholdsGoodFromThisTime >= TimeSpan.FromDays(360) && _areWeAboveThreshold)
                 {
+                    StopTimer();
                     OnGameWon();
+                    
                 }
             }
             return;
