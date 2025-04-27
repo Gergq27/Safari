@@ -32,7 +32,7 @@ namespace CyberKnights_Szafari
         private void App_Startup(Object? sender, StartupEventArgs e)
         {
             SafariTimer safariTimer = new SafariTimer();
-            _model = new SafariModel(2000, 2000, 3000, safariTimer);
+            _model = new SafariModel(2000, 2000, 3000, safariTimer, true);
             _viewModel = new SafariViewModel(_model);
 
             //Model event handlers

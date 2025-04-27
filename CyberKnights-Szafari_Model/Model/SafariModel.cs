@@ -83,7 +83,7 @@ namespace CyberKnights_Szafari.Model
         #endregion
 
         #region Constructors
-        public SafariModel(double parkWidth, double parkHeight, int money, ISafariTimer timer)
+        public SafariModel(double parkWidth, double parkHeight, int money, ISafariTimer timer, Boolean generateMap = false)
         {
             ParkHeight = parkHeight;
             ParkWidth = parkWidth;
@@ -97,8 +97,11 @@ namespace CyberKnights_Szafari.Model
             Roads = [];
             Jeeps = [];
 
-            MapGenerator mapGenerator = new MapGenerator(this);
-            mapGenerator.GenerateMap();
+            if (generateMap)
+            {
+                MapGenerator mapGenerator = new MapGenerator(this);
+                mapGenerator.GenerateMap();
+            }
 
             _modelTimer.Tick += ModelTimer_Tick!;
             _modelTimer.Start();
