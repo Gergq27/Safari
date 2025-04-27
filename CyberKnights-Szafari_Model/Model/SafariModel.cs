@@ -75,7 +75,7 @@ namespace CyberKnights_Szafari.Model
         /// <summary>
         /// Megadja, hogy hányat kell lépni tickenként.
         /// </summary>
-        public double GameSpeed { get; set; } = 1;
+        public double GameSpeed { get; set; } = 5;
 
         public int VisitorCount { get; private set; } = 0;
 
@@ -97,9 +97,8 @@ namespace CyberKnights_Szafari.Model
             Roads = [];
             Jeeps = [];
 
-            //_modelTimer.Tick += ModelTimer_Tick!;
+            _modelTimer.Tick += ModelTimer_Tick!;
             _modelTimer.Start();
-            _modelTimer.Tick += async (s, e) => await OnModelTickAsync();
         }
 
         #endregion
@@ -124,29 +123,34 @@ namespace CyberKnights_Szafari.Model
         [OnDeserialized]
         private void OnDeserialized(StreamingContext ctx)
         {
-            _modelTimer.Tick += async (s, e) => await OnModelTickAsync();
+            _modelTimer.Tick += ModelTimer_Tick!;
             _modelTimer.Start();
         }
-        private async Task OnModelTickAsync()
+        private void ModelTimer_Tick(object sender, EventArgs e)
         {
-            await Task.Run(() =>
-            {
-                Time += TimeSpan.FromSeconds(1.0 * GameSpeed);
-                CheckTimeOfTheDayChange();
-                VisitorsArrive();
-                JeepStart();
-                JeepStep();
-                StepAnimals();
-                DeleteEmptyLandmarks();
-                CheckGameEnd();
-            });
 
-            // Ezek a UI események már a főszálra küldve:
+            Time += TimeSpan.FromSeconds(1.0 * GameSpeed);
+
+            //Napszakok
+            CheckTimeOfTheDayChange();
+
+            //Látogatók
+            VisitorsArrive();
+
+            //Jeep logika
+            JeepStart();
+            JeepStep();
+
+            //Animal logika
+            StepAnimals();
+
+            //Az elfogyott landmarkokat töröljük
+            DeleteEmptyLandmarks();
+
             OnTimeUpdated();
-            OnMoneyUpdated();
-            OnVisitorCountChanged();
-            OnJeepCountChanged();
-            OnRoadUpdated();
+
+            //Ellenőrizzük, hogy a játék véget ért-e
+            CheckGameEnd();
         }
 
         private void CheckTimeOfTheDayChange()
