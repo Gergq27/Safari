@@ -10,7 +10,17 @@
 </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Assets\Images\flower.png" />
+    <None Remove="Assets\Icons\car.png" />
+    <None Remove="Assets\Icons\gamepad.png" />
+    <None Remove="Assets\Icons\home.png" />
+    <None Remove="Assets\Icons\money.png" />
+    <None Remove="Assets\Icons\time.png" />
+    <None Remove="Assets\Icons\users.png" />
+    <None Remove="Assets\Icons\zoom.png" />
+    <None Remove="Assets\Icons\zoomin.png" />
+    <None Remove="Assets\Icons\zoomout.png" />
+    <None Remove="Assets\Images\car.png" />
+    <None Remove="Assets\Images\road.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -24,13 +34,24 @@
     <ProjectReference Include="..\CyberKnights-Szafari_Model\CyberKnights-Szafari_Model.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
+ <ItemGroup>
+    <Resource Include="Assets\Icons\car.png" />
+    <Resource Include="Assets\Icons\gamepad.png" />
+    <Resource Include="Assets\Icons\home.png" />
+    <Resource Include="Assets\Icons\money.png" />
+    <Resource Include="Assets\Icons\time.png" />
+    <Resource Include="Assets\Icons\users.png" />
+    <Resource Include="Assets\Icons\zoom.png" />
+    <Resource Include="Assets\Icons\zoomin.png" />
+    <Resource Include="Assets\Icons\zoomout.png" />
     <Resource Include="Assets\Images\bush.png" />
+    <Resource Include="Assets\Images\car.png" />
     <Resource Include="Assets\Images\flower.png" />
     <Resource Include="Assets\Images\flower1.png" />
     <Resource Include="Assets\Images\flower2.png" />
     <Resource Include="Assets\Images\flower3.png" />
     <Resource Include="Assets\Images\grass.png" />
+    <Resource Include="Assets\Images\road.png" />
     <Resource Include="Assets\Images\tree.png" />
     <Resource Include="Assets\Images\water.png" />
   </ItemGroup>

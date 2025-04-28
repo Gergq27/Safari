@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Diagnostics;
 using CyberKnights_Szafari.Entities.Landmarks;
+using CyberKnights_Szafari.Entities.Jeep;
 
 namespace CyberKnights_Szafari.ViewModel
 {
@@ -113,37 +114,37 @@ namespace CyberKnights_Szafari.ViewModel
                 case Grass:
                     Image = @"../Assets/Images/grass.png";
                     Width = 35;
-                    Height = 35;
-                    Offset = 5;
-                    Color = "lightgreen";
+                    Height = 30;
+                    Offset = 10;
+                    Color = "#c6e1b2";
                     break;
                 case Flower:
                     Image = @"../Assets/Images/flower.png";
-                    Width = 25;
-                    Height = 45;
+                    Width = 35;
+                    Height = 30;
                     Offset = 10;
-                    Color = "Red";
+                    Color = "#ae1e23";
                     break;
                 case Bush:
                     Image = @"../Assets/Images/bush.png";
-                    Width = 80;
+                    Width = 130;
                     Height = 80;
                     Offset = 40;
-                    Color = "Green";
+                    Color = "#4cb848";
                     break;
                 case Tree:
                     Image = @"../Assets/Images/tree.png";
-                    Width = 100;
-                    Height = 165;
-                    Offset = 20;
-                    Color = "forestgreen";
+                    Width = 150;
+                    Height = 230;
+                    Offset = 40;
+                    Color = "#0d8542";
                     break;
                 case Water:
                     Image = @"../Assets/Images/water.png";
-                    Width = 120;
-                    Height = 120;
-                    Offset = 60;
-                    Color = "blue";
+                    Width = 165;
+                    Height = 130;
+                    Offset = 50;
+                    Color = "#0ca8c5";
                     break;
                 case Herbivore:
                     Image = @"../Assets/Images/flower1.png";
@@ -158,6 +159,13 @@ namespace CyberKnights_Szafari.ViewModel
                     Height = 50;
                     Offset = 25;
                     Color = "red";
+                    break;
+                case Jeep:
+                    Image = @"../Assets/Images/car.png";
+                    Width = 90;
+                    Height = 90;
+                    Offset = 45;
+                    Color = "#f2633b";
                     break;
                 default:
                     Image = @"../Assets/Images/flower1.png";

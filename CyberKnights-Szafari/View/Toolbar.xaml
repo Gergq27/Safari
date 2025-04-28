@@ -3,38 +3,97 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:CyberKnights_Szafari.View"
+                xmlns:local="clr-namespace:CyberKnights_Szafari.View"
              mc:Ignorable="d" 
              d:DesignHeight="60" d:DesignWidth="800">
 
     <UserControl.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/Resources/Toolbar.xaml"/>
-            </ResourceDictionary.MergedDictionaries>
-        </ResourceDictionary>
+        <Style TargetType="Button">
+
+            <Setter Property="Width" Value="50"/>
+            <Setter Property="Height" Value="50"/>
+            <Setter Property="Margin" Value="5, 0"/>
+            <Setter Property="Background" Value="#FFF6E6"/>
+            <Setter Property="BorderBrush" Value="#3D321E"/>
+            <Setter Property="Foreground" Value="#3D321E"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="2"
+                            CornerRadius="5">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          RecognizesAccessKey="True"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+
+            <Style.Triggers>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="LightBlue"/>
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="SkyBlue"/>
+                    <Setter Property="Cursor" Value="Hand"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="Image">
+            <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality"/>
+            <Setter Property="Margin" Value="3"/>
+        </Style>
+        
     </UserControl.Resources>
     
     <Border
         HorizontalAlignment="Center"
-        Background="LightGray"
-        CornerRadius="5">
+        CornerRadius="5"
+        BorderThickness="2"
+        Background="#CCBBA7"
+        BorderBrush="#3D321E">
 
         <StackPanel
             HorizontalAlignment="Center"
             Orientation="Horizontal">
 
-            <Button Style="{StaticResource ToolbarButton}" Content="Út" Command="{Binding DrawRoadCommand}"/>
-            <Button Style="{StaticResource ToolbarButton}" Content="Jeep" Command="{Binding BuyJeepCommand}"/>
-            <Button Style="{StaticResource ToolbarButton}" Content="Fű" Command="{Binding CreateEntityCommand}" CommandParameter="grass"/>
-            <Button Style="{StaticResource ToolbarButton}" Content="Virág" Command="{Binding CreateEntityCommand}" CommandParameter="flower"/>
-            <Button Style="{StaticResource ToolbarButton}" Content="Bokor" Command="{Binding CreateEntityCommand}" CommandParameter="bush"/>
-            <Button Style="{StaticResource ToolbarButton}" Content="Fa" Command="{Binding CreateEntityCommand}" CommandParameter="tree"/>
-            <Button Style="{StaticResource ToolbarButton}" Content="Víz" Command="{Binding CreateEntityCommand}" CommandParameter="water"/>
-            <Button Style="{StaticResource ToolbarButton}" Content="Gazella" Command="{Binding CreateEntityCommand}" CommandParameter="gazelle"/>
-            <Button Style="{StaticResource ToolbarButton}" Content="Zebra" Command="{Binding CreateEntityCommand}" CommandParameter="zebra"/>
-            <Button Style="{StaticResource ToolbarButton}" Content="Oroszlán" Command="{Binding CreateEntityCommand}" CommandParameter="lion"/>
-            <Button Style="{StaticResource ToolbarButton}" Content="Leopárd" Command="{Binding CreateEntityCommand}" CommandParameter="leopard"/>
+            <Button Command="{Binding DrawRoadCommand}">
+                <Image Source="/Assets/Images/road.png"/>
+            </Button>
+            <Button Command="{Binding BuyJeepCommand}">
+                <Image Source="/Assets/Images/car.png"/>
+            </Button>
+            <Button Command="{Binding CreateEntityCommand}" CommandParameter="grass">
+                <Image Source="/Assets/Images/grass.png"/>
+            </Button>
+            <Button Command="{Binding CreateEntityCommand}" CommandParameter="flower">
+                <Image Source="/Assets/Images/flower.png"/>
+            </Button>
+            <Button Command="{Binding CreateEntityCommand}" CommandParameter="bush">
+                <Image Source="/Assets/Images/bush.png"/>
+            </Button>
+            <Button Command="{Binding CreateEntityCommand}" CommandParameter="tree">
+                <Image Source="/Assets/Images/tree.png"/>
+            </Button>
+            <Button Command="{Binding CreateEntityCommand}" CommandParameter="water">
+                <Image Source="/Assets/Images/water.png"/>
+            </Button>
+            <Button Command="{Binding CreateEntityCommand}" CommandParameter="gazelle">
+                <Image Source="/Assets/Images/flower1.png"/>
+            </Button>
+            <Button Command="{Binding CreateEntityCommand}" CommandParameter="zebra">
+                <Image Source="/Assets/Images/flower1.png"/>
+            </Button>
+            <Button Command="{Binding CreateEntityCommand}" CommandParameter="lion">
+                <Image Source="/Assets/Images/flower2.png"/>
+            </Button>
+            <Button Command="{Binding CreateEntityCommand}" CommandParameter="leopard">
+                <Image Source="/Assets/Images/flower2.png"/>
+            </Button>
 
         </StackPanel>
     </Border>

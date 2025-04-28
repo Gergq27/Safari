@@ -8,7 +8,7 @@ namespace CyberKnights_Szafari.Entities.Plants
 {
     public class Bush : Plant
     {
-        public Bush(Double x, Double y) : base(x, y, 35, 200) 
+        public Bush(Double x, Double y) : base(x, y, 45, 200)
         {
             Price = 20;
         }
