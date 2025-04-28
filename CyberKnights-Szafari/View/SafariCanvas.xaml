@@ -49,6 +49,41 @@
             RenderTransformOrigin="0.5,0.5"
             Cursor="{Binding MouseCursor}">
 
+                <Rectangle
+                    Canvas.Top="150"
+                    Canvas.Left="50"
+                    Width="100"
+                    Height="400"
+                    Fill="#151515"/>
+
+                <Image 
+                    Canvas.Top="155"
+                    Canvas.Left="55"
+                    Width="90"
+                    Height="90"
+                    Source="/Assets/Images/car.png"/>
+
+                <Image 
+                    Canvas.Top="255"
+                    Canvas.Left="55"
+                    Width="90"
+                    Height="90"
+                    Source="/Assets/Images/car.png"/>
+
+                <Image 
+                    Canvas.Top="355"
+                    Canvas.Left="55"
+                    Width="90"
+                    Height="90"
+                    Source="/Assets/Images/car.png"/>
+
+                <Image 
+                    Canvas.Top="455"
+                    Canvas.Left="55"
+                    Width="90"
+                    Height="90"
+                    Source="/Assets/Images/car.png"/>
+
                 <!-- Roads -->
                 <ItemsControl ItemsSource="{Binding RoadItems}">
                     <ItemsControl.ItemsPanel>
