@@ -84,13 +84,13 @@ namespace CyberKnights_Szafari.Entities.Animals
                 double randomY = random.NextDouble() * (_animalInterfaceToModel.ParkHeight/10); // Random Y koordináta
                 DummyEntity de = new DummyEntity(this.X + (randomX - 50) * (Math.Pow(-1, random.Next(0, 2))), this.Y + (randomY - 50) * (Math.Pow(-1, random.Next(0, 2))));
                 //Ez bent van -e a pályán?
-                /*if (de.X < 0 || de.X > _animalInterfaceToModel.ParkWidth || de.Y < 0 || de.Y > _animalInterfaceToModel.ParkHeight)
+                if (de.X < 0 || de.X > _animalInterfaceToModel.ParkWidth || de.Y < 0 || de.Y > _animalInterfaceToModel.ParkHeight)
                 {
                     //Ha nem, akkor semmi
                     _target = null;
                     _state = AnimalState.Group;
                     return;
-                }*/
+                }
                 _target = de;
                 _state = AnimalState.Random;
                 return;
@@ -157,6 +157,7 @@ namespace CyberKnights_Szafari.Entities.Animals
             }
             else
             {
+                
                 if (_knownOtherAnimals.Count > 0 && _target is not Water && _target is not Plant)
                 {
                     //Keressük a legközelebbi csordatársat, aki velünk egytípusú

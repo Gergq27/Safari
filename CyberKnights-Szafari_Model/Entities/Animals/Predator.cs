@@ -155,7 +155,7 @@ namespace CyberKnights_Szafari.Entities.Animals
             }
             else
             {
-                if (_knownOtherAnimals.Count > 0 && _target is not Water && _target is not Plant)
+                if (_knownOtherAnimals.Count > 0 && _target is not Water && _target is not Herbivore)
                 {
                     //Keressük a legközelebbi csordatársat, aki velünk egytípusú
                     Predator? nearestAnimal = null;
