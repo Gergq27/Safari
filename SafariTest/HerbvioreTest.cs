@@ -217,10 +217,11 @@ namespace SafariTest
             CheckIfDead();
         }
 
-        protected override void MoveAnimal(double stepSize)
+        protected override String MoveAnimal(double stepSize)
         {
             X += stepSize;
             Y += stepSize;
+            return null!;
         }
         public void MoveAnimal()
         {

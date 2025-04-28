@@ -239,8 +239,6 @@ namespace CyberKnights_Szafari.ViewModel
             _model.VisitorCountChanged += new EventHandler(Model_VisitorCountChangedEventHandler);
             _model.DifficultyChanged += new EventHandler(Model_DifficultyChangedEventHandler);
             _model.JeepCountChanged += new EventHandler(Model_JeepCountChangedEventHandler);
-            _model.GameWonEvent += new EventHandler(Model_GameWon);
-            _model.GameLostEvent += new EventHandler(Model_GameLost);
 
 
 
@@ -298,15 +296,6 @@ namespace CyberKnights_Szafari.ViewModel
         private void Model_EntityCreated(Object? sender, EntityEventArgs e)
         {
             Sprites.Add(new Sprite(e.Entity));
-        }
-
-        private void Model_GameWon(Object? sender, EventArgs e)
-        {
-            //TODO
-        }
-        private void Model_GameLost(Object? sender, EventArgs e)
-        {
-            //TODO
         }
 
 

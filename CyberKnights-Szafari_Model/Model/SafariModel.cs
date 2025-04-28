@@ -170,6 +170,10 @@ namespace CyberKnights_Szafari.Model
                 _lastTimeOfTheDayChange = Time;
             }
         }
+        private void StopTimer()
+        {
+            _modelTimer.Stop();
+        }
         public void OnEntityCreated(Entity e)
         {
             EntityCreated?.Invoke(this, new EntityEventArgs(e));
@@ -237,8 +241,20 @@ namespace CyberKnights_Szafari.Model
                     Predators.Add(predator);
                 }
             }
-            if (Herbivores.Count + Predators.Count == 0 && Time >= TimeSpan.FromDays(5)) OnGameLost();
-            if (Money <= 100) OnGameLost();
+            if (Herbivores.Count + Predators.Count == 0 && Time >= TimeSpan.FromSeconds(6000)) 
+            {
+                StopTimer();
+                OnGameLost();
+                
+            } 
+            if (Money <= 100) 
+            {
+                StopTimer();
+                OnGameLost();
+                
+            }
+            
+
             if (Difficulty == Difficulty.Easy)
             {
                 if (Herbivores.Count >= 10 && Predators.Count >= 10 && VisitorCount >= 7 && Money >= 3000)
@@ -255,7 +271,9 @@ namespace CyberKnights_Szafari.Model
                 }
                 if (Time - _thresholdsGoodFromThisTime >= TimeSpan.FromDays(90) && _areWeAboveThreshold)
                 {
+                    StopTimer();
                     OnGameWon();
+                    
                 }
             }
             else if (Difficulty == Difficulty.Medium)
@@ -274,7 +292,9 @@ namespace CyberKnights_Szafari.Model
                 }
                 if (Time - _thresholdsGoodFromThisTime >= TimeSpan.FromDays(180) && _areWeAboveThreshold)
                 {
+                    StopTimer();
                     OnGameWon();
+                    
                 }
             }
             else if (Difficulty == Difficulty.Hard)
@@ -293,7 +313,9 @@ namespace CyberKnights_Szafari.Model
                 }
                 if (Time - _thresholdsGoodFromThisTime >= TimeSpan.FromDays(360) && _areWeAboveThreshold)
                 {
+                    StopTimer();
                     OnGameWon();
+                    
                 }
             }
             return;
@@ -440,9 +462,19 @@ namespace CyberKnights_Szafari.Model
         /// </summary>
         private void StepAnimals()
         {
+            List<String> newAnimals = new List<String>();
             for (int i = 0; i < Animals.Count; i++)
             {
-                Animals[i].StepAnimal();
+                newAnimals.Add(Animals[i].StepAnimal());
+            }
+
+            for (int j = 0; j < Animals.Count; j++)
+            {
+                if(j < newAnimals.Count - 1)
+                {
+                    String child = newAnimals[j];
+                    CreateEntity(child, Animals[j].X, Animals[j].Y);
+                }
             }
         }
 
@@ -491,7 +523,7 @@ namespace CyberKnights_Szafari.Model
                 case "bush":
                     e = new Bush(x, y); break;
                 case "water":
-                    e = new Water(x, y, 100); break;
+                    e = new Water(x, y, 1000); break;
                 case "tree":
                     e = new Tree(x, y); break;
                 case "gazelle":
