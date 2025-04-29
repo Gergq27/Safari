@@ -103,6 +103,12 @@ namespace CyberKnights_Szafari.ViewModel
         /// </summary>
         public Cursor MouseCursor => _mouseStatus.Cursor;
 
+        public String Jeep1Parking => _model.ParkingJeeps >= 1 ? "Visible" : "Hidden";
+        public String Jeep2Parking => _model.ParkingJeeps >= 2 ? "Visible" : "Hidden";
+        public String Jeep3Parking => _model.ParkingJeeps >= 3 ? "Visible" : "Hidden";
+        public String Jeep4Parking => _model.ParkingJeeps >= 4 ? "Visible" : "Hidden";
+        public String Jeep5Parking => _model.ParkingJeeps >= 5 ? "Visible" : "Hidden";
+
         /// <summary>
         /// A Canvas mozgatásához és nagyításához
         /// </summary>
@@ -218,6 +224,14 @@ namespace CyberKnights_Szafari.ViewModel
             OnPropertyChanged(nameof(RoadItems));
         }
 
+        private void JeepParkingUpdate()
+        {
+            OnPropertyChanged(nameof(Jeep1Parking));
+            OnPropertyChanged(nameof(Jeep2Parking));
+            OnPropertyChanged(nameof(Jeep3Parking));
+            OnPropertyChanged(nameof(Jeep4Parking));
+        }
+
         #endregion
 
         #region Constructor
@@ -281,6 +295,8 @@ namespace CyberKnights_Szafari.ViewModel
         {
             UpdateGameMenu();
             UpdateSpritesPosition();
+
+            JeepParkingUpdate();
         }
 
         private void Model_MoneyUpdatedEventHandler(object? sender, EventArgs e)

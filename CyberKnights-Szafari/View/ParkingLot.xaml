@@ -1,0 +1,70 @@
+﻿<UserControl x:Class="CyberKnights_Szafari.View.ParkingLot"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:CyberKnights_Szafari.View"
+             mc:Ignorable="d"
+             d:DesignHeight="310"
+        d:DesignWidth="110">
+
+    <UserControl.Resources>
+        <Style TargetType="Image">
+            <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality"/>
+            <Setter Property="Height" Value="50"/>
+            <Setter Property="Width" Value="90"/>
+        </Style>
+        <Style TargetType="Line">
+            <Setter Property="Stroke" Value="White"/>
+            <Setter Property="X1" Value="10"/>
+            <Setter Property="X2" Value="100"/>
+            <Setter Property="StrokeThickness" Value="3"/>
+            <Setter Property="StrokeStartLineCap" Value="Round"/>
+            <Setter Property="StrokeEndLineCap" Value="Round"/>
+            <Setter Property="StrokeDashArray" Value="2 1"/>
+            <Setter Property="StrokeDashOffset" Value="1"/>
+        </Style>
+    </UserControl.Resources>
+    
+    <Canvas>
+        <Rectangle
+            Width="110"
+            Height="310"
+            Fill="#151515"/>
+
+        <Image
+            Canvas.Top="10"
+            Canvas.Left="10"
+            Source="/Assets/Images/car.png"
+            Visibility="{Binding Jeep1Parking}"/>
+
+        <Image
+            Canvas.Top="70"
+            Canvas.Left="10"
+            Source="/Assets/Images/car.png"
+            Visibility="{Binding Jeep2Parking}"/>
+
+        <Image
+            Canvas.Top="130"
+            Canvas.Left="10"
+            Source="/Assets/Images/car.png"
+            Visibility="{Binding Jeep3Parking}"/>
+
+        <Image
+            Canvas.Top="190"
+            Canvas.Left="10"
+            Source="/Assets/Images/car.png"
+            Visibility="{Binding Jeep4Parking}"/>
+
+        <Image
+            Canvas.Top="250"
+            Canvas.Left="10"
+            Source="/Assets/Images/car.png"
+            Visibility="{Binding Jeep5Parking}"/>
+
+        <Line Y1="65" Y2="65"/>
+        <Line Y1="125" Y2="125"/>
+        <Line Y1="185" Y2="185"/>
+        <Line Y1="245" Y2="245"/>
+    </Canvas>
+</UserControl>

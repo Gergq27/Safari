@@ -66,6 +66,7 @@ namespace CyberKnights_Szafari.Model
         public List<Jeep> Jeeps { private set; get; }
         public double ParkWidth { get; private set; }
         public double ParkHeight { get; private set; }
+        public int ParkingJeeps => Jeeps.Count(jeep => jeep.State == JeepState.Waiting);
 
         /// <summary>
         /// A látóhatár sugara. Ez a távolság, ameddig a dolgok látnak.
@@ -385,7 +386,7 @@ namespace CyberKnights_Szafari.Model
                     break;
                 }
             }
-
+            OnJeepCountChanged();
         }
         /// <summary>
         /// Lépteti a jeepeket.

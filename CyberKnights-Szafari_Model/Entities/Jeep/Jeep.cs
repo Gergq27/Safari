@@ -99,6 +99,7 @@ namespace CyberKnights_Szafari.Entities.Jeep
                     roadId = -1;
                     roadPointId = 0;
                     IsVisible = false;
+                    
                 }
             }
 
