@@ -406,6 +406,14 @@ namespace CyberKnights_Szafari.Model
         /// </summary>
         private bool IsValidPlantPlacement(Double x, Double y, Entity e)
         {
+            // A parkoló és a kapuk ellenőrzése
+            // Parkoló
+            if (50 < x && x < 170 && 120 < y && y < 430) return false;
+            // Kapuk
+            if (0 < x && x < 70 && 0 < y && y < 100) return false;
+            if (ParkWidth - 70 < x && x < ParkWidth && ParkHeight - 100 < y && y < ParkHeight) return false;
+
+
             int r = e.Radius;
             //Landmarkra nem lehet tenni semmit
             foreach (Landmark landmark in Landmarks)

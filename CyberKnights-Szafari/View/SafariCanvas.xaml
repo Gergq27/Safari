@@ -43,6 +43,8 @@
             x:Name="GameCanvas"
             ClipToBounds="True" 
             Background="#F0EBB6"
+            d:Width="2000"
+            d:Height="2000"
             Width="{Binding ParkWidth}"
             Height="{Binding ParkHeight}"
             RenderTransform="{Binding CanvasRender}"
@@ -50,8 +52,16 @@
             Cursor="{Binding MouseCursor}">
 
                 <local:ParkingLot
-                    Canvas.Top="150"
+                    Canvas.Top="120"
                     Canvas.Left="50"/>
+
+                <local:Gate
+                    Canvas.Top="0"
+                    Canvas.Left="0"/>
+
+                <local:Gate
+                    Canvas.Bottom="0"
+                    Canvas.Right="0"/>
 
                 <!-- Roads -->
                 <ItemsControl ItemsSource="{Binding RoadItems}">
