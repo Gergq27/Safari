@@ -105,7 +105,11 @@
                     </ItemsControl.ItemContainerStyle>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Image Source="{Binding Image}" Width="{Binding Width}" Height="{Binding Height}" IsHitTestVisible="False"/>
+                            <Image Source="{Binding Image}" Width="{Binding Width}" Height="{Binding Height}" IsHitTestVisible="False">
+                                <Image.RenderTransform>
+                                    <RotateTransform Angle="{Binding Angle}" CenterX="{Binding CenterX}" CenterY="{Binding CenterY}"/>
+                                </Image.RenderTransform>
+                            </Image>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>

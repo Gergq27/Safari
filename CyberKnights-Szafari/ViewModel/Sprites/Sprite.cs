@@ -79,6 +79,10 @@ namespace CyberKnights_Szafari.ViewModel
         /// </summary>
         public Double BoundY => Entity.Y - Radius;
 
+        public Double Angle => Entity.Angle;
+        public Double CenterX => Width / 2;
+        public Double CenterY => Height / 2;
+
         /// <summary>
         /// Sprite kirajzolása
         /// </summary>
@@ -93,6 +97,7 @@ namespace CyberKnights_Szafari.ViewModel
         {
             OnPropertyChanged(nameof(X));
             OnPropertyChanged(nameof(Y));
+            OnPropertyChanged(nameof(Angle));
             OnPropertyChanged(nameof(BoundX));
             OnPropertyChanged(nameof(BoundY));
         }
@@ -163,8 +168,8 @@ namespace CyberKnights_Szafari.ViewModel
                 case Jeep:
                     Image = @"../Assets/Images/car.png";
                     Width = 90;
-                    Height = 90;
-                    Offset = 45;
+                    Height = 50;
+                    Offset = 25;
                     Color = "#f2633b";
                     break;
                 default:

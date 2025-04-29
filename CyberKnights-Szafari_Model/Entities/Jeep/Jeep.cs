@@ -23,7 +23,7 @@ namespace CyberKnights_Szafari.Entities.Jeep
         IJeep jeepInterfaceToModel;
 
         #region Constructor
-        public Jeep(IJeep jeepInterfaceToModel) : base(0, 0, 35)
+        public Jeep(IJeep jeepInterfaceToModel) : base(0, 0, 25)
         {
             State = JeepState.Waiting;
             roadPointId = 0;
@@ -65,9 +65,14 @@ namespace CyberKnights_Szafari.Entities.Jeep
                     Math.Pow(aktRoad.Points[roadPointId].Y - aktRoad.Points[roadPointId + 1].Y, 2));
                 X += (aktRoad.Points[roadPointId + 1].X - aktRoad.Points[roadPointId].X) / distance * jeepInterfaceToModel.GameSpeed;
                 Y += (aktRoad.Points[roadPointId + 1].Y - aktRoad.Points[roadPointId].Y) / distance * jeepInterfaceToModel.GameSpeed;
+                
                 //Ha elértük a következő pontot, akkor lépünk egyet
                 if (Math.Sqrt(Math.Pow(X - aktRoad.Points[roadPointId + 1].X, 2) + Math.Pow(Y - aktRoad.Points[roadPointId + 1].Y, 2)) <= jeepInterfaceToModel.GameSpeed)
                 {
+                    Angle = Math.Atan2(
+                        aktRoad.Points[roadPointId + 1].Y - aktRoad.Points[roadPointId].Y,
+                        aktRoad.Points[roadPointId + 1].X - aktRoad.Points[roadPointId].X
+                    ) * 180 / Math.PI;
                     roadPointId++;
                     X = aktRoad.Points[roadPointId].X;
                     Y = aktRoad.Points[roadPointId].Y;
@@ -88,6 +93,10 @@ namespace CyberKnights_Szafari.Entities.Jeep
                 //Ha elértük a következő pontot, akkor lépünk egyet
                 if (Math.Sqrt(Math.Pow(X - aktRoad.Points[roadPointId - 1].X, 2) + Math.Pow(Y - aktRoad.Points[roadPointId - 1].Y, 2)) <= jeepInterfaceToModel.GameSpeed)
                 {
+                    Angle = Math.Atan2(
+                        aktRoad.Points[roadPointId - 1].Y - aktRoad.Points[roadPointId].Y,
+                        aktRoad.Points[roadPointId - 1].X - aktRoad.Points[roadPointId].X
+                    ) * 180 / Math.PI;
                     roadPointId--;
                     X = aktRoad.Points[roadPointId].X;
                     Y = aktRoad.Points[roadPointId].Y;
