@@ -14,6 +14,7 @@ using CyberKnights_Szafari.Entities.Landmarks;
 using CyberKnights_Szafari.Roads;
 using Newtonsoft.Json;
 using System.Runtime.Serialization;
+using CyberKnights_Szafari_Model.Model.Time;
 
 namespace CyberKnights_Szafari.Model
 {
@@ -29,11 +30,6 @@ namespace CyberKnights_Szafari.Model
 
         [JsonIgnore]
         private ISafariTimer _modelTimer;
-
-        /// <summary>
-        /// Mennyi idő telt el a legutóbbi napszakváltozás óta
-        /// </summary>
-        private TimeSpan _lastTimeOfTheDayChange;
 
         /// <summary>
         /// Annak a küszöbszámlálója, hogy az előző termelődés óta hány tick telt el.
@@ -57,6 +53,11 @@ namespace CyberKnights_Szafari.Model
         public TimeSpan Time { private set; get; }
 
         /// <summary>
+        /// Represents the time of the day.
+        /// </summary>
+        public TimeOfDay TimeOfDay { private set; get; }
+
+        /// <summary>
         /// List of all things in the Safari
         /// </summary>
         public List<Entity> Entities { private set; get; }
@@ -74,9 +75,19 @@ namespace CyberKnights_Szafari.Model
         public double ViewHorizonRadius { get; private set; } = 800;
 
         /// <summary>
-        /// Megadja, hogy hányat kell lépni tickenként.
+        /// Megadja hány tick esemény legyen másodpercenként
+        /// </summary>
+        public double TickFrequency { get; private set; } = 60;
+
+        /// <summary>
+        /// Megadja, hogy a játékbeli időt
         /// </summary>
         public double GameSpeed { get; set; } = 5;
+
+        /// <summary>
+        /// Mennyi idő telt el két tick között ezredmásodpercben
+        /// </summary>
+        public double TickTimeElapsed => GameSpeed * 1000.0;
 
         public int VisitorCount { get; private set; } = 0;
 
@@ -91,7 +102,7 @@ namespace CyberKnights_Szafari.Model
             _modelTimer = timer;
 
             Money = money;
-            Time = new(0);
+            Time = new(0, 0, 0, 0);
             Entities = [];
             Landmarks = [];
             Animals = [];
@@ -104,6 +115,7 @@ namespace CyberKnights_Szafari.Model
                 mapGenerator.GenerateMap();
             }
 
+            TimeOfDay = TimeOfDayExtensions.GetTimeOfDay(Time); 
             _modelTimer.Tick += ModelTimer_Tick!;
             _modelTimer.Start();
         }
@@ -135,10 +147,7 @@ namespace CyberKnights_Szafari.Model
         }
         private void ModelTimer_Tick(object sender, EventArgs e)
         {
-
-            Time += TimeSpan.FromSeconds(1.0 * GameSpeed);
-
-            //Napszakok
+            Time += TimeSpan.FromMilliseconds(TickTimeElapsed);
             CheckTimeOfTheDayChange();
 
             //Látogatók
@@ -162,13 +171,11 @@ namespace CyberKnights_Szafari.Model
 
         private void CheckTimeOfTheDayChange()
         {
-            // Például 33 másodpercenként változik a napszak
-            TimeSpan interval = TimeSpan.FromMilliseconds(2000);
-
-            if (Time - _lastTimeOfTheDayChange >= interval)
+            TimeOfDay newTimeOfDay = TimeOfDayExtensions.GetTimeOfDay(Time);
+            if (newTimeOfDay != TimeOfDay)
             {
+                TimeOfDay = newTimeOfDay;
                 OnTimeOfTheDayChanged();
-                _lastTimeOfTheDayChange = Time;
             }
         }
         private void StopTimer()
@@ -242,19 +249,19 @@ namespace CyberKnights_Szafari.Model
                     Predators.Add(predator);
                 }
             }
-            if (Herbivores.Count + Predators.Count == 0 && Time >= TimeSpan.FromSeconds(6000)) 
+            if (Herbivores.Count + Predators.Count == 0 && Time >= TimeSpan.FromSeconds(6000))
             {
                 StopTimer();
                 OnGameLost();
-                
-            } 
-            if (Money <= 100) 
-            {
-                StopTimer();
-                OnGameLost();
-                
+
             }
-            
+            if (Money <= 100)
+            {
+                StopTimer();
+                OnGameLost();
+
+            }
+
 
             if (Difficulty == Difficulty.Easy)
             {
@@ -274,7 +281,7 @@ namespace CyberKnights_Szafari.Model
                 {
                     StopTimer();
                     OnGameWon();
-                    
+
                 }
             }
             else if (Difficulty == Difficulty.Medium)
@@ -295,7 +302,7 @@ namespace CyberKnights_Szafari.Model
                 {
                     StopTimer();
                     OnGameWon();
-                    
+
                 }
             }
             else if (Difficulty == Difficulty.Hard)
@@ -316,7 +323,7 @@ namespace CyberKnights_Szafari.Model
                 {
                     StopTimer();
                     OnGameWon();
-                    
+
                 }
             }
             return;
@@ -479,7 +486,7 @@ namespace CyberKnights_Szafari.Model
 
             for (int j = 0; j < Animals.Count; j++)
             {
-                if(j < newAnimals.Count - 1)
+                if (j < newAnimals.Count - 1)
                 {
                     String child = newAnimals[j];
                     CreateEntity(child, Animals[j].X, Animals[j].Y);

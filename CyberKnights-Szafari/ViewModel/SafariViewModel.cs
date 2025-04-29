@@ -18,6 +18,8 @@ using System.Windows.Media;
 using System.Windows;
 using Point = System.Drawing.Point;
 using System.Windows.Shapes;
+using System.Transactions;
+using CyberKnights_Szafari_Model.Model.Time;
 
 namespace CyberKnights_Szafari.ViewModel
 {
@@ -49,6 +51,10 @@ namespace CyberKnights_Szafari.ViewModel
         /// A Canvas mozgatásához
         /// </summary>
         private TranslateTransform _canvasPan = new();
+
+        #endregion
+
+        #region Properties for View
 
         public string DifficultyString => _model.Difficulty switch
         {
@@ -89,6 +95,11 @@ namespace CyberKnights_Szafari.ViewModel
         public String GameTime => $"{_model.Time.Days + 1}. nap {_model.Time.Hours:D2}:{_model.Time.Minutes:D2}";
 
         /// <summary>
+        /// Nap vagy éjszaka
+        /// </summary>
+        public String IsNight => _model.TimeOfDay == TimeOfDay.Night ? "Visible" : "Hidden";
+
+        /// <summary>
         /// A safari szélessége
         /// </summary>
         public double ParkWidth => _model.ParkWidth;
@@ -122,6 +133,14 @@ namespace CyberKnights_Szafari.ViewModel
                 return transformGroup;
             }
         }
+
+        public GeometryGroup CanvasGeometry { get; set; } = new();
+
+        public DrawingBrush CanvasOpacity { get; set; }
+
+        private DrawingBrush _dayOpacity { get; set; }
+        private DrawingBrush _nightOpacity { get; set; }
+        private DrawingGroup _nightDrawingGroup { get; set; }
 
         #endregion
 
@@ -189,6 +208,17 @@ namespace CyberKnights_Szafari.ViewModel
         private void UpdateSpritesPosition()
         {
             foreach (Sprite s in Sprites) s.UpdatePosition();
+        }
+
+        private void UpdateSpritesLighting()
+        {
+            foreach (Sprite s in Sprites)
+            {
+                if (s.LightRadius > 0)
+                {
+                    s.UpdateLighting();
+                }
+            }
         }
 
         private void UpdateMouseCursor()
@@ -267,12 +297,52 @@ namespace CyberKnights_Szafari.ViewModel
             BuyJeepCommand = new RelayCommand(BuyJeepHandler!);
 
             // Entitások másolása
-            foreach (var entity in _model.Entities) Sprites.Add(new Sprite(entity));            
+            foreach (var entity in _model.Entities) Sprites.Add(new Sprite(entity));
+
+            _nightDrawingGroup = new DrawingGroup();
+
+            // Background (Transparent)
+            _nightDrawingGroup.Children.Add(new GeometryDrawing(
+                Brushes.Transparent,
+                null,
+                new RectangleGeometry(new Rect(0, 0, _model.ParkWidth, _model.ParkHeight))
+            ));
+
+            foreach (Sprite sprite in Sprites)
+                _nightDrawingGroup.Children.Add(new GeometryDrawing(
+                    Brushes.White,
+                    null,
+                    sprite.Light
+                ));
+
+            // Create the DrawingBrush
+            _nightOpacity = new DrawingBrush
+            {
+                Drawing = _nightDrawingGroup,
+                Viewport = new Rect(0, 0, _model.ParkWidth, _model.ParkHeight),
+                ViewportUnits = BrushMappingMode.Absolute,
+                Viewbox = new Rect(0, 0, _model.ParkWidth, _model.ParkHeight),
+                ViewboxUnits = BrushMappingMode.Absolute,
+            };
+
+            _dayOpacity = new DrawingBrush
+            {
+                Drawing = new GeometryDrawing(
+                    Brushes.Black,
+                    null,
+                    new RectangleGeometry(new Rect(0, 0, _model.ParkWidth, _model.ParkHeight))
+                )
+            };
+
+            CanvasOpacity = _dayOpacity;
+
+            OnPropertyChanged(nameof(CanvasOpacity));
 
             //Frissítjük a nézetet
             CanvasRoadUpdate();
             UpdateGameMenu();
             UpdateMouseCursor();
+            OnPropertyChanged(nameof(IsNight));
         }
 
         #endregion
@@ -297,6 +367,8 @@ namespace CyberKnights_Szafari.ViewModel
             UpdateSpritesPosition();
 
             JeepParkingUpdate();
+            if (_model.TimeOfDay == TimeOfDay.Night) 
+                UpdateSpritesLighting();
         }
 
         private void Model_MoneyUpdatedEventHandler(object? sender, EventArgs e)
@@ -311,7 +383,13 @@ namespace CyberKnights_Szafari.ViewModel
 
         private void Model_EntityCreated(Object? sender, EntityEventArgs e)
         {
-            Sprites.Add(new Sprite(e.Entity));
+            Sprite s = new Sprite(e.Entity);
+            Sprites.Add(s);
+            _nightDrawingGroup.Children.Add(new GeometryDrawing(
+                Brushes.White,
+                null,
+                s.Light
+            ));
         }
 
 
@@ -332,7 +410,10 @@ namespace CyberKnights_Szafari.ViewModel
 
         private void Model_TimeOfTheDayChanged(Object? sender, EventArgs e)
         {
-            //Napszak váltás TODO
+            Debug.WriteLine($"Time of the day changed!: {_model.TimeOfDay}");
+            CanvasOpacity = _model.TimeOfDay == TimeOfDay.Night ? _nightOpacity : _dayOpacity;
+            OnPropertyChanged(nameof(IsNight));
+            OnPropertyChanged(nameof(CanvasOpacity));
         }
 
         #endregion
@@ -587,6 +668,7 @@ namespace CyberKnights_Szafari.ViewModel
                 }
             }
         }
+
         #endregion
     }
 }
