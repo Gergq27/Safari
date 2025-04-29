@@ -12,6 +12,12 @@
         <Style TargetType="Image">
             <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality"/>
         </Style>
+        <Style x:Key="Road" TargetType="Line">
+            <Setter Property="Stroke" Value="#151515"/>
+            <Setter Property="StrokeThickness" Value="10"/>
+            <Setter Property="StrokeStartLineCap" Value="Round"/>
+            <Setter Property="StrokeEndLineCap" Value="Round"/>
+        </Style>
     </UserControl.Resources>
     
     <Border
@@ -49,7 +55,11 @@
             Height="{Binding ParkHeight}"
             RenderTransform="{Binding CanvasRender}"
             RenderTransformOrigin="0.5,0.5"
-            Cursor="{Binding MouseCursor}">
+            Cursor="{Binding MouseCursor}"
+            SnapsToDevicePixels="True"
+            UseLayoutRounding="True"
+            RenderOptions.EdgeMode="Unspecified"
+            RenderOptions.BitmapScalingMode="HighQuality">
 
                 <local:ParkingLot
                     Canvas.Top="120"
@@ -74,8 +84,7 @@
                         <DataTemplate>
                             <Line X1="{Binding X1}" Y1="{Binding Y1}"
                             X2="{Binding X2}" Y2="{Binding Y2}"
-                            Stroke="#151515" StrokeThickness="10"
-                            StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            Style="{StaticResource Road}"/>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
