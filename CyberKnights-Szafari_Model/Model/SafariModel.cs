@@ -15,6 +15,7 @@ using CyberKnights_Szafari.Roads;
 using Newtonsoft.Json;
 using System.Runtime.Serialization;
 using CyberKnights_Szafari_Model.Model.Time;
+using CyberKnights_Szafari_Model.Entities.Landmarks;
 
 namespace CyberKnights_Szafari.Model
 {
@@ -102,7 +103,7 @@ namespace CyberKnights_Szafari.Model
             _modelTimer = timer;
 
             Money = money;
-            Time = new(0, 0, 0, 0);
+            Time = new(0, 17, 0, 0);
             Entities = [];
             Landmarks = [];
             Animals = [];
@@ -166,7 +167,7 @@ namespace CyberKnights_Szafari.Model
             OnTimeUpdated();
 
             //Ellenőrizzük, hogy a játék véget ért-e
-            CheckGameEnd();
+            // CheckGameEnd();
         }
 
         private void CheckTimeOfTheDayChange()
@@ -550,6 +551,8 @@ namespace CyberKnights_Szafari.Model
                     e = new Zebra(x, y, this); break;
                 case "leopard":
                     e = new Leopard(x, y, this); break;
+                case "lamp":
+                    e = new Lamp(x, y); break;
                 default:
                     Debug.WriteLine("Entity Not Found!: " + type);
                     break;

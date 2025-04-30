@@ -12,6 +12,7 @@ using CyberKnights_Szafari.Entities.Jeep;
 using System.Windows.Media.Animation;
 using System.Windows.Media;
 using System.Windows;
+using CyberKnights_Szafari_Model.Entities.Landmarks;
 
 namespace CyberKnights_Szafari.ViewModel
 {
@@ -89,9 +90,9 @@ namespace CyberKnights_Szafari.ViewModel
         /// <summary>
         /// Az entitás világításánal sugara, ha null, akkor nem világít
         /// </summary>
-        public Double LightRadius { private set; get; } = 100;
+        public Double LightRadius { private set; get; } = 0;
 
-        public EllipseGeometry Light { private set; get; }
+        public EllipseGeometry? Light { private set; get; } = null;
 
         /// <summary>
         /// Sprite kirajzolása
@@ -101,7 +102,7 @@ namespace CyberKnights_Szafari.ViewModel
         {
             Entity = entity;
             GetImage();
-            Light = new EllipseGeometry(new Point(Entity.X, Entity.Y), LightRadius, LightRadius);
+            if (LightRadius != 0) Light = new EllipseGeometry(new Point(Entity.X, Entity.Y), LightRadius, LightRadius);
         }
 
         public void UpdatePosition()
@@ -115,6 +116,7 @@ namespace CyberKnights_Szafari.ViewModel
 
         public void UpdateLighting()
         {
+            if (Light == null) return;
             Light.Center = new Point(Entity.X, Entity.Y);
         }
 
@@ -187,6 +189,15 @@ namespace CyberKnights_Szafari.ViewModel
                     Height = 50;
                     Offset = 25;
                     Color = "#f2633b";
+                    LightRadius = 200;
+                    break;
+                case Lamp:
+                    Image = @"../Assets/Images/flower2.png";
+                    Width = 50;
+                    Height = 50;
+                    Offset = 25;
+                    LightRadius = 300;
+                    Color = "orange";
                     break;
                 default:
                     Image = @"../Assets/Images/flower1.png";

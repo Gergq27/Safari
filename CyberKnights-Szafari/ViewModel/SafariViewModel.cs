@@ -20,6 +20,8 @@ using Point = System.Drawing.Point;
 using System.Windows.Shapes;
 using System.Transactions;
 using CyberKnights_Szafari_Model.Model.Time;
+using System.Security.Policy;
+using System.Windows.Media.Media3D;
 
 namespace CyberKnights_Szafari.ViewModel
 {
@@ -142,6 +144,21 @@ namespace CyberKnights_Szafari.ViewModel
         private DrawingBrush _nightOpacity { get; set; }
         private DrawingGroup _nightDrawingGroup { get; set; }
 
+        private RadialGradientBrush _lightingBrush = new RadialGradientBrush
+        {
+            Center = new System.Windows.Point(0.5, 0.5),
+            RadiusX = 0.5,
+            RadiusY = 0.5,
+            GradientStops = {
+                    new GradientStop(Colors.White, 0), 
+                    new GradientStop(System.Windows.Media.Color.FromArgb(175, 255, 255, 255), 0.8), 
+                    new GradientStop(Colors.Transparent, 1)
+                }
+
+        };
+
+        //private Brush _nightTransparency;
+
         #endregion
 
         #region Commands
@@ -212,13 +229,7 @@ namespace CyberKnights_Szafari.ViewModel
 
         private void UpdateSpritesLighting()
         {
-            foreach (Sprite s in Sprites)
-            {
-                if (s.LightRadius > 0)
-                {
-                    s.UpdateLighting();
-                }
-            }
+            foreach (Sprite s in Sprites) s.UpdateLighting();
         }
 
         private void UpdateMouseCursor()
@@ -301,6 +312,8 @@ namespace CyberKnights_Szafari.ViewModel
 
             _nightDrawingGroup = new DrawingGroup();
 
+            //_nightTransparency = new();
+
             // Background (Transparent)
             _nightDrawingGroup.Children.Add(new GeometryDrawing(
                 Brushes.Transparent,
@@ -310,7 +323,7 @@ namespace CyberKnights_Szafari.ViewModel
 
             foreach (Sprite sprite in Sprites)
                 _nightDrawingGroup.Children.Add(new GeometryDrawing(
-                    Brushes.White,
+                    _lightingBrush,
                     null,
                     sprite.Light
                 ));
@@ -386,7 +399,7 @@ namespace CyberKnights_Szafari.ViewModel
             Sprite s = new Sprite(e.Entity);
             Sprites.Add(s);
             _nightDrawingGroup.Children.Add(new GeometryDrawing(
-                Brushes.White,
+                _lightingBrush,
                 null,
                 s.Light
             ));
