@@ -103,7 +103,7 @@ namespace CyberKnights_Szafari.Model
             _modelTimer = timer;
 
             Money = money;
-            Time = new(0, 17, 0, 0);
+            Time = new(0, 0, 0, 0);
             Entities = [];
             Landmarks = [];
             Animals = [];
@@ -167,7 +167,7 @@ namespace CyberKnights_Szafari.Model
             OnTimeUpdated();
 
             //Ellenőrizzük, hogy a játék véget ért-e
-            // CheckGameEnd();
+            CheckGameEnd();
         }
 
         private void CheckTimeOfTheDayChange()
