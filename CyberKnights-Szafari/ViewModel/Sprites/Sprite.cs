@@ -192,10 +192,10 @@ namespace CyberKnights_Szafari.ViewModel
                     LightRadius = 200;
                     break;
                 case Lamp:
-                    Image = @"../Assets/Images/flower2.png";
-                    Width = 50;
-                    Height = 50;
-                    Offset = 25;
+                    Image = @"../Assets/Images/lamp.png";
+                    Width = 35;
+                    Height = 55;
+                    Offset = 20;
                     LightRadius = 300;
                     Color = "orange";
                     break;

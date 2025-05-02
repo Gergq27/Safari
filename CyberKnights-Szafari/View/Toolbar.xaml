@@ -68,7 +68,7 @@
                 <Image Source="/Assets/Images/car.png"/>
             </Button>
             <Button Command="{Binding CreateEntityCommand}" CommandParameter="lamp">
-                <Image Source="/Assets/Images/flower2.png"/>
+                <Image Source="/Assets/Images/lamp.png"/>
             </Button>
             <Button Command="{Binding CreateEntityCommand}" CommandParameter="grass">
                 <Image Source="/Assets/Images/grass.png"/>

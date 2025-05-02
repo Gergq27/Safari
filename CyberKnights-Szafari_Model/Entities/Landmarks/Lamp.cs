@@ -9,6 +9,6 @@ namespace CyberKnights_Szafari_Model.Entities.Landmarks
 {
     public class Lamp : Landmark
     {
-        public Lamp(double x, double y) : base(x, y, 25) { }
+        public Lamp(double x, double y) : base(x, y, 15) { }
     }
 }

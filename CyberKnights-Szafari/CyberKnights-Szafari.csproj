@@ -20,6 +20,7 @@
     <None Remove="Assets\Icons\zoomin.png" />
     <None Remove="Assets\Icons\zoomout.png" />
     <None Remove="Assets\Images\car.png" />
+    <None Remove="Assets\Images\lamp.png" />
     <None Remove="Assets\Images\road.png" />
   </ItemGroup>
 
@@ -51,6 +52,7 @@
     <Resource Include="Assets\Images\flower2.png" />
     <Resource Include="Assets\Images\flower3.png" />
     <Resource Include="Assets\Images\grass.png" />
+    <Resource Include="Assets\Images\lamp.png" />
     <Resource Include="Assets\Images\road.png" />
     <Resource Include="Assets\Images\tree.png" />
     <Resource Include="Assets\Images\water.png" />

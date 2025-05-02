@@ -9,24 +9,20 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Diagnostics;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Input;
 using CyberKnights_Szafari.Model.SafariEventArgs;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows;
 using Point = System.Drawing.Point;
-using System.Windows.Shapes;
-using System.Transactions;
+using Color = System.Windows.Media.Color;
 using CyberKnights_Szafari_Model.Model.Time;
-using System.Security.Policy;
-using System.Windows.Media.Media3D;
 
 namespace CyberKnights_Szafari.ViewModel
 {
     public class SafariViewModel : ViewModelBase
     {
+
         #region Private Fields
 
         /// <summary>
@@ -53,6 +49,37 @@ namespace CyberKnights_Szafari.ViewModel
         /// A Canvas mozgatásához
         /// </summary>
         private TranslateTransform _canvasPan = new();
+
+        /// <summary>
+        /// Átmenet a nappal és éjszaka között
+        /// </summary>
+        private int _timeOfDayTransition = 0;
+
+        /// <summary>
+        /// A világítás rajzolásához
+        /// </summary>
+        private DrawingGroup _nightDrawingGroup { get; set; }
+
+        /// <summary>
+        /// A éjszakai háttér színe
+        /// </summary>
+        private SolidColorBrush _nightTransparency = new SolidColorBrush(Colors.Black);
+
+        /// <summary>
+        /// A világítás színe
+        /// </summary>
+        private RadialGradientBrush _lightingBrush = new RadialGradientBrush
+        {
+            Center = new System.Windows.Point(0.5, 0.5),
+            RadiusX = 0.5,
+            RadiusY = 0.5,
+            GradientStops = {
+                new GradientStop(Colors.White, 0),
+                new GradientStop(System.Windows.Media.Color.FromArgb(175, 255, 255, 255), 0.8),
+                new GradientStop(Colors.Transparent, 1)
+            }
+
+        };
 
         #endregion
 
@@ -136,28 +163,10 @@ namespace CyberKnights_Szafari.ViewModel
             }
         }
 
-        public GeometryGroup CanvasGeometry { get; set; } = new();
-
+        /// <summary>
+        /// A világítás rajzolásához a canvasan
+        /// </summary>
         public DrawingBrush CanvasOpacity { get; set; }
-
-        private DrawingBrush _dayOpacity { get; set; }
-        private DrawingBrush _nightOpacity { get; set; }
-        private DrawingGroup _nightDrawingGroup { get; set; }
-
-        private RadialGradientBrush _lightingBrush = new RadialGradientBrush
-        {
-            Center = new System.Windows.Point(0.5, 0.5),
-            RadiusX = 0.5,
-            RadiusY = 0.5,
-            GradientStops = {
-                    new GradientStop(Colors.White, 0), 
-                    new GradientStop(System.Windows.Media.Color.FromArgb(175, 255, 255, 255), 0.8), 
-                    new GradientStop(Colors.Transparent, 1)
-                }
-
-        };
-
-        //private Brush _nightTransparency;
 
         #endregion
 
@@ -229,7 +238,16 @@ namespace CyberKnights_Szafari.ViewModel
 
         private void UpdateSpritesLighting()
         {
+            UpdateCanvasOpacity();
             foreach (Sprite s in Sprites) s.UpdateLighting();
+        }
+
+        private void UpdateCanvasOpacity()
+        {
+            Color c = _nightTransparency.Color;
+            c.A = (byte)((c.A + _timeOfDayTransition) % 256);
+            _nightTransparency.Color = Color.FromArgb(c.A, c.R, c.G, c.B);
+            if (c.A == 15 || c.A == 255) _timeOfDayTransition = 0;
         }
 
         private void UpdateMouseCursor()
@@ -312,11 +330,9 @@ namespace CyberKnights_Szafari.ViewModel
 
             _nightDrawingGroup = new DrawingGroup();
 
-            //_nightTransparency = new();
-
             // Background (Transparent)
             _nightDrawingGroup.Children.Add(new GeometryDrawing(
-                Brushes.Transparent,
+                _nightTransparency,
                 null,
                 new RectangleGeometry(new Rect(0, 0, _model.ParkWidth, _model.ParkHeight))
             ));
@@ -329,7 +345,7 @@ namespace CyberKnights_Szafari.ViewModel
                 ));
 
             // Create the DrawingBrush
-            _nightOpacity = new DrawingBrush
+            CanvasOpacity = new DrawingBrush
             {
                 Drawing = _nightDrawingGroup,
                 Viewport = new Rect(0, 0, _model.ParkWidth, _model.ParkHeight),
@@ -337,17 +353,6 @@ namespace CyberKnights_Szafari.ViewModel
                 Viewbox = new Rect(0, 0, _model.ParkWidth, _model.ParkHeight),
                 ViewboxUnits = BrushMappingMode.Absolute,
             };
-
-            _dayOpacity = new DrawingBrush
-            {
-                Drawing = new GeometryDrawing(
-                    Brushes.Black,
-                    null,
-                    new RectangleGeometry(new Rect(0, 0, _model.ParkWidth, _model.ParkHeight))
-                )
-            };
-
-            CanvasOpacity = _dayOpacity;
 
             OnPropertyChanged(nameof(CanvasOpacity));
 
@@ -380,8 +385,7 @@ namespace CyberKnights_Szafari.ViewModel
             UpdateSpritesPosition();
 
             JeepParkingUpdate();
-            if (_model.TimeOfDay == TimeOfDay.Night) 
-                UpdateSpritesLighting();
+            UpdateSpritesLighting();
         }
 
         private void Model_MoneyUpdatedEventHandler(object? sender, EventArgs e)
@@ -424,7 +428,7 @@ namespace CyberKnights_Szafari.ViewModel
         private void Model_TimeOfTheDayChanged(Object? sender, EventArgs e)
         {
             Debug.WriteLine($"Time of the day changed!: {_model.TimeOfDay}");
-            CanvasOpacity = _model.TimeOfDay == TimeOfDay.Night ? _nightOpacity : _dayOpacity;
+            _timeOfDayTransition = _model.TimeOfDay == TimeOfDay.Night ? -1 : 1;
             OnPropertyChanged(nameof(IsNight));
             OnPropertyChanged(nameof(CanvasOpacity));
         }
