@@ -121,7 +121,7 @@ namespace CyberKnights_Szafari.ViewModel
         /// <summary>
         /// Játékbeli idő
         /// </summary>
-        public String GameTime => $"{_model.Time.Days + 1}. nap {_model.Time.Hours:D2}:{_model.Time.Minutes:D2}";
+        public String GameTime => $"{_model.Time.Days + 1}. nap {_model.Time.Hours:D2}:{_model.Time.Minutes:D2} ×{_model.GameSpeed}";
 
         /// <summary>
         /// Nap vagy éjszaka
@@ -206,6 +206,16 @@ namespace CyberKnights_Szafari.ViewModel
         /// Parancs az alapértelmezett zoom visszaálljtáshoz
         /// </summary>
         public ICommand DefaultZoomCommand { get; set; }
+
+        /// <summary>
+        /// Parancs a zoomoláshoz
+        /// </summary>
+        public ICommand ZoomCommand { get; set; }
+
+        /// <summary>
+        /// Parancs a játék sebességének megváltoztatásához
+        /// </summary>
+        public ICommand ChangeGameSpeedCommand { get; set; }
 
         /// <summary>
         /// Parancs a jeep megvásárlásához
@@ -323,6 +333,8 @@ namespace CyberKnights_Szafari.ViewModel
             CanvasMouseMoveCommand = new RelayCommand<object>(MouseMoveHandler!);
             CanvasMouseWheelCommand = new RelayCommand<object>(MouseWheelHandler!);
             DefaultZoomCommand = new RelayCommand(DefaultZoomHandler!);
+            ZoomCommand = new RelayCommand<String?>(ZoomHandler!);
+            ChangeGameSpeedCommand = new RelayCommand<String?>(ChangeGameSpeedHandler!);
             BuyJeepCommand = new RelayCommand(BuyJeepHandler!);
 
             // Entitások másolása
@@ -465,6 +477,24 @@ namespace CyberKnights_Szafari.ViewModel
             _canvasZoom.ScaleX = _canvasZoom.ScaleY = 2;
             UpdateCanvasRender();
         }
+
+        private void ZoomHandler(String? direction)
+        {
+            double zoomFactor = Math.Clamp(_canvasZoom.ScaleX * (direction == "in" ? 1.1 : 0.9), 0.2, 5);
+            _canvasZoom.ScaleX = zoomFactor;
+            _canvasZoom.ScaleY = zoomFactor;
+            UpdateCanvasRender();
+        }
+
+        private void ChangeGameSpeedHandler(String? direction)
+        {
+            if (direction == "up") _model.GameSpeed++;
+            else if (direction == "down") _model.GameSpeed--;
+            else if (direction == "pause") _model.GameSpeed = _model.GameSpeed == 0 ? 4 : 0;
+
+            _model.GameSpeed = Math.Clamp(_model.GameSpeed, 0, 25);
+        }
+
         /// <summary>
         /// A jeep megvásárlásának parancs kezelője.
         /// </summary>

@@ -10,10 +10,13 @@
 </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Assets\Icons\backward.png" />
     <None Remove="Assets\Icons\car.png" />
+    <None Remove="Assets\Icons\forward.png" />
     <None Remove="Assets\Icons\gamepad.png" />
     <None Remove="Assets\Icons\home.png" />
     <None Remove="Assets\Icons\money.png" />
+    <None Remove="Assets\Icons\play.png" />
     <None Remove="Assets\Icons\time.png" />
     <None Remove="Assets\Icons\users.png" />
     <None Remove="Assets\Icons\zoom.png" />
@@ -22,6 +25,10 @@
     <None Remove="Assets\Images\car.png" />
     <None Remove="Assets\Images\lamp.png" />
     <None Remove="Assets\Images\road.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\Icons\play.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -36,7 +43,9 @@
   </ItemGroup>
 
  <ItemGroup>
+    <Resource Include="Assets\Icons\backward.png" />
     <Resource Include="Assets\Icons\car.png" />
+    <Resource Include="Assets\Icons\forward.png" />
     <Resource Include="Assets\Icons\gamepad.png" />
     <Resource Include="Assets\Icons\home.png" />
     <Resource Include="Assets\Icons\money.png" />

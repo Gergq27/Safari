@@ -74,16 +74,28 @@
                 <TextBlock Text="{Binding JeepCount}" d:Text="2"/>
             </StackPanel>
 
-            <Button Command="{Binding ZoomCommand}" Style="{StaticResource ImageButton}" CommandParameter="in" Margin="10 0 0 0">
+            <Button Command="{Binding ZoomCommand}" Style="{StaticResource ImageButton}" CommandParameter="out" Margin="10 0 0 0">
                <Image Source="/Assets/Icons/zoomout.png"/>
            </Button>
            <Button Command="{Binding DefaultZoomCommand}" Style="{StaticResource ImageButton}" Margin="7, 0">
                <Image Source="/Assets/Icons/home.png"/>
            </Button>
-           <Button Command="{Binding ZoomCommand}" Style="{StaticResource ImageButton}" CommandParameter="out">
+           <Button Command="{Binding ZoomCommand}" Style="{StaticResource ImageButton}" CommandParameter="in">
                 <Image Source="/Assets/Icons/zoomin.png"/>
-           </Button>
-       </StackPanel>
+            </Button>
+
+            <Button Command="{Binding ChangeGameSpeedCommand}" Style="{StaticResource ImageButton}" CommandParameter="down" Margin="20 0 0 0">
+                <Image Source="/Assets/Icons/backward.png"/>
+            </Button>
+
+            <Button Command="{Binding ChangeGameSpeedCommand}" Style="{StaticResource ImageButton}" CommandParameter="pause" Margin="7, 0">
+                <Image Source="/Assets/Icons/play.png"/>
+            </Button>
+
+            <Button Command="{Binding ChangeGameSpeedCommand}" Style="{StaticResource ImageButton}" CommandParameter="up">
+                <Image Source="/Assets/Icons/forward.png"/>
+            </Button>
+        </StackPanel>
        
    </Border>
    
