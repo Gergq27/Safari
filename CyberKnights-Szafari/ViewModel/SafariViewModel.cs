@@ -41,6 +41,11 @@ namespace CyberKnights_Szafari.ViewModel
         private List<Point> _actualRoadPoint = new List<Point>();
 
         /// <summary>
+        /// A kiválasztott entitás sprite-ja.
+        /// </summary>
+        private Sprite? _selectedSprite = null;
+
+        /// <summary>
         /// A Canvas nagyításához
         /// </summary>
         private ScaleTransform _canvasZoom = new(2, 2);
@@ -143,6 +148,10 @@ namespace CyberKnights_Szafari.ViewModel
         /// </summary>
         public Cursor MouseCursor => _mouseStatus.Cursor;
 
+        public String InfoBarVisible => _selectedSprite != null ? "Visible" : "Hidden";
+
+        public String InfoBarText => _selectedSprite != null ? _selectedSprite.Entity.Info : "Nincs Entitás kiválasztva!";
+
         public String Jeep1Parking => _model.ParkingJeeps >= 1 ? "Visible" : "Hidden";
         public String Jeep2Parking => _model.ParkingJeeps >= 2 ? "Visible" : "Hidden";
         public String Jeep3Parking => _model.ParkingJeeps >= 3 ? "Visible" : "Hidden";
@@ -221,6 +230,8 @@ namespace CyberKnights_Szafari.ViewModel
         /// Parancs a jeep megvásárlásához
         /// </summary>
         public ICommand BuyJeepCommand { get; set; }
+        public ICommand SelectSpriteCommand { get; set; }
+        public ICommand DeleteSpriteSelection { get; set; }
 
 
         #endregion
@@ -301,6 +312,12 @@ namespace CyberKnights_Szafari.ViewModel
             OnPropertyChanged(nameof(Jeep4Parking));
         }
 
+        private void UpdateInfoBar()
+        {
+            OnPropertyChanged(nameof(InfoBarVisible));
+            OnPropertyChanged(nameof(InfoBarText));
+        }
+
         #endregion
 
         #region Constructor
@@ -336,6 +353,8 @@ namespace CyberKnights_Szafari.ViewModel
             ZoomCommand = new RelayCommand<String?>(ZoomHandler!);
             ChangeGameSpeedCommand = new RelayCommand<String?>(ChangeGameSpeedHandler!);
             BuyJeepCommand = new RelayCommand(BuyJeepHandler!);
+            SelectSpriteCommand = new RelayCommand<MouseButtonEventArgs>(SelectSpriteCommandHandler!);
+            DeleteSpriteSelection = new RelayCommand(DeleteSpriteSelectionHandler!);
 
             // Entitások másolása
             foreach (var entity in _model.Entities) Sprites.Add(new Sprite(entity));
@@ -395,9 +414,9 @@ namespace CyberKnights_Szafari.ViewModel
         {
             UpdateGameMenu();
             UpdateSpritesPosition();
-
             JeepParkingUpdate();
             UpdateSpritesLighting();
+            UpdateInfoBar();
         }
 
         private void Model_MoneyUpdatedEventHandler(object? sender, EventArgs e)
@@ -503,6 +522,26 @@ namespace CyberKnights_Szafari.ViewModel
             _model.BuyJeep();
         }
 
+        private void SelectSpriteCommandHandler(MouseButtonEventArgs me)
+        {
+            
+            Debug.WriteLine(me.Source);
+            if ( me.Source is Image img)
+            {
+                if (img.DataContext is Sprite sprite)
+                {
+                    _selectedSprite = sprite;
+                    UpdateInfoBar();
+                }
+            }
+            me.Handled = false;
+        }
+        private void DeleteSpriteSelectionHandler()
+        {
+            _selectedSprite = null;
+            UpdateInfoBar();
+        }
+
         #endregion
 
         #region Mouse Command Methods
@@ -517,41 +556,41 @@ namespace CyberKnights_Szafari.ViewModel
 
             if (e is MouseEventArgs me)
             {
-                //Touchpad miatt ellenőrizni kell, hogy a bal gomb lenyomva van-e
-                //if (me.LeftButton != MouseButtonState.Pressed)
-                //{
-                //    return;
-                //}
-                if (me.Source is Canvas canvas)
+                Canvas? canvas = null;
+                if (me.Source is Canvas c) canvas = c;
+                if (me.Source is Image img)
                 {
-                    double x = me.GetPosition(canvas).X;
-                    double y = me.GetPosition(canvas).Y;
-                    switch (_mouseStatus.status)
-                    {
-                        case MouseClickStatus.None:
-                            _mouseStatus.status = MouseClickStatus.Panning;
-                            _mouseStatus.poz = (x, y);
-                            break;
-                        case MouseClickStatus.PlaceEntity:
-                            if (_mouseStatus.param != null)
-                                _model.CreateEntity(_mouseStatus.param, x, y);
-                            _mouseStatus.status = MouseClickStatus.None;
-                            _mouseStatus.param = null;
-                            break;
-                        case MouseClickStatus.RoadStart:
-                            //Innen kezdődik ez az aktuális út megrajzolása
-                            _actualRoadPoint.Clear();
-                            //Beletesszük talán a pontot
-                            MayAddPointToRoad(x, y);
-                            //Beállítjuk, hogy húzással a többi pontot is be tudjuk tenni
-                            _mouseStatus.status = MouseClickStatus.RoadMove;
-                            break;
-                        default:
-                            break;
-                    }
-
-                    UpdateMouseCursor();
+                    if (img.Parent is Canvas can) canvas = can;
                 }
+                if (canvas == null) return;
+
+                double x = me.GetPosition(canvas).X;
+                double y = me.GetPosition(canvas).Y;
+                switch (_mouseStatus.status)
+                {
+                    case MouseClickStatus.None:
+                        _mouseStatus.status = MouseClickStatus.Panning;
+                        _mouseStatus.poz = (x, y);
+                        break;
+                    case MouseClickStatus.PlaceEntity:
+                        if (_mouseStatus.param != null)
+                            _model.CreateEntity(_mouseStatus.param, x, y);
+                        _mouseStatus.status = MouseClickStatus.None;
+                        _mouseStatus.param = null;
+                        break;
+                    case MouseClickStatus.RoadStart:
+                        //Innen kezdődik ez az aktuális út megrajzolása
+                        _actualRoadPoint.Clear();
+                        //Beletesszük talán a pontot
+                        MayAddPointToRoad(x, y);
+                        //Beállítjuk, hogy húzással a többi pontot is be tudjuk tenni
+                        _mouseStatus.status = MouseClickStatus.RoadMove;
+                        break;
+                    default:
+                        break;
+                }
+
+                UpdateMouseCursor();
             }
         }
 

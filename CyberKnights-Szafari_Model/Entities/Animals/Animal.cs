@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Reflection.Emit;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -18,6 +19,7 @@ namespace CyberKnights_Szafari.Entities.Animals
         public Int32 MaxHunger { get; protected set; }
         public Int32 MaxThirst { get; protected set; }
         public Int32 YearsToReproduce { get; protected set; } = 100;
+        public override String Info => $"Hunger: {Hunger:F1}/{MaxHunger} Thirst: {Thirst:F1}/{MaxThirst}";
 
         protected IAnimal _animalInterfaceToModel;
         protected double _hungerRate;

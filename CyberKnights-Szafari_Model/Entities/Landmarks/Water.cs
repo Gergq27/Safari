@@ -11,6 +11,9 @@ namespace CyberKnights_Szafari.Entities.Landmarks
         protected double Level;
         public double GetLevel() { return Level; }
 
+
+        public override String Info => $"Víz szintje: {Level}";
+
         public Water(Double x, Double y, Int32 l) : base(x, y, 75)
         {
             Level = l;

@@ -13,6 +13,8 @@ using System.Windows.Media.Animation;
 using System.Windows.Media;
 using System.Windows;
 using CyberKnights_Szafari_Model.Entities.Landmarks;
+using System.Windows.Input;
+using CommunityToolkit.Mvvm.Input;
 
 namespace CyberKnights_Szafari.ViewModel
 {
@@ -94,6 +96,8 @@ namespace CyberKnights_Szafari.ViewModel
 
         public EllipseGeometry? Light { private set; get; } = null;
 
+        public ICommand SelectSpriteCommand { get; set; }
+
         /// <summary>
         /// Sprite kirajzolása
         /// </summary>
@@ -103,6 +107,12 @@ namespace CyberKnights_Szafari.ViewModel
             Entity = entity;
             GetImage();
             if (LightRadius != 0) Light = new EllipseGeometry(new Point(Entity.X, Entity.Y), LightRadius, LightRadius);
+
+            SelectSpriteCommand = new RelayCommand<object>((sender) =>
+            {
+                Debug.WriteLine(sender);
+                Debug.WriteLine("Selected sprite!: " + entity);
+            });
         }
 
         public void UpdatePosition()

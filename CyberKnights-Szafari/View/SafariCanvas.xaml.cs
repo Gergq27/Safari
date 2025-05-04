@@ -24,5 +24,10 @@ namespace CyberKnights_Szafari.View
         {
             InitializeComponent();
         }
+
+        private void Image_MouseLeftButtonUp(Object sender, MouseButtonEventArgs e)
+        {
+
+        }
     }
 }

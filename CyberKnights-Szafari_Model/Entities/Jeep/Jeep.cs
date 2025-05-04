@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Reflection.Emit;
 using System.Text;
 using System.Threading.Tasks;
 using CyberKnights_Szafari.Entities.Animals;
@@ -16,6 +17,8 @@ namespace CyberKnights_Szafari.Entities.Jeep
         private int roadId=-1;
         public int RoadId => roadId;
         public int RoadPointId => roadPointId;
+
+        public override String Info => $"Jeep";
 
         public JeepState State { get; private set; } = new JeepState();
         public int CarriedVisitorCount { get; private set; } = 0;

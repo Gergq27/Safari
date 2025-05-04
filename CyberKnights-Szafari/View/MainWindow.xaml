@@ -17,18 +17,20 @@
            <ColumnDefinition Width="20"/>
        </Grid.ColumnDefinitions>
 
-       <Grid.RowDefinitions>
-           <RowDefinition Height="20"/>
-           <RowDefinition Height="50"/>
-           <RowDefinition Height="160"/>
-           <RowDefinition Height="*"/>
-           <RowDefinition Height="64"/>
-           <RowDefinition Height="20"/>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="20"/>
+            <RowDefinition Height="50"/>
+            <RowDefinition Height="160"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="42"/>
+            <RowDefinition Height="10"/>
+            <RowDefinition Height="64"/>
+            <RowDefinition Height="20"/>
        </Grid.RowDefinitions>
 
        <local:SafariCanvas
            Grid.Column="0" Grid.ColumnSpan="5"
-           Grid.Row="0" Grid.RowSpan="6"/>
+           Grid.Row="0" Grid.RowSpan="8"/>
 
        <local:GameMenu
            Grid.Row="1"
@@ -38,9 +40,13 @@
            Grid.Column="3"
            Grid.Row ="1" Grid.RowSpan="2"/>
 
-       <local:Toolbar
+        <local:InfoBar
+            Grid.Column="0" Grid.ColumnSpan="5"
+            Grid.Row="4"/>
+
+        <local:Toolbar
            Grid.Column="0" Grid.ColumnSpan="5"
-           Grid.Row="4"/>
+           Grid.Row="6"/>
        
    </Grid>
 </Window>

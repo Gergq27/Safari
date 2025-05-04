@@ -10,6 +10,9 @@
     <Compile Update="View\Gate.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="View\InfoBar.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="View\ParkingLot.xaml.cs">
       <SubType>Code</SubType>
     </Compile>

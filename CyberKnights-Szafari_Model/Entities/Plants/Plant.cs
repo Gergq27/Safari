@@ -12,6 +12,8 @@ namespace CyberKnights_Szafari.Entities.Plants
         protected double Level;
         public double GetLevel() { return Level; }
 
+        public override String Info => $"Szint: {Level}";
+
         protected Plant(Double x, Double y, Int32 r, Int32 l) : base(x, y, r) {
             Level = l;
         }
