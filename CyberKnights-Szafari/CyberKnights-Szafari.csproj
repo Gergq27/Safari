@@ -12,6 +12,7 @@
   <ItemGroup>
     <None Remove="Assets\Icons\backward.png" />
     <None Remove="Assets\Icons\car.png" />
+    <None Remove="Assets\Icons\cross.png" />
     <None Remove="Assets\Icons\forward.png" />
     <None Remove="Assets\Icons\gamepad.png" />
     <None Remove="Assets\Icons\home.png" />
@@ -28,6 +29,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="Assets\Icons\cross.png" />
     <Resource Include="Assets\Icons\play.png" />
   </ItemGroup>
 

@@ -27,15 +27,51 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        
         <Style TargetType="Image">
             <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality"/>
             <Setter Property="Width" Value="20"/>
         </Style>
+        
         <Style TargetType="TextBlock">
             <Setter Property="FontSize" Value="17"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Padding" Value="8,0,0,0"/>
             <Setter Property="Foreground" Value="#3D321E"/>
+        </Style>
+
+        <Style x:Key="TextButton"  TargetType="Button">
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="5, 0"/>
+            <Setter Property="Background" Value="#CCBBA7"/>
+            <Setter Property="BorderBrush" Value="#3D321E"/>
+            <Setter Property="Foreground" Value="#3D321E"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="2"
+                                CornerRadius="5"
+                                Padding="5">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          RecognizesAccessKey="True"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#F7E8CD"/>
+                    <Setter Property="Cursor" Value="Hand"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#E6D7BE"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
     </UserControl.Resources>
 
@@ -43,22 +79,21 @@
     HorizontalAlignment="Center"
     CornerRadius="5"
     BorderThickness="2"
-    Background="#CCBBA7"
+    Background="#FFF6E6"
     BorderBrush="#3D321E"
     Visibility="{Binding InfoBarVisible}">
 
         <StackPanel
             HorizontalAlignment="Center"
             Orientation="Horizontal"
-            VerticalAlignment="Center"
-            >
-            <TextBlock VerticalAlignment="Center" Padding="10, 0"
-                Text="{Binding InfoBarText}" d:Text="Hello"/>
-            <Button>
+            VerticalAlignment="Center">
+            <TextBlock VerticalAlignment="Center" Padding="10, 0" FontWeight="Bold" Foreground="#3D321E"
+                Text="{Binding InfoBarText}" d:Text="Hunger: 50/100"/>
+            <Button Style="{StaticResource TextButton}">
                 Eladás
             </Button>
-            <Button Command="{Binding DeleteSpriteSelection}" Style="{StaticResource ImageButton}">
-                X
+            <Button Command="{Binding DeleteSpriteSelection}" Style="{StaticResource ImageButton}" Padding="5, 0">
+                <Image Source="/Assets/Icons/cross.png"/>
             </Button>
 
         </StackPanel>

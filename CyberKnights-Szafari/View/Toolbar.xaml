@@ -33,12 +33,12 @@
             </Setter>
 
             <Style.Triggers>
-                <Trigger Property="IsPressed" Value="True">
-                    <Setter Property="Background" Value="LightBlue"/>
-                </Trigger>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="SkyBlue"/>
+                    <Setter Property="Background" Value="#F7E8CD"/>
                     <Setter Property="Cursor" Value="Hand"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#E6D7BE"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
