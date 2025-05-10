@@ -56,13 +56,13 @@ namespace CyberKnights_Szafari.Model
         /// Represents in-game, ellapsed time
         /// </summary>
         [JsonProperty]
-        public TimeSpan Time { private set; get; }
+        public TimeSpan Time { set; get; }
 
         /// <summary>
         /// Represents the time of the day.
         /// </summary>
         [JsonProperty]
-        public TimeOfDay TimeOfDay { private set; get; }
+        public TimeOfDay TimeOfDay { set; get; }
 
         /// <summary>
         /// List of all things in the Safari
