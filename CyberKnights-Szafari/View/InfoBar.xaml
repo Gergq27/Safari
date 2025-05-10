@@ -89,7 +89,7 @@
             VerticalAlignment="Center">
             <TextBlock VerticalAlignment="Center" Padding="10, 0" FontWeight="Bold" Foreground="#3D321E"
                 Text="{Binding InfoBarText}" d:Text="Hunger: 50/100"/>
-            <Button Style="{StaticResource TextButton}">
+            <Button Style="{StaticResource TextButton}" Command="{Binding SellCommand}" CommandParameter="{Binding SelectedSprite}">
                 Eladás
             </Button>
             <Button Command="{Binding DeleteSpriteSelection}" Style="{StaticResource ImageButton}" Padding="5, 0">

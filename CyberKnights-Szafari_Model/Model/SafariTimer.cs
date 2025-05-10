@@ -11,7 +11,7 @@ namespace CyberKnights_Szafari.Model
     {
         public event EventHandler? Tick;
 
-        private readonly TimeSpan _interval = TimeSpan.FromMilliseconds(1000d / 60);
+        private readonly TimeSpan _interval = TimeSpan.FromMilliseconds(1000d / 15);
         private readonly Timer _timer;
         private readonly SynchronizationContext? _syncContext;
 
