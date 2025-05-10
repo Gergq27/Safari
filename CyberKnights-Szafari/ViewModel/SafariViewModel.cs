@@ -605,6 +605,10 @@ namespace CyberKnights_Szafari.ViewModel
         {
             OnNewGame();
         }
+
+        /// <summary>
+        /// Az állatok eladásának kezelője
+        /// </summary>
         private void SellHandler(object? parameter)
         {
             if (parameter is Sprite selectedSprite)
@@ -617,7 +621,7 @@ namespace CyberKnights_Szafari.ViewModel
                 UpdateInfoBar();
 
                 // Példa: Pénz hozzáadása az eladás után
-                _model.Money += selectedSprite.Entity.Price;
+                _model.Money += (selectedSprite.Entity.Price/2);
 
                 MessageBox.Show($"Eladtad az állatot: {selectedSprite.Entity.Info}");
             }
@@ -627,6 +631,9 @@ namespace CyberKnights_Szafari.ViewModel
             }
         }
 
+        /// <summary>
+        /// Játék nehézségét változtatja
+        /// </summary>
         private void ChangeDifficultyHandler()
         {
             if (_model.Difficulty == Difficulty.Easy) _model.Difficulty = Difficulty.Medium;

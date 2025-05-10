@@ -29,80 +29,133 @@ namespace CyberKnights_Szafari.Model
 
         #region Fields
 
+        /// <summary>
+        /// Az időzítő, amely a szimulációt vezérli.
+        /// </summary>
         [JsonIgnore]
         private ISafariTimer _modelTimer;
 
         /// <summary>
-        /// Annak a küszöbszámlálója, hogy az előző termelődés óta hány tick telt el.
+        /// A látogatók érkezése óta eltelt tick-ek száma.
         /// </summary>
         [JsonProperty]
         private int _visitorArrivingThreshold = 0;
 
         /// <summary>
-        /// Ettől az időponttól kezdve a küszöbértékek felett vagyunk
+        /// Az az időpont, amikortól a játék megfelel a győzelmi feltételeknek.
         /// </summary>
         [JsonProperty]
         private TimeSpan _thresholdsGoodFromThisTime = TimeSpan.FromMinutes(0);
+
+        /// <summary>
+        /// Jelzi, hogy a játék megfelel-e a győzelmi feltételeknek.
+        /// </summary>
         [JsonProperty]
         private Boolean _areWeAboveThreshold = false;
 
         #endregion
 
         #region Properties
+
+        /// <summary>
+        /// A játékos aktuális pénzmennyisége.
+        /// </summary>
         [JsonProperty]
         public int Money { set; get; }
 
         /// <summary>
-        /// Represents in-game, ellapsed time
+        /// A játékban eltelt idő.
         /// </summary>
         [JsonProperty]
         public TimeSpan Time { set; get; }
 
         /// <summary>
-        /// Represents the time of the day.
+        /// A játékbeli napszak.
         /// </summary>
         [JsonProperty]
         public TimeOfDay TimeOfDay { set; get; }
 
         /// <summary>
-        /// List of all things in the Safari
+        /// A szafariban található összes entitás listája.
         /// </summary>
-        [JsonProperty]  public List<Entity> Entities { private set; get; }
-        [JsonProperty]  public List<Landmark> Landmarks { private set; get; }
-        [JsonProperty]  public List<Animal> Animals { private set; get; }
-        [JsonProperty]  public List<Road> Roads { private set; get; }
-        [JsonProperty]  public List<Jeep> Jeeps { private set; get; }
-        [JsonProperty]  public double ParkWidth { get; private set; }
-        [JsonProperty]  public double ParkHeight { get; private set; }
-        [JsonProperty]  public int ParkingJeeps => Jeeps.Count(jeep => jeep.State == JeepState.Waiting);
+        [JsonProperty]
+        public List<Entity> Entities { private set; get; }
 
         /// <summary>
-        /// A látóhatár sugara. Ez a távolság, ameddig a dolgok látnak.
+        /// A szafariban található összes landmark listája.
+        /// </summary>
+        [JsonProperty]
+        public List<Landmark> Landmarks { private set; get; }
+
+        /// <summary>
+        /// A szafariban található összes állat listája.
+        /// </summary>
+        [JsonProperty]
+        public List<Animal> Animals { private set; get; }
+
+        /// <summary>
+        /// A szafariban található összes út listája.
+        /// </summary>
+        [JsonProperty]
+        public List<Road> Roads { private set; get; }
+
+        /// <summary>
+        /// A szafariban található összes jeep listája.
+        /// </summary>
+        [JsonProperty]
+        public List<Jeep> Jeeps { private set; get; }
+
+        /// <summary>
+        /// A szafari park szélessége.
+        /// </summary>
+        [JsonProperty]
+        public double ParkWidth { get; private set; }
+
+        /// <summary>
+        /// A szafari park magassága.
+        /// </summary>
+        [JsonProperty]
+        public double ParkHeight { get; private set; }
+
+        /// <summary>
+        /// A parkolóban lévő jeepek száma.
+        /// </summary>
+        [JsonProperty]
+        public int ParkingJeeps => Jeeps.Count(jeep => jeep.State == JeepState.Waiting);
+
+        /// <summary>
+        /// A látóhatár sugara, amely meghatározza, hogy az entitások milyen messzire látnak.
         /// </summary>
         [JsonProperty]
         public double ViewHorizonRadius { get; private set; } = 800;
 
         /// <summary>
-        /// Megadja hány tick esemény legyen másodpercenként
+        /// A szimulációban másodpercenkénti tick-ek száma.
         /// </summary>
-
         [JsonProperty]
         public double TickFrequency { get; private set; } = 60;
 
         /// <summary>
-        /// Megadja, hogy a játékbeli időt
+        /// A játék sebességének szorzója.
         /// </summary>
-
-        [JsonProperty] 
+        [JsonProperty]
         public double GameSpeed { get; set; } = 5;
 
         /// <summary>
-        /// Mennyi idő telt el két tick között ezredmásodpercben
+        /// Az egyes tick-ek között eltelt idő ezredmásodpercben.
         /// </summary>
         [JsonProperty]
         public double TickTimeElapsed => GameSpeed * 1000.0;
+
+        /// <summary>
+        /// A szafariban lévő látogatók száma.
+        /// </summary>
         [JsonProperty]
         public int VisitorCount { get; private set; } = 0;
+
+        /// <summary>
+        /// A játék nehézségi szintje.
+        /// </summary>
         [JsonProperty]
         public Difficulty Difficulty { get; set; } = Difficulty.Medium;
         #endregion
@@ -137,6 +190,14 @@ namespace CyberKnights_Szafari.Model
             Debug.WriteLine("SSS Animals: " + Animals.Count);
         }
 
+        /// <summary>
+        /// Létrehoz egy új <see cref="SafariModel"/> példányt.
+        /// </summary>
+        /// <param name="parkWidth">A szafari park szélessége.</param>
+        /// <param name="parkHeight">A szafari park magassága.</param>
+        /// <param name="money">A kezdő pénzmennyiség.</param>
+        /// <param name="timer">Az időzítő, amely a szimulációt vezérli.</param>
+        /// <param name="generateMap">Jelzi, hogy generáljon-e alapértelmezett térképet.</param>
         public SafariModel(double parkWidth, double parkHeight, int money, ISafariTimer timer, Boolean generateMap = false)
         {
             ParkHeight = parkHeight;
@@ -623,7 +684,9 @@ namespace CyberKnights_Szafari.Model
                 OnEntityCreated(e);
             }
         }
-
+        /// <summary>
+        /// Entitást teszünk a parkba.
+        /// </summary>
         public bool AddEntity(Entity e)
         {
             if (!IsValidPlantPlacement(e.X, e.Y, e)) return false;
