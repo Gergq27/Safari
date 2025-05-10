@@ -95,6 +95,15 @@
             <Button Command="{Binding ChangeGameSpeedCommand}" Style="{StaticResource ImageButton}" CommandParameter="up">
                 <Image Source="/Assets/Icons/forward.png"/>
             </Button>
+
+            <Button Command="{Binding SaveGameCommand}" Style="{StaticResource ImageButton}" Margin="20 0 0 0">
+                <Image Source="/Assets/Icons/backward.png"/>
+            </Button>
+
+            <Button Command="{Binding LoadGameCommand}" Style="{StaticResource ImageButton}" Margin="7, 0">
+                <Image Source="/Assets/Icons/play.png"/>
+            </Button>
+
         </StackPanel>
        
    </Border>

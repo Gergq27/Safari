@@ -12,6 +12,7 @@ namespace CyberKnights_Szafari.Entities.Animals
     public abstract class Predator : Animal
     {
         #region Constructor
+        protected Predator() : base() { }
         protected Predator(Double x, Double y, int r, IAnimal animalInterfaceToModel) : base(x, y, r, animalInterfaceToModel) { }
         #endregion
 

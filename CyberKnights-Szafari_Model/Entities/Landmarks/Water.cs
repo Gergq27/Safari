@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,6 +9,7 @@ namespace CyberKnights_Szafari.Entities.Landmarks
 {
     public class Water : Landmark
     {
+        [JsonProperty]
         protected double Level;
         public double GetLevel() { return Level; }
 
