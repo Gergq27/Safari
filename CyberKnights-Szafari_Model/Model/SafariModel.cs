@@ -215,7 +215,7 @@ namespace CyberKnights_Szafari.Model
 
             //Ellenőrizzük, hogy a játék véget ért-e
             
-            //CheckGameEnd();
+            CheckGameEnd();
 
         }
 
@@ -299,7 +299,7 @@ namespace CyberKnights_Szafari.Model
                     Predators.Add(predator);
                 }
             }
-            if (Herbivores.Count + Predators.Count == 0 && Time >= TimeSpan.FromSeconds(6000))
+            if (Herbivores.Count + Predators.Count == 0 && Time >= TimeSpan.FromSeconds(10000))
             {
                 StopTimer();
                 OnGameLost();

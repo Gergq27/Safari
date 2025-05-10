@@ -86,6 +86,7 @@ namespace CyberKnights_Szafari.ViewModel
 
         };
 
+
         #endregion
 
         #region Properties for View
@@ -176,6 +177,16 @@ namespace CyberKnights_Szafari.ViewModel
         /// A világítás rajzolásához a canvasan
         /// </summary>
         public DrawingBrush CanvasOpacity { get; set; }
+        public Sprite? SelectedSprite
+        {
+            get => _selectedSprite;
+            set
+            {
+                _selectedSprite = value;
+                OnPropertyChanged(nameof(SelectedSprite));
+                UpdateInfoBar();
+            }
+        }
 
         #endregion
 
@@ -242,6 +253,7 @@ namespace CyberKnights_Szafari.ViewModel
         public ICommand BuyJeepCommand { get; set; }
         public ICommand SelectSpriteCommand { get; set; }
         public ICommand DeleteSpriteSelection { get; set; }
+        public ICommand SellCommand { get; set; }
 
 
         #endregion
@@ -367,6 +379,7 @@ namespace CyberKnights_Szafari.ViewModel
             DeleteSpriteSelection = new RelayCommand(DeleteSpriteSelectionHandler!);
             SaveGameCommand = new RelayCommand(SaveGameCommandHandler!);
             LoadGameCommand = new RelayCommand(LoadGameCommandHandler!);
+            SellCommand = new RelayCommand<object>(OnSell!);
 
             // Entitások másolása
             foreach (var entity in _model.Entities) Sprites.Add(new Sprite(entity));
@@ -557,6 +570,7 @@ namespace CyberKnights_Szafari.ViewModel
                 if (img.DataContext is Sprite sprite)
                 {
                     _selectedSprite = sprite;
+                    SelectedSprite = sprite;
                     UpdateInfoBar();
                 }
             }
@@ -575,6 +589,27 @@ namespace CyberKnights_Szafari.ViewModel
         private void LoadGameCommandHandler()
         {
             OnLoadGame();
+        }
+        private void OnSell(object? parameter)
+        {
+            if (parameter is Sprite selectedSprite)
+            {
+                // Töröljük az állatot a modellből
+                _model.DeleteEntity(selectedSprite.Entity);
+
+                // Frissítjük a nézetet
+                _selectedSprite = null;
+                UpdateInfoBar();
+
+                // Példa: Pénz hozzáadása az eladás után
+                _model.Money += selectedSprite.Entity.Price;
+
+                MessageBox.Show($"Eladtad az állatot: {selectedSprite.Entity.Info}");
+            }
+            else
+            {
+                MessageBox.Show("Nincs kiválasztott állat az eladáshoz!");
+            }
         }
 
         #endregion
@@ -789,6 +824,7 @@ namespace CyberKnights_Szafari.ViewModel
                 }
             }
         }
+
 
         #endregion
     }
