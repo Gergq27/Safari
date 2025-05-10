@@ -40,9 +40,10 @@ namespace CyberKnights_Szafari
             _model.GameLostEvent += GameLostEventHandler!;
             _model.GameWonEvent += GameWonEventHandler!;
 
-            //ViewModel event handlers for save/load
+            //ViewModel event handlers for save/load/newgame
             _viewModel.SaveGame += SaveGameEventHandler!;
             _viewModel.LoadGame += LoadGameEventHandler!;
+            _viewModel.NewGame += NewGameEventHandler!;
 
 
             //DataContext binding
@@ -125,6 +126,31 @@ namespace CyberKnights_Szafari
 
             timer.Start();
         }
+
+        private void NewGameEventHandler(object sender, EventArgs e)
+        {
+            // Új játék inicializálása
+            SafariTimer safariTimer = new SafariTimer();
+            _model = new SafariModel(2000, 2000, 3000, safariTimer, true);
+            _viewModel = new SafariViewModel(_model);
+
+            // Modell eseménykezelők
+            _model.GameLostEvent += GameLostEventHandler!;
+            _model.GameWonEvent += GameWonEventHandler!;
+
+            // ViewModel eseménykezelők
+            _viewModel.SaveGame += SaveGameEventHandler!;
+            _viewModel.LoadGame += LoadGameEventHandler!;
+            _viewModel.NewGame += NewGameEventHandler!;
+
+            // Frissítjük az ablak DataContext-jét
+            _view.DataContext = _viewModel;
+
+            // Timer indítása
+            safariTimer.Start();
+        }
+
+
 
 
         #endregion
