@@ -255,6 +255,8 @@ namespace CyberKnights_Szafari.ViewModel
         public ICommand DeleteSpriteSelection { get; set; }
         public ICommand SellCommand { get; set; }
 
+        public ICommand NewGameCommand { get; set; }
+
 
         #endregion
 
@@ -379,6 +381,7 @@ namespace CyberKnights_Szafari.ViewModel
             DeleteSpriteSelection = new RelayCommand(DeleteSpriteSelectionHandler!);
             SaveGameCommand = new RelayCommand(SaveGameCommandHandler!);
             LoadGameCommand = new RelayCommand(LoadGameCommandHandler!);
+            NewGameCommand = new RelayCommand(NewGameCommandHandler!);
             SellCommand = new RelayCommand<object>(OnSell!);
 
             // Entitások másolása
@@ -424,6 +427,7 @@ namespace CyberKnights_Szafari.ViewModel
         #region Events
         public event EventHandler? SaveGame;
         public event EventHandler? LoadGame;
+        public event EventHandler? NewGame;
 
         private void OnSaveGame()
         {
@@ -432,6 +436,11 @@ namespace CyberKnights_Szafari.ViewModel
         private void OnLoadGame()
         {
             LoadGame?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void OnNewGame()
+        {
+            NewGame?.Invoke(this, EventArgs.Empty);
         }
         #endregion
 
@@ -589,6 +598,10 @@ namespace CyberKnights_Szafari.ViewModel
         private void LoadGameCommandHandler()
         {
             OnLoadGame();
+        }
+        private void NewGameCommandHandler()
+        {
+            OnNewGame();
         }
         private void OnSell(object? parameter)
         {
