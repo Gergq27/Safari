@@ -64,10 +64,12 @@
                 <TextBlock Text="{Binding VisitorCount}" d:Text="5"/>
             </StackPanel>
 
-            <StackPanel Orientation="Horizontal" Margin="10, 0">
-                <Image Source="/Assets/Icons/gamepad.png"/>
-                <TextBlock Text="{Binding DifficultyString}" d:Text="Könnyű"/>
-            </StackPanel>
+            <Button Command="{Binding ChangeDifficultyCommand}" Style="{StaticResource ImageButton}" Margin="10, 0">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="/Assets/Icons/gamepad.png"/>
+                    <TextBlock Text="{Binding DifficultyString}" d:Text="Könnyű" Margin="5,0,0,0" Foreground="#3D321E"/>
+                </StackPanel>
+            </Button>
 
             <StackPanel Orientation="Horizontal" Margin="10, 0">
                 <Image Source="/Assets/Icons/car.png"/>

@@ -254,8 +254,8 @@ namespace CyberKnights_Szafari.ViewModel
         public ICommand SelectSpriteCommand { get; set; }
         public ICommand DeleteSpriteSelection { get; set; }
         public ICommand SellCommand { get; set; }
-
         public ICommand NewGameCommand { get; set; }
+        public ICommand ChangeDifficultyCommand { get; set; }
 
 
         #endregion
@@ -271,6 +271,7 @@ namespace CyberKnights_Szafari.ViewModel
             OnPropertyChanged(nameof(GameTime));
             OnPropertyChanged(nameof(VisitorCount));
             OnPropertyChanged(nameof(JeepCount));
+            OnPropertyChanged(nameof(DifficultyString));
         }
 
         /// <summary>
@@ -382,7 +383,8 @@ namespace CyberKnights_Szafari.ViewModel
             SaveGameCommand = new RelayCommand(SaveGameCommandHandler!);
             LoadGameCommand = new RelayCommand(LoadGameCommandHandler!);
             NewGameCommand = new RelayCommand(NewGameCommandHandler!);
-            SellCommand = new RelayCommand<object>(OnSell!);
+            SellCommand = new RelayCommand<object>(SellHandler!);
+            ChangeDifficultyCommand = new RelayCommand(ChangeDifficultyHandler!);
 
             // Entitások másolása
             foreach (var entity in _model.Entities) Sprites.Add(new Sprite(entity));
@@ -603,7 +605,7 @@ namespace CyberKnights_Szafari.ViewModel
         {
             OnNewGame();
         }
-        private void OnSell(object? parameter)
+        private void SellHandler(object? parameter)
         {
             if (parameter is Sprite selectedSprite)
             {
@@ -623,6 +625,13 @@ namespace CyberKnights_Szafari.ViewModel
             {
                 MessageBox.Show("Nincs kiválasztott állat az eladáshoz!");
             }
+        }
+
+        private void ChangeDifficultyHandler()
+        {
+            if (_model.Difficulty == Difficulty.Easy) _model.Difficulty = Difficulty.Medium;
+            else if (_model.Difficulty == Difficulty.Medium) _model.Difficulty = Difficulty.Hard;
+            else if (_model.Difficulty == Difficulty.Hard) _model.Difficulty = Difficulty.Easy;
         }
 
         #endregion
