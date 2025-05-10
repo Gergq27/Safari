@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.Serialization;
 using System.Text;
 using System.Threading.Tasks;
 using System.Xml;
@@ -13,35 +14,44 @@ namespace CyberKnights_Szafari_Model.Persistence
 {
     public static class SafariPersistence
     {
-        private static readonly JsonSerializerSettings Settings = new JsonSerializerSettings
+        private static readonly JsonSerializerSettings BaseSettings = new()
         {
-            TypeNameHandling = TypeNameHandling.All,       // típus-információ mentése
-            Formatting = Formatting.Indented,              // embernek olvasható formátum
-            PreserveReferencesHandling = PreserveReferencesHandling.Objects
+            TypeNameHandling = TypeNameHandling.All,
+            PreserveReferencesHandling = PreserveReferencesHandling.Objects,    // ← ez kell a $id/$ref-nek
+            ReferenceLoopHandling = ReferenceLoopHandling.Serialize,      // ← körkörös hivatkozások serializálása
+            ConstructorHandling = ConstructorHandling.AllowNonPublicDefaultConstructor,
+            Formatting = Formatting.Indented
         };
 
         public static void Save(string filePath, SafariModel model)
         {
-            string json = JsonConvert.SerializeObject(model, Settings);
+            string json = JsonConvert.SerializeObject(model, BaseSettings);
             File.WriteAllText(filePath, json);
         }
 
         public static SafariModel Load(string filePath, ISafariTimer timer)
         {
-            // Beolvassuk a fájlt
-            string json = File.ReadAllText(filePath);
+            // 1) a beállítások klónozása, kiegészítve a StreamingContext-tel
+            var settings = new JsonSerializerSettings
+            {
+                TypeNameHandling = BaseSettings.TypeNameHandling,
+                PreserveReferencesHandling = BaseSettings.PreserveReferencesHandling,
+                ConstructorHandling = BaseSettings.ConstructorHandling,
+                Formatting = BaseSettings.Formatting,
+                ReferenceLoopHandling = BaseSettings.ReferenceLoopHandling,
 
-            // Deszerializáljuk a modellt
-            var model = JsonConvert.DeserializeObject<SafariModel>(json, Settings)!;
+                // a timer-példányt átadjuk a modellnek a StreamingContextben
+                Context = new StreamingContext(StreamingContextStates.Other, timer)
+            };
 
-            // Mivel a timer nincs benne a JSON-ban, be kell injektálni
-            // (feltételezzük, hogy van egy belső konstruktor vagy property)
-            typeof(SafariModel)
-                .GetField("_modelTimer", BindingFlags.NonPublic | BindingFlags.Instance)!
-                .SetValue(model, timer);
+            // 2) JSON → objektumgráf
+            var json = File.ReadAllText(filePath);
+            var model = JsonConvert.DeserializeObject<SafariModel>(json, settings)!;
 
+            // 3) A SafariModel.OnDeserialized() már gondoskodik
+            //    a timer feliratkozásról + a gyerekek ReAttach-éről,
+            //    így itt nincs több dolgunk.
             return model;
         }
     }
-
 }

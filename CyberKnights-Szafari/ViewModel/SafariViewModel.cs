@@ -227,6 +227,16 @@ namespace CyberKnights_Szafari.ViewModel
         public ICommand ChangeGameSpeedCommand { get; set; }
 
         /// <summary>
+        /// Parancs a játék mentéséhez
+        /// </summary>
+        public ICommand SaveGameCommand { get; set; }
+
+        /// <summary>
+        /// Parancs a játék betöltéséhez
+        /// </summary>
+        public ICommand LoadGameCommand { get; set; }
+
+        /// <summary>
         /// Parancs a jeep megvásárlásához
         /// </summary>
         public ICommand BuyJeepCommand { get; set; }
@@ -355,6 +365,8 @@ namespace CyberKnights_Szafari.ViewModel
             BuyJeepCommand = new RelayCommand(BuyJeepHandler!);
             SelectSpriteCommand = new RelayCommand<MouseButtonEventArgs>(SelectSpriteCommandHandler!);
             DeleteSpriteSelection = new RelayCommand(DeleteSpriteSelectionHandler!);
+            SaveGameCommand = new RelayCommand(SaveGameCommandHandler!);
+            LoadGameCommand = new RelayCommand(LoadGameCommandHandler!);
 
             // Entitások másolása
             foreach (var entity in _model.Entities) Sprites.Add(new Sprite(entity));
@@ -394,6 +406,20 @@ namespace CyberKnights_Szafari.ViewModel
             OnPropertyChanged(nameof(IsNight));
         }
 
+        #endregion
+
+        #region Events
+        public event EventHandler? SaveGame;
+        public event EventHandler? LoadGame;
+
+        private void OnSaveGame()
+        {
+            SaveGame?.Invoke(this, EventArgs.Empty);
+        }
+        private void OnLoadGame()
+        {
+            LoadGame?.Invoke(this, EventArgs.Empty);
+        }
         #endregion
 
         #region Model Event Handlers
@@ -540,6 +566,15 @@ namespace CyberKnights_Szafari.ViewModel
         {
             _selectedSprite = null;
             UpdateInfoBar();
+        }
+
+        private void SaveGameCommandHandler()
+        {
+            OnSaveGame();
+        }
+        private void LoadGameCommandHandler()
+        {
+            OnLoadGame();
         }
 
         #endregion

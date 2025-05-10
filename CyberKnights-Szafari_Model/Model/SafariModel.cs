@@ -23,7 +23,7 @@ namespace CyberKnights_Szafari.Model
     /// The whole safari simulation model
     /// </summary>
     /// 
-    [JsonObject(MemberSerialization.OptIn)]
+    [JsonObject(MemberSerialization.OptOut)]
     public class SafariModel : IAnimal, IJeep
     {
 
@@ -35,67 +35,108 @@ namespace CyberKnights_Szafari.Model
         /// <summary>
         /// Annak a küszöbszámlálója, hogy az előző termelődés óta hány tick telt el.
         /// </summary>
+        [JsonProperty]
         private int _visitorArrivingThreshold = 0;
 
         /// <summary>
         /// Ettől az időponttól kezdve a küszöbértékek felett vagyunk
         /// </summary>
+        [JsonProperty]
         private TimeSpan _thresholdsGoodFromThisTime = TimeSpan.FromMinutes(0);
+        [JsonProperty]
         private Boolean _areWeAboveThreshold = false;
 
         #endregion
 
         #region Properties
+        [JsonProperty]
         public int Money { set; get; }
 
         /// <summary>
         /// Represents in-game, ellapsed time
         /// </summary>
+        [JsonProperty]
         public TimeSpan Time { private set; get; }
 
         /// <summary>
         /// Represents the time of the day.
         /// </summary>
+        [JsonProperty]
         public TimeOfDay TimeOfDay { private set; get; }
 
         /// <summary>
         /// List of all things in the Safari
         /// </summary>
-        public List<Entity> Entities { private set; get; }
-        public List<Landmark> Landmarks { private set; get; }
-        public List<Animal> Animals { private set; get; }
-        public List<Road> Roads { private set; get; }
-        public List<Jeep> Jeeps { private set; get; }
-        public double ParkWidth { get; private set; }
-        public double ParkHeight { get; private set; }
-        public int ParkingJeeps => Jeeps.Count(jeep => jeep.State == JeepState.Waiting);
+        [JsonProperty]  public List<Entity> Entities { private set; get; }
+        [JsonProperty]  public List<Landmark> Landmarks { private set; get; }
+        [JsonProperty]  public List<Animal> Animals { private set; get; }
+        [JsonProperty]  public List<Road> Roads { private set; get; }
+        [JsonProperty]  public List<Jeep> Jeeps { private set; get; }
+        [JsonProperty]  public double ParkWidth { get; private set; }
+        [JsonProperty]  public double ParkHeight { get; private set; }
+        [JsonProperty]  public int ParkingJeeps => Jeeps.Count(jeep => jeep.State == JeepState.Waiting);
 
         /// <summary>
         /// A látóhatár sugara. Ez a távolság, ameddig a dolgok látnak.
         /// </summary>
+        [JsonProperty]
         public double ViewHorizonRadius { get; private set; } = 800;
 
         /// <summary>
         /// Megadja hány tick esemény legyen másodpercenként
         /// </summary>
+
+        [JsonProperty]
         public double TickFrequency { get; private set; } = 60;
 
         /// <summary>
         /// Megadja, hogy a játékbeli időt
         /// </summary>
+
+        [JsonProperty] 
         public double GameSpeed { get; set; } = 5;
 
         /// <summary>
         /// Mennyi idő telt el két tick között ezredmásodpercben
         /// </summary>
+        [JsonProperty]
         public double TickTimeElapsed => GameSpeed * 1000.0;
-
+        [JsonProperty]
         public int VisitorCount { get; private set; } = 0;
-
+        [JsonProperty]
         public Difficulty Difficulty { get; set; } = Difficulty.Medium;
         #endregion
 
         #region Constructors
+
+        [OnDeserialized]
+        private void AfterLoad(StreamingContext ctx)
+        {
+            // 1) timer példány – egyelőre még nem indul
+            _modelTimer = (ISafariTimer)ctx.Context ?? new SafariTimer();
+
+            // 2) gyerekek visszakötése
+            foreach (var animal in Animals) animal.ReAttach(this);
+            foreach (var jeep in Jeeps) jeep.ReAttach(this);
+
+            foreach (var e in Entities) e.IsVisible = true;
+
+            // 2/a) ►► UI értesítése ◄◄  (EZ HIÁNYZOTT)
+            foreach (var e in Entities)
+                OnEntityCreated(e);        // vagy OnEntityUpdated(e);
+
+            // 3) timer start
+            _modelTimer.Tick += ModelTimer_Tick!;
+            //_modelTimer.Start();
+
+            // 4) egyéb UI-adatok
+            OnTimeUpdated();
+            TimeOfDay = TimeOfDayExtensions.GetTimeOfDay(Time);
+            OnTimeOfTheDayChanged();
+
+            Debug.WriteLine("SSS Animals: " + Animals.Count);
+        }
+
         public SafariModel(double parkWidth, double parkHeight, int money, ISafariTimer timer, Boolean generateMap = false)
         {
             ParkHeight = parkHeight;
@@ -117,8 +158,12 @@ namespace CyberKnights_Szafari.Model
             }
 
             TimeOfDay = TimeOfDayExtensions.GetTimeOfDay(Time); 
-            _modelTimer.Tick += ModelTimer_Tick!;
-            _modelTimer.Start();
+            if(_modelTimer!=null)
+            {
+                _modelTimer.Tick += ModelTimer_Tick!;
+                //_modelTimer.Start();
+            }
+            
         }
 
         #endregion
@@ -140,12 +185,14 @@ namespace CyberKnights_Szafari.Model
         #endregion
 
         #region Private methods
-        [OnDeserialized]
-        private void OnDeserialized(StreamingContext ctx)
+
+        public void AttachTimer(ISafariTimer timer)
         {
+            _modelTimer = timer;
             _modelTimer.Tick += ModelTimer_Tick!;
             _modelTimer.Start();
         }
+
         private void ModelTimer_Tick(object sender, EventArgs e)
         {
             Time += TimeSpan.FromMilliseconds(TickTimeElapsed);
@@ -167,7 +214,9 @@ namespace CyberKnights_Szafari.Model
             OnTimeUpdated();
 
             //Ellenőrizzük, hogy a játék véget ért-e
-            CheckGameEnd();
+            
+            //CheckGameEnd();
+
         }
 
         private void CheckTimeOfTheDayChange()

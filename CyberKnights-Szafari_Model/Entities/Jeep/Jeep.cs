@@ -8,21 +8,40 @@ using System.Threading.Tasks;
 using CyberKnights_Szafari.Entities.Animals;
 using CyberKnights_Szafari.Entities.Landmarks;
 using CyberKnights_Szafari.Roads;
+using Newtonsoft.Json;
 
 namespace CyberKnights_Szafari.Entities.Jeep
 {
     public class Jeep : Entity
     {
-        private int roadPointId;
-        private int roadId=-1;
-        public int RoadId => roadId;
-        public int RoadPointId => roadPointId;
 
+        protected Jeep() : base(0, 0, 25) { }
+
+        public void ReAttach(IJeep model)
+        {
+            jeepInterfaceToModel = model;
+        }
+
+
+
+        [JsonProperty]
+        private int roadPointId;
+        [JsonProperty]
+        private int roadId=-1;
+        [JsonProperty]
+        public int RoadId => roadId;
+        [JsonProperty]
+        public int RoadPointId => roadPointId;
+        [JsonProperty]
         public override String Info => $"Jeep";
 
+        [JsonProperty]
         public JeepState State { get; private set; } = new JeepState();
+        [JsonProperty]
         public int CarriedVisitorCount { get; private set; } = 0;
+        [JsonProperty]
         public List<Entity> SeenEntities { get; private set; } = new List<Entity>();
+        [JsonProperty]
         IJeep jeepInterfaceToModel;
 
         #region Constructor

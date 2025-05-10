@@ -12,6 +12,7 @@ namespace CyberKnights_Szafari.Entities.Animals
     public abstract class Herbivore : Animal
     {
         #region Constructor
+        protected Herbivore() : base() { }
         protected Herbivore(Double x, Double y, int r, IAnimal animalInterfaceToModel) : base(x, y, r, animalInterfaceToModel) { }
         #endregion
 

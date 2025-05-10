@@ -1,17 +1,22 @@
 ﻿using CyberKnights_Szafari.Entities.Landmarks;
 using CyberKnights_Szafari.Model;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Reflection.Emit;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace CyberKnights_Szafari.Entities.Animals
 {
     public abstract class Animal : Entity
     {
+        protected Animal() : base(0, 0, 0)
+        {
+        }
         public Int32 Age { get; protected set; } //Az állat életkorát tárolja (minden framben 1 év)
         public double Hunger { get; protected set; } 
         public double Thirst { get; protected set; }
@@ -21,13 +26,26 @@ namespace CyberKnights_Szafari.Entities.Animals
         public Int32 YearsToReproduce { get; protected set; } = 100;
         public override String Info => $"Hunger: {Hunger:F1}/{MaxHunger} Thirst: {Thirst:F1}/{MaxThirst}";
 
+        [JsonProperty]
         protected IAnimal _animalInterfaceToModel;
+        [JsonProperty]
         protected double _hungerRate;
+        [JsonProperty]
         protected double _thirstRate;
+        [JsonProperty]
         protected AnimalState _state;
+        [JsonProperty]
         protected Entity? _target;
+        [JsonProperty]
         protected List<Landmark> _knownLandmarks = new List<Landmark>();
+        [JsonProperty]
         protected List<Animal> _knownOtherAnimals = new List<Animal>();
+
+        public void ReAttach(IAnimal model)
+        {
+            _animalInterfaceToModel = model;
+        }
+
 
         protected Animal(Double x, Double y, int r, IAnimal animalInterfaceToModel) : base(x, y, r)
         {
@@ -40,6 +58,7 @@ namespace CyberKnights_Szafari.Entities.Animals
 
             Random random = new Random();
             //Random hunger and thirst rates depending on the difficulty
+            
             switch(_animalInterfaceToModel.Difficulty)
             {
                 case Difficulty.Easy:
