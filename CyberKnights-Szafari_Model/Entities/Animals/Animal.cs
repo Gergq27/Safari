@@ -138,6 +138,11 @@ namespace CyberKnights_Szafari.Entities.Animals
             _target = null;
             _animalInterfaceToModel = animalInterfaceToModel;
 
+            if(_animalInterfaceToModel == null)
+            {
+                return;
+            }
+
             Random random = new();
 
             // Az éhség és szomjúság növekedési ütemének beállítása a nehézségi szint alapján.
