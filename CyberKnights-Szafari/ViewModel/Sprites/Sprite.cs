@@ -184,28 +184,28 @@ namespace CyberKnights_Szafari.ViewModel
                     Width = 100;
                     Height = 100;
                     Offset = 50;
-                    Color = "green";
+                    Color = "#d98947";
                     break;
                 case Zebra:
                     Image = @"../Assets/Images/zebra.png";
                     Width = 100;
                     Height = 100;
                     Offset = 50;
-                    Color = "green";
+                    Color = "#202b34";
                     break;
                 case Lion:
                     Image = @"../Assets/Images/lion.png";
                     Width = 100;
                     Height = 100;
                     Offset = 50;
-                    Color = "red";
+                    Color = "#905628";
                     break;
                 case Leopard:
                     Image = @"../Assets/Images/leopard.png";
                     Width = 100;
                     Height = 100;
                     Offset = 50;
-                    Color = "red";
+                    Color = "#e6a136";
                     break;
                 case Jeep:
                     Image = @"../Assets/Images/car.png";
