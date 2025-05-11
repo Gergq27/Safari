@@ -179,18 +179,32 @@ namespace CyberKnights_Szafari.ViewModel
                     Offset = 50;
                     Color = "#0ca8c5";
                     break;
-                case Herbivore:
-                    Image = @"../Assets/Images/flower1.png";
-                    Width = 50;
-                    Height = 50;
-                    Offset = 25;
+                case Gazelle:
+                    Image = @"../Assets/Images/gazelle.png";
+                    Width = 100;
+                    Height = 100;
+                    Offset = 50;
                     Color = "green";
                     break;
-                case Predator:
-                    Image = @"../Assets/Images/flower2.png";
-                    Width = 50;
-                    Height = 50;
-                    Offset = 25;
+                case Zebra:
+                    Image = @"../Assets/Images/zebra.png";
+                    Width = 100;
+                    Height = 100;
+                    Offset = 50;
+                    Color = "green";
+                    break;
+                case Lion:
+                    Image = @"../Assets/Images/lion.png";
+                    Width = 100;
+                    Height = 100;
+                    Offset = 50;
+                    Color = "red";
+                    break;
+                case Leopard:
+                    Image = @"../Assets/Images/leopard.png";
+                    Width = 100;
+                    Height = 100;
+                    Offset = 50;
                     Color = "red";
                     break;
                 case Jeep:

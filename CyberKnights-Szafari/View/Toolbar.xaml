@@ -86,16 +86,16 @@
                 <Image Source="/Assets/Images/water.png"/>
             </Button>
             <Button Command="{Binding CreateEntityCommand}" CommandParameter="gazelle">
-                <Image Source="/Assets/Images/flower1.png"/>
+                <Image Source="/Assets/Images/gazelle.png"/>
             </Button>
             <Button Command="{Binding CreateEntityCommand}" CommandParameter="zebra">
-                <Image Source="/Assets/Images/flower1.png"/>
+                <Image Source="/Assets/Images/zebra.png"/>
             </Button>
             <Button Command="{Binding CreateEntityCommand}" CommandParameter="lion">
-                <Image Source="/Assets/Images/flower2.png"/>
+                <Image Source="/Assets/Images/lion.png"/>
             </Button>
             <Button Command="{Binding CreateEntityCommand}" CommandParameter="leopard">
-                <Image Source="/Assets/Images/flower2.png"/>
+                <Image Source="/Assets/Images/leopard.png"/>
             </Button>
 
         </StackPanel>

@@ -24,8 +24,12 @@
     <None Remove="Assets\Icons\zoomin.png" />
     <None Remove="Assets\Icons\zoomout.png" />
     <None Remove="Assets\Images\car.png" />
+    <None Remove="Assets\Images\gazelle.png" />
     <None Remove="Assets\Images\lamp.png" />
+    <None Remove="Assets\Images\leopard.png" />
+    <None Remove="Assets\Images\lion.png" />
     <None Remove="Assets\Images\road.png" />
+    <None Remove="Assets\Images\zebra.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -62,11 +66,15 @@
     <Resource Include="Assets\Images\flower1.png" />
     <Resource Include="Assets\Images\flower2.png" />
     <Resource Include="Assets\Images\flower3.png" />
+    <Resource Include="Assets\Images\gazelle.png" />
     <Resource Include="Assets\Images\grass.png" />
     <Resource Include="Assets\Images\lamp.png" />
+    <Resource Include="Assets\Images\leopard.png" />
+    <Resource Include="Assets\Images\lion.png" />
     <Resource Include="Assets\Images\road.png" />
     <Resource Include="Assets\Images\tree.png" />
     <Resource Include="Assets\Images\water.png" />
+    <Resource Include="Assets\Images\zebra.png" />
   </ItemGroup>
 
 </Project>
