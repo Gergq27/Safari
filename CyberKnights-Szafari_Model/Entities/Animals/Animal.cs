@@ -105,13 +105,13 @@ namespace CyberKnights_Szafari.Entities.Animals
         /// Az állat által ismert landmarkok listája.
         /// </summary>
         [JsonProperty]
-        protected List<Landmark> _knownLandmarks = new List<Landmark>();
+        protected List<Landmark> _knownLandmarks = [];
 
         /// <summary>
         /// Az állat által ismert más állatok listája.
         /// </summary>
         [JsonProperty]
-        protected List<Animal> _knownOtherAnimals = new List<Animal>();
+        protected List<Animal> _knownOtherAnimals = [];
 
         /// <summary>
         /// Újrahozzárendeli az állatot a modellhez.
@@ -173,8 +173,8 @@ namespace CyberKnights_Szafari.Entities.Animals
         protected void UpdateAnimalMemory()
         {
             // Ki kell törölni a mostani látósugáron belüli entitásokat.
-            List<Landmark> landmarksToRemove = new List<Landmark>();
-            List<Animal> animalsToRemove = new List<Animal>();
+            List<Landmark> landmarksToRemove = [];
+            List<Animal> animalsToRemove = [];
             foreach (Landmark landmark in _knownLandmarks)
             {
                 if (Math.Sqrt(Math.Pow(landmark.X - X, 2) + Math.Pow(landmark.Y - Y, 2)) <= _animalInterfaceToModel.ViewHorizonRadius)

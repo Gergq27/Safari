@@ -24,9 +24,11 @@ namespace SafariTest
             Bush bush = new Bush(500, 500);
             mockToModel.Entities.Add(tree);
             mockToModel.Entities.Add(bush);
-            List<Point> roadPoints = new List<Point>();
-            roadPoints.Add(new Point(0, 0));
-            roadPoints.Add(new Point(100, 100)); //100x100-as a park
+            List<Point> roadPoints =
+            [
+                new Point(0, 0),
+                new Point(100, 100), //100x100-as a park
+            ];
             Road r = new Road(roadPoints);
             mockToModel.Roads.Add(r);
             mockToModel.GameSpeed = 1;
@@ -52,9 +54,11 @@ namespace SafariTest
             Bush bush = new Bush(500, 500);
             mockToModel.Entities.Add(tree);
             mockToModel.Entities.Add(bush);
-            List<Point> roadPoints = new List<Point>();
-            roadPoints.Add(new Point(10, 11));
-            roadPoints.Add(new Point(99, 100)); //100x100-as a park
+            List<Point> roadPoints =
+            [
+                new Point(10, 11),
+                new Point(99, 100), //100x100-as a park
+            ];
             Road r = new Road(roadPoints);
             mockToModel.Roads.Add(r);
             mockToModel.GameSpeed = 1;
@@ -82,9 +86,11 @@ namespace SafariTest
             Bush bush = new Bush(500, 500);
             mockToModel.Entities.Add(tree);
             mockToModel.Entities.Add(bush);
-            List<Point> roadPoints = new List<Point>();
-            roadPoints.Add(new Point(10, 11));
-            roadPoints.Add(new Point(99, 100)); //100x100-as a park
+            List<Point> roadPoints =
+            [
+                new Point(10, 11),
+                new Point(99, 100), //100x100-as a park
+            ];
             Road r = new Road(roadPoints);
             mockToModel.Roads.Add(r);
             mockToModel.GameSpeed = 1;
@@ -113,9 +119,11 @@ namespace SafariTest
             Bush bush = new Bush(500, 500);
             mockToModel.Entities.Add(tree);
             mockToModel.Entities.Add(bush);
-            List<Point> roadPoints = new List<Point>();
-            roadPoints.Add(new Point(10, 11));
-            roadPoints.Add(new Point(99, 100)); //100x100-as a park
+            List<Point> roadPoints =
+            [
+                new Point(10, 11),
+                new Point(99, 100), //100x100-as a park
+            ];
             Road r = new Road(roadPoints);
             mockToModel.Roads.Add(r);
             mockToModel.GameSpeed = 1;
@@ -151,9 +159,11 @@ namespace SafariTest
             Bush bush = new Bush(500, 500);
             mockToModel.Entities.Add(tree);
             mockToModel.Entities.Add(bush);
-            List<Point> roadPoints = new List<Point>();
-            roadPoints.Add(new Point(10, 11));
-            roadPoints.Add(new Point(99, 100)); //100x100-as a park
+            List<Point> roadPoints =
+            [
+                new Point(10, 11),
+                new Point(99, 100), //100x100-as a park
+            ];
             Road r = new Road(roadPoints);
             mockToModel.Roads.Add(r);
             mockToModel.GameSpeed = 5;
@@ -189,9 +199,11 @@ namespace SafariTest
             Bush bush = new Bush(500, 500);
             mockToModel.Entities.Add(tree);
             mockToModel.Entities.Add(bush);
-            List<Point> roadPoints = new List<Point>();
-            roadPoints.Add(new Point(10, 11));
-            roadPoints.Add(new Point(99, 100)); //100x100-as a park
+            List<Point> roadPoints =
+            [
+                new Point(10, 11),
+                new Point(99, 100), //100x100-as a park
+            ];
             Road r = new Road(roadPoints);
             mockToModel.Roads.Add(r);
             mockToModel.GameSpeed = 1;
@@ -237,9 +249,11 @@ namespace SafariTest
             Bush bush = new Bush(500, 500);
             mockToModel.Entities.Add(tree);
             mockToModel.Entities.Add(bush);
-            List<Point> roadPoints = new List<Point>();
-            roadPoints.Add(new Point(10, 11));
-            roadPoints.Add(new Point(99, 100)); //100x100-as a park
+            List<Point> roadPoints =
+            [
+                new Point(10, 11),
+                new Point(99, 100), //100x100-as a park
+            ];
             Road r = new Road(roadPoints);
             mockToModel.Roads.Add(r);
             mockToModel.GameSpeed = 2;
@@ -278,9 +292,11 @@ namespace SafariTest
             Bush bush = new Bush(500, 500);
             mockToModel.Entities.Add(tree);
             mockToModel.Entities.Add(bush);
-            List<Point> roadPoints = new List<Point>();
-            roadPoints.Add(new Point(10, 11));
-            roadPoints.Add(new Point(99, 100)); //100x100-as a park
+            List<Point> roadPoints =
+            [
+                new Point(10, 11),
+                new Point(99, 100), //100x100-as a park
+            ];
             Road r = new Road(roadPoints);
             mockToModel.Roads.Add(r);
             mockToModel.GameSpeed = 2;
@@ -312,9 +328,11 @@ namespace SafariTest
             Bush bush = new Bush(50, 50);
             mockToModel.Entities.Add(tree);
             mockToModel.Entities.Add(bush);
-            List<Point> roadPoints = new List<Point>();
-            roadPoints.Add(new Point(10, 11));
-            roadPoints.Add(new Point(99, 100)); //100x100-as a park
+            List<Point> roadPoints =
+            [
+                new Point(10, 11),
+                new Point(99, 100), //100x100-as a park
+            ];
             Road r = new Road(roadPoints);
             mockToModel.Roads.Add(r);
             mockToModel.GameSpeed = 1;
@@ -351,9 +369,11 @@ namespace SafariTest
             Bush bush = new Bush(50, 50);
             mockToModel.Entities.Add(tree);
             mockToModel.Entities.Add(bush);
-            List<Point> roadPoints = new List<Point>();
-            roadPoints.Add(new Point(10, 11));
-            roadPoints.Add(new Point(99, 100)); //100x100-as a park
+            List<Point> roadPoints =
+            [
+                new Point(10, 11),
+                new Point(99, 100), //100x100-as a park
+            ];
             Road r = new Road(roadPoints);
             mockToModel.Roads.Add(r);
             mockToModel.GameSpeed = 1;
@@ -382,13 +402,13 @@ namespace SafariTest
         class IJeepMock : IJeep
         {
             public int Money { get; set; }
-            public List<Entity> Entities { get; set; } = new List<Entity>();
-            public List<Road> Roads { get; set; } = new List<Road>();
+            public List<Entity> Entities { get; set; } = [];
+            public List<Road> Roads { get; set; } = [];
             public double ViewHorizonRadius { get; set; }
             public double GameSpeed { get; set; }
             public List<Entity> GetEntitiesInRadius(double x, double y, double radius)
             {
-                List<Entity> entities = new List<Entity>();
+                List<Entity> entities = [];
                 foreach (Entity entity in Entities)
                 {
                     if (Math.Sqrt((entity.X - x) * (entity.X - x) + (entity.Y - y) * (entity.Y - y)) <= radius)

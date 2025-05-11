@@ -97,9 +97,7 @@ namespace SafariTest
             SafariTimerMock timer = new SafariTimerMock();
             SafariModel model = new SafariModel(1000, 1000, 0, timer);
             //Új út
-            List<Point> points = new List<Point>();
-            points.Add(new Point(0, 0));
-            points.Add(new Point((int)model.ParkWidth, (int)model.ParkHeight));
+            List<Point> points = [new Point(0, 0), new Point((int)model.ParkWidth, (int)model.ParkHeight)];
             Road road = new Road(points);
             //Teszt
             model.AddRoad(road);
@@ -112,9 +110,7 @@ namespace SafariTest
             SafariTimerMock timer = new SafariTimerMock();
             SafariModel model = new SafariModel(1000, 1000, 500, timer);
             //Új út
-            List<Point> points = new List<Point>();
-            points.Add(new Point(0, 0));
-            points.Add(new Point((int)model.ParkWidth, (int)model.ParkHeight));
+            List<Point> points = [new Point(0, 0), new Point((int)model.ParkWidth, (int)model.ParkHeight)];
             Road road = new Road(points);
             //Teszt
             model.AddRoad(road);
@@ -128,9 +124,11 @@ namespace SafariTest
             SafariTimerMock timer = new SafariTimerMock();
             SafariModel model = new SafariModel(1000, 1000, 500, timer);
             //Új út
-            List<Point> points = new List<Point>();
-            points.Add(new Point((int)model.ParkHeight/10+1, (int)model.ParkWidth / 10 + 1));
-            points.Add(new Point((int)model.ParkWidth, (int)model.ParkHeight));
+            List<Point> points =
+            [
+                new Point((int)model.ParkHeight/10+1, (int)model.ParkWidth / 10 + 1),
+                new Point((int)model.ParkWidth, (int)model.ParkHeight),
+            ];
             Road road = new Road(points);
             //Teszt
             Assert.ThrowsException<ArgumentException>(() => model.AddRoad(road));
@@ -144,9 +142,7 @@ namespace SafariTest
             SafariTimerMock timer = new SafariTimerMock();
             SafariModel model = new SafariModel(1000, 1000, 500, timer);
             //Új út
-            List<Point> points = new List<Point>();
-            points.Add(new Point(0, 0));
-            points.Add(new Point((int)model.ParkWidth / 10 - 1, (int)model.ParkHeight / 10 - 1));
+            List<Point> points = [new Point(0, 0), new Point((int)model.ParkWidth / 10 - 1, (int)model.ParkHeight / 10 - 1)];
             Road road = new Road(points);
             //Teszt
             Assert.ThrowsException<ArgumentException>(() => model.AddRoad(road));
@@ -160,8 +156,7 @@ namespace SafariTest
             SafariTimerMock timer = new SafariTimerMock();
             SafariModel model = new SafariModel(1000, 1000, 500, timer);
             //Új út
-            List<Point> points = new List<Point>();
-            points.Add(new Point(0, 0));
+            List<Point> points = [new Point(0, 0)];
             Road road = new Road(points);
             //Teszt
             Assert.ThrowsException<ArgumentException>(() => model.AddRoad(road));

@@ -40,7 +40,7 @@ namespace CyberKnights_Szafari.Entities.Jeep
         [JsonProperty]
         public int CarriedVisitorCount { get; private set; } = 0;
         [JsonProperty]
-        public List<Entity> SeenEntities { get; private set; } = new List<Entity>();
+        public List<Entity> SeenEntities { get; private set; } = [];
         [JsonProperty]
         IJeep jeepInterfaceToModel;
 

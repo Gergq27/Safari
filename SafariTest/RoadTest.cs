@@ -16,7 +16,7 @@ namespace SafariTest
         {
             Random rand = new Random();
             //100 pontot hozzáadunk az úthoz - sikeresen hozzá lettek e adva
-            List<Point> pontok = new List<Point>();
+            List<Point> pontok = [];
             for (int i = 0; i < 100; i++)
             {
                 pontok.Add(new Point(rand.Next(), rand.Next()));

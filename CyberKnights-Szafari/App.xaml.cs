@@ -63,7 +63,7 @@ namespace CyberKnights_Szafari
         /// <summary>
         /// A modell eseménykezelője, amely akkor hívódik meg, amikor a játékos vesztett.
         /// </summary>
-        private void GameLostEventHandler(object sender, EventArgs e)
+        private void GameLostEventHandler(Object sender, EventArgs e)
         {
             MessageBox.Show("GAMELOST");
 
@@ -72,15 +72,15 @@ namespace CyberKnights_Szafari
         /// <summary>
         /// A modell eseménykezelője, amely akkor hívódik meg, amikor a játékos nyert.
         /// </summary>
-        private void GameWonEventHandler(object sender, EventArgs e)
+        private void GameWonEventHandler(Object sender, EventArgs e)
         {
             MessageBox.Show("GAMEWON");
 
         }
 
-        private void SaveGameEventHandler(object sender, EventArgs e)
+        private void SaveGameEventHandler(Object sender, EventArgs e)
         {
-            double gameSpeed = _model.GameSpeed;    
+            Double gameSpeed = _model.GameSpeed;    
             _model.GameSpeed = 0;
             SaveFileDialog saveFileDialog = new SaveFileDialog();
             saveFileDialog.Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*";
@@ -93,7 +93,7 @@ namespace CyberKnights_Szafari
             _model.GameSpeed = gameSpeed;
         }
 
-        private void LoadGameEventHandler(object sender, EventArgs e)
+        private void LoadGameEventHandler(Object sender, EventArgs e)
         {
             var openFileDialog = new OpenFileDialog
             {
@@ -127,7 +127,7 @@ namespace CyberKnights_Szafari
             timer.Start();
         }
 
-        private void NewGameEventHandler(object sender, EventArgs e)
+        private void NewGameEventHandler(Object sender, EventArgs e)
         {
             // Új játék inicializálása
             SafariTimer safariTimer = new SafariTimer();
