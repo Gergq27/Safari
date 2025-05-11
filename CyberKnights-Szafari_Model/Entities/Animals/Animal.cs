@@ -12,41 +12,116 @@ using System.Threading.Tasks;
 
 namespace CyberKnights_Szafari.Entities.Animals
 {
+    /// <summary>
+    /// Az állatokat reprezentáló absztrakt osztály.
+    /// </summary>
     public abstract class Animal : Entity
     {
+        /// <summary>
+        /// Létrehoz egy új <see cref="Animal"/> példányt alapértelmezett értékekkel.
+        /// </summary>
         protected Animal() : base(0, 0, 0)
         {
         }
-        public Int32 Age { get; protected set; } //Az állat életkorát tárolja (minden framben 1 év)
-        public double Hunger { get; protected set; } 
+
+        /// <summary>
+        /// Az állat életkora (minden framben 1 évvel nő).
+        /// </summary>
+        public Int32 Age { get; protected set; }
+
+        /// <summary>
+        /// Az állat éhségszintje.
+        /// </summary>
+        public double Hunger { get; protected set; }
+
+        /// <summary>
+        /// Az állat szomjúságszintje.
+        /// </summary>
         public double Thirst { get; protected set; }
+
+        /// <summary>
+        /// Az állat maximális életkora.
+        /// </summary>
         public Int32 MaxAge { get; protected set; }
+
+        /// <summary>
+        /// Az állat maximális éhségszintje.
+        /// </summary>
         public Int32 MaxHunger { get; protected set; }
+
+        /// <summary>
+        /// Az állat maximális szomjúságszintje.
+        /// </summary>
         public Int32 MaxThirst { get; protected set; }
+
+        /// <summary>
+        /// Az évek száma, amely után az állat képes szaporodni.
+        /// </summary>
         public Int32 YearsToReproduce { get; protected set; } = 100;
+
+        /// <summary>
+        /// Az állat információs szövege, amely tartalmazza az éhség- és szomjúságszintet.
+        /// </summary>
         public override String Info => $"Hunger: {Hunger:F1}/{MaxHunger} Thirst: {Thirst:F1}/{MaxThirst}";
 
+        /// <summary>
+        /// Az állatot vezérlő modell interfésze.
+        /// </summary>
         [JsonProperty]
         protected IAnimal _animalInterfaceToModel;
+
+        /// <summary>
+        /// Az éhség növekedési üteme.
+        /// </summary>
         [JsonProperty]
         protected double _hungerRate;
+
+        /// <summary>
+        /// A szomjúság növekedési üteme.
+        /// </summary>
         [JsonProperty]
         protected double _thirstRate;
+
+        /// <summary>
+        /// Az állat aktuális állapota.
+        /// </summary>
         [JsonProperty]
         protected AnimalState _state;
+
+        /// <summary>
+        /// Az állat aktuális célpontja.
+        /// </summary>
         [JsonProperty]
         protected Entity? _target;
+
+        /// <summary>
+        /// Az állat által ismert landmarkok listája.
+        /// </summary>
         [JsonProperty]
         protected List<Landmark> _knownLandmarks = new List<Landmark>();
+
+        /// <summary>
+        /// Az állat által ismert más állatok listája.
+        /// </summary>
         [JsonProperty]
         protected List<Animal> _knownOtherAnimals = new List<Animal>();
 
+        /// <summary>
+        /// Újrahozzárendeli az állatot a modellhez.
+        /// </summary>
+        /// <param name="model">A modell, amelyhez az állatot hozzá kell rendelni.</param>
         public void ReAttach(IAnimal model)
         {
             _animalInterfaceToModel = model;
         }
 
-
+        /// <summary>
+        /// Létrehoz egy új <see cref="Animal"/> példányt a megadott paraméterekkel.
+        /// </summary>
+        /// <param name="x">Az állat X koordinátája.</param>
+        /// <param name="y">Az állat Y koordinátája.</param>
+        /// <param name="r">Az állat sugara.</param>
+        /// <param name="animalInterfaceToModel">A modell interfésze, amelyhez az állat tartozik.</param>
         protected Animal(Double x, Double y, int r, IAnimal animalInterfaceToModel) : base(x, y, r)
         {
             Age = 0;
@@ -57,9 +132,9 @@ namespace CyberKnights_Szafari.Entities.Animals
             _animalInterfaceToModel = animalInterfaceToModel;
 
             Random random = new Random();
-            //Random hunger and thirst rates depending on the difficulty
-            
-            switch(_animalInterfaceToModel.Difficulty)
+
+            // Az éhség és szomjúság növekedési ütemének beállítása a nehézségi szint alapján.
+            switch (_animalInterfaceToModel.Difficulty)
             {
                 case Difficulty.Easy:
                     _hungerRate = random.NextDouble() * 0.001 + 0.005;
@@ -86,11 +161,11 @@ namespace CyberKnights_Szafari.Entities.Animals
         }
 
         /// <summary>
-        /// Okosan frissíti az állat memóriáját. A már nem létező entitásokat törli a memóriából, és a látósugáron belüli újakat hozzáadja.
+        /// Frissíti az állat memóriáját, eltávolítva a már nem létező entitásokat, és hozzáadva az újakat.
         /// </summary>
         protected void UpdateAnimalMemory()
         {
-            //Ki kell törölni a mostani látósugáron belüli entitásokat
+            // Ki kell törölni a mostani látósugáron belüli entitásokat.
             List<Landmark> landmarksToRemove = new List<Landmark>();
             List<Animal> animalsToRemove = new List<Animal>();
             foreach (Landmark landmark in _knownLandmarks)
@@ -115,7 +190,8 @@ namespace CyberKnights_Szafari.Entities.Animals
             {
                 _knownOtherAnimals.Remove(animal);
             }
-            //Belepakolni a mostani látósugáron belüli entitásokat
+
+            // Hozzáadja a mostani látósugáron belüli entitásokat.
             List<Entity> entities = _animalInterfaceToModel.GetEntitiesInRadius(X, Y, _animalInterfaceToModel.ViewHorizonRadius);
             foreach (Entity entity in entities)
             {
@@ -131,14 +207,16 @@ namespace CyberKnights_Szafari.Entities.Animals
         }
 
         /// <summary>
-        /// Az állat léptetése.
+        /// Az állat léptetése, amely frissíti az állapotát és mozgatja.
         /// </summary>
+        /// <returns>Az új állat típusa, ha szaporodás történt; különben null.</returns>
         public String StepAnimal()
         {
-            //Kellene fogyniuk a víznek és az ételnek
-            this.Hunger += _hungerRate*_animalInterfaceToModel.GameSpeed;
-            this.Thirst += _thirstRate* _animalInterfaceToModel.GameSpeed;
-            this.YearsToReproduce -= (int)(1*_animalInterfaceToModel.GameSpeed); if (YearsToReproduce < 0) YearsToReproduce = 0;
+            // Az éhség és szomjúság növelése.
+            this.Hunger += _hungerRate * _animalInterfaceToModel.GameSpeed;
+            this.Thirst += _thirstRate * _animalInterfaceToModel.GameSpeed;
+            this.YearsToReproduce -= (int)(1 * _animalInterfaceToModel.GameSpeed);
+            if (YearsToReproduce < 0) YearsToReproduce = 0;
             this.Age += 1;
 
             String newAnimal = null!;
@@ -147,9 +225,8 @@ namespace CyberKnights_Szafari.Entities.Animals
             SelectTarget();
             newAnimal = (MoveAnimal(_animalInterfaceToModel.GameSpeed));
             CheckIfDead();
-            
-            
-            //DEBUG
+
+            // DEBUG információk kiírása.
             Debug.WriteLine(
                 $"Hunger: {Hunger:F2}, " +
                 $"Thirst: {Thirst:F2}, " +
@@ -158,13 +235,26 @@ namespace CyberKnights_Szafari.Entities.Animals
                 $"YRP: {YearsToReproduce}, " +
                 $"Age: {Age}" +
                 $"L: {_knownLandmarks.Count}, " +
-                $"A: {_knownOtherAnimals.Count}, " 
-                );
+                $"A: {_knownOtherAnimals.Count}, "
+            );
             return newAnimal;
         }
+
+        /// <summary>
+        /// Az állat célpontjának kiválasztása.
+        /// </summary>
         protected abstract void SelectTarget();
+
+        /// <summary>
+        /// Az állat mozgatása a megadott lépésmérettel.
+        /// </summary>
+        /// <param name="stepSize">A lépés mérete.</param>
+        /// <returns>Az új állat típusa, ha szaporodás történt; különben null.</returns>
         protected abstract String MoveAnimal(double stepSize);
 
+        /// <summary>
+        /// Ellenőrzi, hogy az állat meghalt-e, és ha igen, eltávolítja a modellből.
+        /// </summary>
         protected void CheckIfDead()
         {
             if (Hunger >= MaxHunger || Thirst >= MaxThirst || Age >= MaxAge)
@@ -173,6 +263,9 @@ namespace CyberKnights_Szafari.Entities.Animals
             }
         }
 
+        /// <summary>
+        /// Az állat azonnali megölése.
+        /// </summary>
         public void Kill()
         {
             this.Age = MaxAge;
