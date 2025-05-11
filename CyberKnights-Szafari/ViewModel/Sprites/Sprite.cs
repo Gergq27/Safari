@@ -108,7 +108,7 @@ namespace CyberKnights_Szafari.ViewModel
             GetImage();
             if (LightRadius != 0) Light = new EllipseGeometry(new Point(Entity.X, Entity.Y), LightRadius, LightRadius);
 
-            SelectSpriteCommand = new RelayCommand<Object>((sender) =>
+            SelectSpriteCommand = new RelayCommand<object>((sender) =>
             {
                 Debug.WriteLine(sender);
                 Debug.WriteLine("Selected sprite!: " + entity);
@@ -184,28 +184,28 @@ namespace CyberKnights_Szafari.ViewModel
                     Width = 100;
                     Height = 100;
                     Offset = 50;
-                    Color = "#d98947";
+                    Color = "green";
                     break;
                 case Zebra:
                     Image = @"../Assets/Images/zebra.png";
                     Width = 100;
                     Height = 100;
                     Offset = 50;
-                    Color = "#202b34";
+                    Color = "green";
                     break;
                 case Lion:
                     Image = @"../Assets/Images/lion.png";
                     Width = 100;
                     Height = 100;
                     Offset = 50;
-                    Color = "#905628";
+                    Color = "red";
                     break;
                 case Leopard:
                     Image = @"../Assets/Images/leopard.png";
                     Width = 100;
                     Height = 100;
                     Offset = 50;
-                    Color = "#e6a136";
+                    Color = "red";
                     break;
                 case Jeep:
                     Image = @"../Assets/Images/car.png";

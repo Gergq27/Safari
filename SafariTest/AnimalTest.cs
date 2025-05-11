@@ -582,7 +582,7 @@ namespace SafariTest
     }
     class IAnimalMock : IAnimal
     {
-        public List<Entity> entities = [];
+        public List<Entity> entities = new List<Entity>();
         public double ParkWidth { get; set; }
         public double ParkHeight { get; set; }
         public double ViewHorizonRadius { get; set; }

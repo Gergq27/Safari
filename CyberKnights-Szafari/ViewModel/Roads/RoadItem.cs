@@ -12,9 +12,9 @@ namespace CyberKnights_Szafari.ViewModel
     /// </summary>
     public class RoadItem
     {
-        public Double X1 { get; set; }
-        public Double Y1 { get; set; }
-        public Double X2 { get; set; }
-        public Double Y2 { get; set; }
+        public double X1 { get; set; }
+        public double Y1 { get; set; }
+        public double X2 { get; set; }
+        public double Y2 { get; set; }
     }
 }
