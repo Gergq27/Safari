@@ -76,14 +76,14 @@ namespace CyberKnights_Szafari.Entities.Animals
                 }
             }
             //Most random döntünk arról, hogy a csordában akarunk -e maradni, vagy random mozgunk
-            Random rand = new Random();
+            Random rand = new();
             if (rand.Next(0, 100) < 20)
             {
                 //Random helyre mozgás
-                Random random = new Random();
+                Random random = new();
                 double randomX = random.NextDouble() * (_animalInterfaceToModel.ParkWidth/10); // Random X koordináta
                 double randomY = random.NextDouble() * (_animalInterfaceToModel.ParkHeight/10); // Random Y koordináta
-                DummyEntity de = new DummyEntity(this.X + (randomX - 50) * (Math.Pow(-1, random.Next(0, 2))), this.Y + (randomY - 50) * (Math.Pow(-1, random.Next(0, 2))));
+                DummyEntity de = new(this.X + (randomX - 50) * (Math.Pow(-1, random.Next(0, 2))), this.Y + (randomY - 50) * (Math.Pow(-1, random.Next(0, 2))));
                 //Ez bent van -e a pályán?
                 /*if (de.X < 0 || de.X > _animalInterfaceToModel.ParkWidth || de.Y < 0 || de.Y > _animalInterfaceToModel.ParkHeight)
                 {
@@ -177,7 +177,7 @@ namespace CyberKnights_Szafari.Entities.Animals
                     }
                     if (nearestAnimal != null && nearestAnimal.YearsToReproduce == 0)
                     {
-                        Random random = new Random();
+                        Random random = new();
                         if (random.Next(0, 1000) < 1 && YearsToReproduce == 0 && nearestDistance < Radius * 2)
                         {
                             return this.GetType().Name.ToLower();

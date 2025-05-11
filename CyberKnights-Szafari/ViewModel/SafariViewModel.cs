@@ -38,7 +38,7 @@ namespace CyberKnights_Szafari.ViewModel
         /// <summary>
         /// Ebben tároljuk a jelenleg rajzolt útnak a pontjait.
         /// </summary>
-        private List<Point> _actualRoadPoint = new List<Point>();
+        private List<Point> _actualRoadPoint = [];
 
         /// <summary>
         /// A kiválasztott entitás sprite-ja.
@@ -58,7 +58,7 @@ namespace CyberKnights_Szafari.ViewModel
         /// <summary>
         /// Átmenet a nappal és éjszaka között
         /// </summary>
-        private int _timeOfDayTransition = 0;
+        private Int32 _timeOfDayTransition = 0;
 
         /// <summary>
         /// A világítás rajzolásához
@@ -68,12 +68,12 @@ namespace CyberKnights_Szafari.ViewModel
         /// <summary>
         /// A éjszakai háttér színe
         /// </summary>
-        private SolidColorBrush _nightTransparency = new SolidColorBrush(Colors.Black);
+        private SolidColorBrush _nightTransparency = new(Colors.Black);
 
         /// <summary>
         /// A világítás színe
         /// </summary>
-        private RadialGradientBrush _lightingBrush = new RadialGradientBrush
+        private RadialGradientBrush _lightingBrush = new()
         {
             Center = new System.Windows.Point(0.5, 0.5),
             RadiusX = 0.5,
@@ -91,7 +91,7 @@ namespace CyberKnights_Szafari.ViewModel
 
         #region Properties for View
 
-        public string DifficultyString => _model.Difficulty switch
+        public String DifficultyString => _model.Difficulty switch
         {
             Difficulty.Easy => "Könnyű",
             Difficulty.Medium => "Közepes",
@@ -102,27 +102,27 @@ namespace CyberKnights_Szafari.ViewModel
         /// <summary>
         /// A jeepek száma
         /// </summary>
-        public int JeepCount => _model.Jeeps.Count;
+        public Int32 JeepCount => _model.Jeeps.Count;
 
         /// <summary>
         /// A látogatók száma.
         /// </summary>
-        public int VisitorCount => _model.VisitorCount;
+        public Int32 VisitorCount => _model.VisitorCount;
 
         /// <summary>
         /// A játékban tárolt egységek.
         /// </summary>
-        public ObservableCollection<Sprite> Sprites { get; set; } = new();
+        public ObservableCollection<Sprite> Sprites { get; set; } = [];
 
         /// <summary>
         /// Az utak listája.
         /// </summary>
-        public ObservableCollection<RoadItem> RoadItems { get; set; } = new();
+        public ObservableCollection<RoadItem> RoadItems { get; set; } = [];
 
         /// <summary>
         /// Pénz
         /// </summary>
-        public int Money => _model.Money;
+        public Int32 Money => _model.Money;
 
         /// <summary>
         /// Játékbeli idő
@@ -137,12 +137,12 @@ namespace CyberKnights_Szafari.ViewModel
         /// <summary>
         /// A safari szélessége
         /// </summary>
-        public double ParkWidth => _model.ParkWidth;
+        public Double ParkWidth => _model.ParkWidth;
 
         /// <summary>
         /// A safari magassága
         /// </summary>
-        public double ParkHeight => _model.ParkHeight;
+        public Double ParkHeight => _model.ParkHeight;
 
         /// <summary>
         /// Cursor
@@ -291,7 +291,7 @@ namespace CyberKnights_Szafari.ViewModel
         private void UpdateCanvasOpacity()
         {
             Color c = _nightTransparency.Color;
-            c.A = (byte)((c.A + _timeOfDayTransition) % 256);
+            c.A = (Byte)((c.A + _timeOfDayTransition) % 256);
             _nightTransparency.Color = Color.FromArgb(c.A, c.R, c.G, c.B);
             if (c.A == 15 || c.A == 255) _timeOfDayTransition = 0;
         }
@@ -313,12 +313,12 @@ namespace CyberKnights_Szafari.ViewModel
         {
             RoadItems.Clear();
             //Grid frissítése az utakkal
-            for (int i = 0; i < _model.Roads.Count; i++)
+            for (Int32 i = 0; i < _model.Roads.Count; i++)
             {
                 //Az út szakaszai
-                for (int j = 1; j < _model.Roads[i].Points.Count; j++)
+                for (Int32 j = 1; j < _model.Roads[i].Points.Count; j++)
                 {
-                    RoadItem roadItem = new RoadItem();
+                    RoadItem roadItem = new();
                     roadItem.X1 = _model.Roads[i].Points[j - 1].X;
                     roadItem.Y1 = _model.Roads[i].Points[j - 1].Y;
                     roadItem.X2 = _model.Roads[i].Points[j].X;
@@ -370,10 +370,10 @@ namespace CyberKnights_Szafari.ViewModel
             //Commandok
             DrawRoadCommand = new RelayCommand(DrawRoadCommandHandler!);
             CreateEntityCommand = new RelayCommand<String?>(CreateEntityHandler!);
-            CanvasMouseDownCommand = new RelayCommand<object>(MouseDownHandler!);
-            CanvasMouseUpCommand = new RelayCommand<object>(MouseUpHandler!);
-            CanvasMouseMoveCommand = new RelayCommand<object>(MouseMoveHandler!);
-            CanvasMouseWheelCommand = new RelayCommand<object>(MouseWheelHandler!);
+            CanvasMouseDownCommand = new RelayCommand<Object>(MouseDownHandler!);
+            CanvasMouseUpCommand = new RelayCommand<Object>(MouseUpHandler!);
+            CanvasMouseMoveCommand = new RelayCommand<Object>(MouseMoveHandler!);
+            CanvasMouseWheelCommand = new RelayCommand<Object>(MouseWheelHandler!);
             DefaultZoomCommand = new RelayCommand(DefaultZoomHandler!);
             ZoomCommand = new RelayCommand<String?>(ZoomHandler!);
             ChangeGameSpeedCommand = new RelayCommand<String?>(ChangeGameSpeedHandler!);
@@ -383,7 +383,7 @@ namespace CyberKnights_Szafari.ViewModel
             SaveGameCommand = new RelayCommand(SaveGameCommandHandler!);
             LoadGameCommand = new RelayCommand(LoadGameCommandHandler!);
             NewGameCommand = new RelayCommand(NewGameCommandHandler!);
-            SellCommand = new RelayCommand<object>(SellHandler!);
+            SellCommand = new RelayCommand<Object>(SellHandler!);
             ChangeDifficultyCommand = new RelayCommand(ChangeDifficultyHandler!);
 
             // Entitások másolása
@@ -448,19 +448,19 @@ namespace CyberKnights_Szafari.ViewModel
 
         #region Model Event Handlers
 
-        private void Model_JeepCountChangedEventHandler(object? sender, EventArgs e)
+        private void Model_JeepCountChangedEventHandler(Object? sender, EventArgs e)
         {
             UpdateGameMenu();
         }
-        private void Model_DifficultyChangedEventHandler(object? sender, EventArgs e)
+        private void Model_DifficultyChangedEventHandler(Object? sender, EventArgs e)
         {
             UpdateGameMenu();
         }
-        private void Model_VisitorCountChangedEventHandler(object? sender, EventArgs e)
+        private void Model_VisitorCountChangedEventHandler(Object? sender, EventArgs e)
         {
             UpdateGameMenu();
         }
-        private void Model_TimeUpdatedEventHandler(object? sender, EventArgs e)
+        private void Model_TimeUpdatedEventHandler(Object? sender, EventArgs e)
         {
             UpdateGameMenu();
             UpdateSpritesPosition();
@@ -469,19 +469,19 @@ namespace CyberKnights_Szafari.ViewModel
             UpdateInfoBar();
         }
 
-        private void Model_MoneyUpdatedEventHandler(object? sender, EventArgs e)
+        private void Model_MoneyUpdatedEventHandler(Object? sender, EventArgs e)
         {
             UpdateGameMenu();
         }
 
-        private void Model_RoadUpdatedEventHandler(object? sender, EventArgs e)
+        private void Model_RoadUpdatedEventHandler(Object? sender, EventArgs e)
         {
             CanvasRoadUpdate();
         }
 
         private void Model_EntityCreated(Object? sender, EntityEventArgs e)
         {
-            Sprite s = new Sprite(e.Entity);
+            Sprite s = new(e.Entity);
             Sprites.Add(s);
             _nightDrawingGroup.Children.Add(new GeometryDrawing(
                 _lightingBrush,
@@ -549,7 +549,7 @@ namespace CyberKnights_Szafari.ViewModel
 
         private void ZoomHandler(String? direction)
         {
-            double zoomFactor = Math.Clamp(_canvasZoom.ScaleX * (direction == "in" ? 1.1 : 0.9), 0.2, 5);
+            Double zoomFactor = Math.Clamp(_canvasZoom.ScaleX * (direction == "in" ? 1.1 : 0.9), 0.2, 5);
             _canvasZoom.ScaleX = zoomFactor;
             _canvasZoom.ScaleY = zoomFactor;
             UpdateCanvasRender();
@@ -609,7 +609,7 @@ namespace CyberKnights_Szafari.ViewModel
         /// <summary>
         /// Az állatok eladásának kezelője
         /// </summary>
-        private void SellHandler(object? parameter)
+        private void SellHandler(Object? parameter)
         {
             if (parameter is Sprite selectedSprite)
             {
@@ -648,7 +648,7 @@ namespace CyberKnights_Szafari.ViewModel
         /// <summary>
         /// Az egér lenyomásának parancs kezelője.
         /// </summary>
-        private void MouseDownHandler(object e)
+        private void MouseDownHandler(Object e)
         {
             // Itt mindeféle egérkattintás kezelése történik
             // Az aktuális egérkattintáshoz tartoózó művelet szerint el kell ágazni, majd a megfelelőt végrehajtani
@@ -663,8 +663,8 @@ namespace CyberKnights_Szafari.ViewModel
                 }
                 if (canvas == null) return;
 
-                double x = me.GetPosition(canvas).X;
-                double y = me.GetPosition(canvas).Y;
+                Double x = me.GetPosition(canvas).X;
+                Double y = me.GetPosition(canvas).Y;
                 switch (_mouseStatus.status)
                 {
                     case MouseClickStatus.None:
@@ -696,7 +696,7 @@ namespace CyberKnights_Szafari.ViewModel
         /// <summary>
         /// Az egér felengedésének parancs kezelője.
         /// </summary>
-        private void MouseUpHandler(object e)
+        private void MouseUpHandler(Object e)
         {
             if (e is MouseEventArgs me)
             {
@@ -710,26 +710,26 @@ namespace CyberKnights_Szafari.ViewModel
                 {
                     case MouseClickStatus.RoadMove:
                         //Most itt meg kellene nézni, az út két pontja között kb. egyenletes -e a távolság
-                        for (int i = 0; i < _actualRoadPoint.Count - 1; i++)
+                        for (Int32 i = 0; i < _actualRoadPoint.Count - 1; i++)
                         {
-                            double tav = Math.Sqrt(Math.Pow(_actualRoadPoint[i].X - _actualRoadPoint[i + 1].X, 2) + Math.Pow(_actualRoadPoint[i].Y - _actualRoadPoint[i + 1].Y, 2));
+                            Double tav = Math.Sqrt(Math.Pow(_actualRoadPoint[i].X - _actualRoadPoint[i + 1].X, 2) + Math.Pow(_actualRoadPoint[i].Y - _actualRoadPoint[i + 1].Y, 2));
                             if (tav > 10)
                             {
                                 //Kellene bele egyenletesen tenni még fiktív pontokat
-                                double dx = (_actualRoadPoint[i + 1].X - _actualRoadPoint[i].X);
-                                double dy = (_actualRoadPoint[i + 1].Y - _actualRoadPoint[i].Y);
-                                int db = (int)(tav / 10);
-                                for (int j = 1; j < db; j++)
+                                Double dx = (_actualRoadPoint[i + 1].X - _actualRoadPoint[i].X);
+                                Double dy = (_actualRoadPoint[i + 1].Y - _actualRoadPoint[i].Y);
+                                Int32 db = (Int32)(tav / 10);
+                                for (Int32 j = 1; j < db; j++)
                                 {
-                                    _actualRoadPoint.Insert(i + j, new Point((int)(_actualRoadPoint[i].X + j * dx / db), (int)(_actualRoadPoint[i].Y + j * dy / db)));
+                                    _actualRoadPoint.Insert(i + j, new Point((Int32)(_actualRoadPoint[i].X + j * dx / db), (Int32)(_actualRoadPoint[i].Y + j * dy / db)));
                                 }
                             }
                         }
 
 
                         //Az út hozzáadása a modellhez
-                        List<Point> roadPoints = new List<Point>();
-                        for (int i = 0; i < _actualRoadPoint.Count; i++)
+                        List<Point> roadPoints = [];
+                        for (Int32 i = 0; i < _actualRoadPoint.Count; i++)
                         {
                             roadPoints.Add(new Point(_actualRoadPoint[i].X, _actualRoadPoint[i].Y));
                         }
@@ -759,14 +759,14 @@ namespace CyberKnights_Szafari.ViewModel
         /// <summary>
         /// Az egér mozgatásának parancs kezelője.
         /// </summary>
-        private void MouseMoveHandler(object e)
+        private void MouseMoveHandler(Object e)
         {
             if (e is MouseEventArgs me)
             {
                 if (me.Source is Canvas canvas)
                 {
-                    double x = me.GetPosition(canvas).X;
-                    double y = me.GetPosition(canvas).Y;
+                    Double x = me.GetPosition(canvas).X;
+                    Double y = me.GetPosition(canvas).Y;
                     switch (_mouseStatus.status)
                     {
                         case MouseClickStatus.RoadMove:
@@ -808,11 +808,11 @@ namespace CyberKnights_Szafari.ViewModel
         /// Az Egérgörgő esemény kelezelője
         /// </summary>
         /// <param name="e">Esemény</param>
-        private void MouseWheelHandler(object e)
+        private void MouseWheelHandler(Object e)
         {
             if (e is MouseWheelEventArgs me)
             {
-                double zoomFactor = Math.Clamp(_canvasZoom.ScaleX * (me.Delta > 0 ? 1.1 : 0.9), 0.2, 5);
+                Double zoomFactor = Math.Clamp(_canvasZoom.ScaleX * (me.Delta > 0 ? 1.1 : 0.9), 0.2, 5);
                 _canvasZoom.ScaleX = zoomFactor;
                 _canvasZoom.ScaleY = zoomFactor;
                 UpdateCanvasRender();
@@ -827,24 +827,24 @@ namespace CyberKnights_Szafari.ViewModel
         /// Ez egy segéd arra, hogy csak megfelleő távolságnál messzebbi pontokat vegyünk fel az útba.
         /// Emellett pedig minden frissítésnél a kirajzolást is megoldja.
         /// </summary>
-        private void MayAddPointToRoad(double x, double y)
+        private void MayAddPointToRoad(Double x, Double y)
         {
             //Ha üres, akkor biztosan bele kell tenni
-            if (_actualRoadPoint.Count == 0) { _actualRoadPoint.Add(new Point((int)x, (int)y)); return; }
+            if (_actualRoadPoint.Count == 0) { _actualRoadPoint.Add(new Point((Int32)x, (Int32)y)); return; }
             //Megnézzük az utolsó pontot: ha mondjuk egy küszöbértéknél messzebb van, akkor beletesszük
-            double tavKuszob = 2;
+            Double tavKuszob = 2;
             if (Math.Sqrt(Math.Pow(_actualRoadPoint.Last().X - x, 2) + Math.Pow(_actualRoadPoint.Last().Y - y, 2)) > tavKuszob)
             {
-                _actualRoadPoint.Add(new Point((int)x, (int)y));
+                _actualRoadPoint.Add(new Point((Int32)x, (Int32)y));
 
                 //Itt pedig a kirajzolást oldjuk meg
                 //Elő kell állítani a RoadItemeket -> megoldja az, ha egyszer a modellben lévőket újrateszem
                 CanvasRoadUpdate();
                 //Majd most ezekből egy RoadItem listát kell csinálni
                 //Az út szakaszai
-                for (int j = 1; j < _actualRoadPoint.Count; j++)
+                for (Int32 j = 1; j < _actualRoadPoint.Count; j++)
                 {
-                    RoadItem roadItem = new RoadItem();
+                    RoadItem roadItem = new();
                     roadItem.X1 = _actualRoadPoint[j - 1].X;
                     roadItem.Y1 = _actualRoadPoint[j - 1].Y;
                     roadItem.X2 = _actualRoadPoint[j].X;

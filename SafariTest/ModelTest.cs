@@ -18,7 +18,7 @@ namespace SafariTest
             double parkHeight = 1000;
             int money = 500;
             ISafariTimer timer = new SafariTimerMock();
-            SafariModel model = new SafariModel(parkWidth, parkHeight, money, timer);
+            SafariModel model = new(parkWidth, parkHeight, money, timer);
             Assert.IsNotNull(model);
             Assert.AreEqual(parkWidth, model.ParkWidth);
             Assert.AreEqual(parkHeight, model.ParkHeight);
@@ -31,8 +31,8 @@ namespace SafariTest
         [TestMethod]
         public void TestTimeEllapsed()
         {
-            SafariTimerMock timer = new SafariTimerMock();
-            SafariModel model = new SafariModel(1000, 1000, 500, timer);
+            SafariTimerMock timer = new();
+            SafariModel model = new(1000, 1000, 500, timer);
             model.GameSpeed = 1.0;
             model.Difficulty = Difficulty.Easy;
             Assert.AreEqual(0, model.Time.Ticks);
@@ -45,8 +45,8 @@ namespace SafariTest
         [TestMethod]
         public void TestMaxVisitorCount()
         {
-            SafariTimerMock timer = new SafariTimerMock();
-            SafariModel model = new SafariModel(1000, 1000, 500, timer);
+            SafariTimerMock timer = new();
+            SafariModel model = new(1000, 1000, 500, timer);
             model.GameSpeed = 1.0;
             model.Difficulty = Difficulty.Easy;
             for (int i = 1; i < 1000; i++)
@@ -58,8 +58,8 @@ namespace SafariTest
         [TestMethod]
         public void TestBuyJeepNotEnoughMoney()
         {
-            SafariTimerMock timer = new SafariTimerMock();
-            SafariModel model = new SafariModel(1000, 1000, 0, timer);
+            SafariTimerMock timer = new();
+            SafariModel model = new(1000, 1000, 0, timer);
             model.BuyJeep();
             Assert.AreEqual(0, model.Money);
             Assert.AreEqual(0, model.Jeeps.Count);
@@ -67,8 +67,8 @@ namespace SafariTest
         [TestMethod]
         public void TestBuyJeep()
         {
-            SafariTimerMock timer = new SafariTimerMock();
-            SafariModel model = new SafariModel(1000, 1000, 500, timer);
+            SafariTimerMock timer = new();
+            SafariModel model = new(1000, 1000, 500, timer);
             for(int i = 1; i <= 5; i++)
             {
                 model.BuyJeep();
@@ -79,8 +79,8 @@ namespace SafariTest
         [TestMethod]
         public void TestBuyJeepMaxCount()
         {
-            SafariTimerMock timer = new SafariTimerMock();
-            SafariModel model = new SafariModel(1000, 1000, 500, timer);
+            SafariTimerMock timer = new();
+            SafariModel model = new(1000, 1000, 500, timer);
             for (int i = 1; i <= 5; i++)
             {
                 model.BuyJeep();
@@ -94,13 +94,11 @@ namespace SafariTest
         [TestMethod]
         public void TestRoadNotEnoughMoney()
         {
-            SafariTimerMock timer = new SafariTimerMock();
-            SafariModel model = new SafariModel(1000, 1000, 0, timer);
+            SafariTimerMock timer = new();
+            SafariModel model = new(1000, 1000, 0, timer);
             //Új út
-            List<Point> points = new List<Point>();
-            points.Add(new Point(0, 0));
-            points.Add(new Point((int)model.ParkWidth, (int)model.ParkHeight));
-            Road road = new Road(points);
+            List<Point> points = [new Point(0, 0), new Point((int)model.ParkWidth, (int)model.ParkHeight)];
+            Road road = new(points);
             //Teszt
             model.AddRoad(road);
             Assert.AreEqual(0, model.Money);
@@ -109,13 +107,11 @@ namespace SafariTest
         [TestMethod]
         public void TestAddRoadEnoughMoney()
         {
-            SafariTimerMock timer = new SafariTimerMock();
-            SafariModel model = new SafariModel(1000, 1000, 500, timer);
+            SafariTimerMock timer = new();
+            SafariModel model = new(1000, 1000, 500, timer);
             //Új út
-            List<Point> points = new List<Point>();
-            points.Add(new Point(0, 0));
-            points.Add(new Point((int)model.ParkWidth, (int)model.ParkHeight));
-            Road road = new Road(points);
+            List<Point> points = [new Point(0, 0), new Point((int)model.ParkWidth, (int)model.ParkHeight)];
+            Road road = new(points);
             //Teszt
             model.AddRoad(road);
             Assert.AreEqual(500 - 100, model.Money);
@@ -125,13 +121,15 @@ namespace SafariTest
         [TestMethod]
         public void TestInvalidRoadInvalidStart()
         {
-            SafariTimerMock timer = new SafariTimerMock();
-            SafariModel model = new SafariModel(1000, 1000, 500, timer);
+            SafariTimerMock timer = new();
+            SafariModel model = new(1000, 1000, 500, timer);
             //Új út
-            List<Point> points = new List<Point>();
-            points.Add(new Point((int)model.ParkHeight/10+1, (int)model.ParkWidth / 10 + 1));
-            points.Add(new Point((int)model.ParkWidth, (int)model.ParkHeight));
-            Road road = new Road(points);
+            List<Point> points =
+            [
+                new Point((int)model.ParkHeight/10+1, (int)model.ParkWidth / 10 + 1),
+                new Point((int)model.ParkWidth, (int)model.ParkHeight),
+            ];
+            Road road = new(points);
             //Teszt
             Assert.ThrowsException<ArgumentException>(() => model.AddRoad(road));
             Assert.AreEqual(500, model.Money);
@@ -141,13 +139,11 @@ namespace SafariTest
         [TestMethod]
         public void TestInvalidRoadInvalidEnd()
         {
-            SafariTimerMock timer = new SafariTimerMock();
-            SafariModel model = new SafariModel(1000, 1000, 500, timer);
+            SafariTimerMock timer = new();
+            SafariModel model = new(1000, 1000, 500, timer);
             //Új út
-            List<Point> points = new List<Point>();
-            points.Add(new Point(0, 0));
-            points.Add(new Point((int)model.ParkWidth / 10 - 1, (int)model.ParkHeight / 10 - 1));
-            Road road = new Road(points);
+            List<Point> points = [new Point(0, 0), new Point((int)model.ParkWidth / 10 - 1, (int)model.ParkHeight / 10 - 1)];
+            Road road = new(points);
             //Teszt
             Assert.ThrowsException<ArgumentException>(() => model.AddRoad(road));
             Assert.AreEqual(500, model.Money);
@@ -157,12 +153,11 @@ namespace SafariTest
         [TestMethod]
         public void TestInvalidRoadTooShort()
         {
-            SafariTimerMock timer = new SafariTimerMock();
-            SafariModel model = new SafariModel(1000, 1000, 500, timer);
+            SafariTimerMock timer = new();
+            SafariModel model = new(1000, 1000, 500, timer);
             //Új út
-            List<Point> points = new List<Point>();
-            points.Add(new Point(0, 0));
-            Road road = new Road(points);
+            List<Point> points = [new Point(0, 0)];
+            Road road = new(points);
             //Teszt
             Assert.ThrowsException<ArgumentException>(() => model.AddRoad(road));
             Assert.AreEqual(500, model.Money);
@@ -182,8 +177,8 @@ namespace SafariTest
         [DataRow(null, null)] // Test for null type
         public void TestCreateEntity(String? type, Type? expectedType)
         {
-            SafariTimerMock timer = new SafariTimerMock();
-            SafariModel model = new SafariModel(1000, 1000, 500, timer);
+            SafariTimerMock timer = new();
+            SafariModel model = new(1000, 1000, 500, timer);
             //Teszt
             if (type != null)
             {
@@ -230,8 +225,8 @@ namespace SafariTest
         [DataRow("leopard")]
         public void TestCreateEntityNotEnoughMoney(String type)
         {
-            SafariTimerMock timer = new SafariTimerMock();
-            SafariModel model = new SafariModel(1000, 1000, 0, timer);
+            SafariTimerMock timer = new();
+            SafariModel model = new(1000, 1000, 0, timer);
             //Teszt
             model.CreateEntity(type, 0, 0); 
             Assert.AreEqual(0, model.Money);
@@ -249,8 +244,8 @@ namespace SafariTest
         [DataRow("leopard")]
         public void TestDeleteEntity(String type)
         {
-            SafariTimerMock timer = new SafariTimerMock();
-            SafariModel model = new SafariModel(1000, 1000, 500, timer);
+            SafariTimerMock timer = new();
+            SafariModel model = new(1000, 1000, 500, timer);
             //Teszt
             model.CreateEntity(type, 0, 0);
             Assert.IsTrue(model.Entities.Count == 1);
@@ -263,8 +258,8 @@ namespace SafariTest
         [TestMethod]
         public void TestDeleteEmptyLandmarks()
         {
-            SafariTimerMock timer = new SafariTimerMock();
-            SafariModel model = new SafariModel(1000, 1000, Int32.MaxValue, timer);
+            SafariTimerMock timer = new();
+            SafariModel model = new(1000, 1000, Int32.MaxValue, timer);
             //Teszt
             model.CreateEntity("water", 0, 0);
             model.CreateEntity("tree", 100, 100);
@@ -310,8 +305,8 @@ namespace SafariTest
         [TestMethod]
         public void TestGetEntitiesInRadius()
         {
-            SafariTimerMock timer = new SafariTimerMock();
-            SafariModel model = new SafariModel(1000, 1000, Int32.MaxValue, timer);
+            SafariTimerMock timer = new();
+            SafariModel model = new(1000, 1000, Int32.MaxValue, timer);
             //Teszt
             model.CreateEntity("water", 0, 0);
             model.CreateEntity("tree", 100, 100);

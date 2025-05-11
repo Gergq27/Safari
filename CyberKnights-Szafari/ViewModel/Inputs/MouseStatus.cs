@@ -19,12 +19,12 @@ namespace CyberKnights_Szafari.ViewModel
         /// <summary>
         /// A következő egérkattintáskor végrehajtandó művelet _szabad_ paramétere.
         /// </summary>
-        public string? param;
+        public String? param;
 
         /// <summary>
         /// Utolsó ismert poziciója az egérnek
         /// </summary>
-        public (double, double) poz;
+        public (Double, Double) poz;
 
         public Cursor Cursor { get
             {

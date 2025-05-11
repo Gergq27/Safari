@@ -18,13 +18,13 @@ namespace SafariTest
         public void TestConstructor()
         {
             //Create interface and animal
-            IAnimalMock animalMockToModel = new IAnimalMock();
+            IAnimalMock animalMockToModel = new();
             animalMockToModel.Difficulty = Difficulty.Medium;
             animalMockToModel.ParkHeight = 100;
             animalMockToModel.ParkWidth = 100;
             animalMockToModel.ViewHorizonRadius = 20;
             animalMockToModel.GameSpeed = 1;
-            DummyTestHerbviore herbivore = new DummyTestHerbviore(0, 0, 25, animalMockToModel);
+            DummyTestHerbviore herbivore = new(0, 0, 25, animalMockToModel);
             //test
             Assert.IsNotNull(herbivore);
             Assert.AreEqual(0, herbivore.X);
@@ -43,17 +43,17 @@ namespace SafariTest
         public void TestSelectTarget_Hungry()
         {
             //Create interface and animal
-            IAnimalMock animalMockToModel = new IAnimalMock();
+            IAnimalMock animalMockToModel = new();
             animalMockToModel.Difficulty = Difficulty.Medium;
             animalMockToModel.ParkHeight = 100;
             animalMockToModel.ParkWidth = 100;
             animalMockToModel.ViewHorizonRadius = 100;
             animalMockToModel.GameSpeed = 1;
             //Create plant
-            Grass grass = new Grass(10, 10);
+            Grass grass = new(10, 10);
             animalMockToModel.entities.Add(grass);
 
-            DummyTestHerbviore herbivore = new DummyTestHerbviore(0, 0, 25, animalMockToModel);
+            DummyTestHerbviore herbivore = new(0, 0, 25, animalMockToModel);
 
             //Set hunger
             herbivore.Hunger = herbivore.MaxHunger - herbivore.PublicHungerRate*2;
@@ -69,16 +69,16 @@ namespace SafariTest
         public void TestSelectTarget_Thirsty()
         {
             //Create interface and animal
-            IAnimalMock animalMockToModel = new IAnimalMock();
+            IAnimalMock animalMockToModel = new();
             animalMockToModel.Difficulty = Difficulty.Medium;
             animalMockToModel.ParkHeight = 100;
             animalMockToModel.ParkWidth = 100;
             animalMockToModel.ViewHorizonRadius = 100;
             animalMockToModel.GameSpeed = 1;
             //Create plant
-            Water water = new Water(10, 10,100);
+            Water water = new(10, 10,100);
             animalMockToModel.entities.Add(water);
-            DummyTestHerbviore herbivore = new DummyTestHerbviore(0, 0, 25, animalMockToModel);
+            DummyTestHerbviore herbivore = new(0, 0, 25, animalMockToModel);
             //Set thirst
             herbivore.Thirst = herbivore.MaxThirst - herbivore.PublicThirstRate * 2;
             //Step animal
@@ -92,15 +92,15 @@ namespace SafariTest
         public void GroupOrRandomTest()
         {
             //Create interface and animal
-            IAnimalMock animalMockToModel = new IAnimalMock();
+            IAnimalMock animalMockToModel = new();
             animalMockToModel.Difficulty = Difficulty.Medium;
             animalMockToModel.ParkHeight = 100;
             animalMockToModel.ParkWidth = 100;
             animalMockToModel.ViewHorizonRadius = 100;
             animalMockToModel.GameSpeed = 1;
 
-            DummyTestHerbviore herbivore = new DummyTestHerbviore(0, 0, 25, animalMockToModel);
-            DummyTestHerbviore buddy = new DummyTestHerbviore(10, 10, 25, animalMockToModel);
+            DummyTestHerbviore herbivore = new(0, 0, 25, animalMockToModel);
+            DummyTestHerbviore buddy = new(10, 10, 25, animalMockToModel);
             animalMockToModel.entities.Add(herbivore);
             animalMockToModel.entities.Add(buddy);
             herbivore.Hunger = 0;
@@ -128,15 +128,15 @@ namespace SafariTest
         [TestMethod]
         public void TestMoveAnimal_0()
         {
-            IAnimalMock animalMockToModel = new IAnimalMock();
+            IAnimalMock animalMockToModel = new();
             animalMockToModel.Difficulty = Difficulty.Medium;
             animalMockToModel.ParkHeight = 100;
             animalMockToModel.ParkWidth = 100;
             animalMockToModel.ViewHorizonRadius = 100; 
             animalMockToModel.GameSpeed = 1;
 
-            DummyTestHerbviore herbivore = new DummyTestHerbviore(0, 0, 25, animalMockToModel);
-            DummyTestHerbviore buddy = new DummyTestHerbviore(10, 10, 25, animalMockToModel);
+            DummyTestHerbviore herbivore = new(0, 0, 25, animalMockToModel);
+            DummyTestHerbviore buddy = new(10, 10, 25, animalMockToModel);
             animalMockToModel.entities.Add(herbivore);
             animalMockToModel.entities.Add(buddy);
 

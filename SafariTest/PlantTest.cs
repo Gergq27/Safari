@@ -14,10 +14,10 @@ namespace SafariTest
         [TestMethod]
         public void TestPlants_Eat()
         {
-            Bush bush = new Bush(100,100);
-            Flower flower = new Flower(100, 100);
-            Grass grass = new Grass(100, 100);
-            Tree tree = new Tree(100, 100);
+            Bush bush = new(100,100);
+            Flower flower = new(100, 100);
+            Grass grass = new(100, 100);
+            Tree tree = new(100, 100);
             double maxBush = bush.GetLevel();
             double maxFlower = flower.GetLevel();
             double maxGrass = grass.GetLevel();

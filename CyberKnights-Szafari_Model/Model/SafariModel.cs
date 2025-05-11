@@ -214,7 +214,7 @@ namespace CyberKnights_Szafari.Model
 
             if (generateMap)
             {
-                MapGenerator mapGenerator = new MapGenerator(this);
+                MapGenerator mapGenerator = new(this);
                 mapGenerator.GenerateMap();
             }
 
@@ -347,8 +347,8 @@ namespace CyberKnights_Szafari.Model
         /// </summary>
         private void CheckGameEnd()
         {
-            List<Herbivore> Herbivores = new List<Herbivore>();
-            List<Predator> Predators = new List<Predator>();
+            List<Herbivore> Herbivores = [];
+            List<Predator> Predators = [];
             foreach (Animal animal in Animals)
             {
                 if (animal is Herbivore herbivore)
@@ -471,7 +471,7 @@ namespace CyberKnights_Szafari.Model
                     break;
             }
             if (VisitorCount + maxDb > 10) maxDb = 10 - VisitorCount; //Ha már 10 látogató van, akkor nem érkezhet több
-            Random random = new Random();
+            Random random = new();
             int p = random.Next(0, 100);
             int db = random.Next(0, maxDb);
             if (db > 0) _visitorArrivingThreshold = 0; //Ha érkezett látogató, akkor újraindítjuk a számlálót    
@@ -496,7 +496,7 @@ namespace CyberKnights_Szafari.Model
                 if (jeep.State == JeepState.Waiting)
                 {
                     //Beállítjuk az útját és a látogatók számát
-                    Random r = new Random();
+                    Random r = new();
                     int roadId = r.Next(0, Roads.Count);
                     int visitorCount = r.Next(1, Math.Min(VisitorCount, 4));
                     jeep.SetRoad(visitorCount, roadId);
@@ -573,7 +573,7 @@ namespace CyberKnights_Szafari.Model
         /// </summary>
         public List<Entity> GetEntitiesInRadius(double x, double y, double radius)
         {
-            List<Entity> entities = new List<Entity>();
+            List<Entity> entities = [];
             foreach (Entity entity in Entities)
             {
                 if (Math.Sqrt((entity.X - x) * (entity.X - x) + (entity.Y - y) * (entity.Y - y)) <= radius)
@@ -589,7 +589,7 @@ namespace CyberKnights_Szafari.Model
         /// </summary>
         private void StepAnimals()
         {
-            List<String> newAnimals = new List<String>();
+            List<String> newAnimals = [];
             for (int i = 0; i < Animals.Count; i++)
             {
                 newAnimals.Add(Animals[i].StepAnimal());
@@ -610,7 +610,7 @@ namespace CyberKnights_Szafari.Model
         /// </summary>
         private void DeleteEmptyLandmarks()
         {
-            List<Landmark> landmarksToDelete = new List<Landmark>();
+            List<Landmark> landmarksToDelete = [];
             foreach (Landmark landmark in Landmarks)
             {
                 if (landmark is Water water && water.GetLevel() <= 0)
@@ -746,7 +746,7 @@ namespace CyberKnights_Szafari.Model
                 return false;
             }
             //Az út vége legyen a jobb alsóban
-            if (Math.Sqrt(Math.Pow(road.Points[road.Points.Count - 1].X - ParkWidth, 2) + Math.Pow(road.Points[road.Points.Count - 1].Y - ParkHeight, 2)) > threshold)
+            if (Math.Sqrt(Math.Pow(road.Points[^1].X - ParkWidth, 2) + Math.Pow(road.Points[^1].Y - ParkHeight, 2)) > threshold)
             {
                 Debug.WriteLine("The road is too far from the exit.");
                 return false;
@@ -778,8 +778,7 @@ namespace CyberKnights_Szafari.Model
             {
                 Money -= 100; OnMoneyUpdated();
 
-                List<Point> points = new List<Point>();
-                points.Add(new Point(0, 0));
+                List<Point> points = [new Point(0, 0)];
                 for (int i = 0; i < road.Points.Count; i++)
                 {
                     points.Add(road.Points[i]);
@@ -802,7 +801,7 @@ namespace CyberKnights_Szafari.Model
             if (Money < 100) return;
             if (Jeeps.Count >= 5) return; //Maximum 5 jeep lehet
             Money -= 100; OnMoneyUpdated();
-            Jeep jeep = new Jeep(this);
+            Jeep jeep = new(this);
             Jeeps.Add(jeep);
             Entities.Add(jeep);
             OnEntityCreated(jeep); OnEntityUpdated(jeep);

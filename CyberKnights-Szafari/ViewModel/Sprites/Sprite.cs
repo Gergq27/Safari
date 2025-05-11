@@ -108,7 +108,7 @@ namespace CyberKnights_Szafari.ViewModel
             GetImage();
             if (LightRadius != 0) Light = new EllipseGeometry(new Point(Entity.X, Entity.Y), LightRadius, LightRadius);
 
-            SelectSpriteCommand = new RelayCommand<object>((sender) =>
+            SelectSpriteCommand = new RelayCommand<Object>((sender) =>
             {
                 Debug.WriteLine(sender);
                 Debug.WriteLine("Selected sprite!: " + entity);

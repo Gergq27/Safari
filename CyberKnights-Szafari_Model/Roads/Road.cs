@@ -25,13 +25,13 @@ namespace CyberKnights_Szafari.Roads
         /// <summary>
         /// Az út pontjainak listája.
         /// </summary>
-        public List<Point> Points { get { return new List<Point>(_points); } }
+        public List<Point> Points { get { return [.. _points]; } }
         #endregion
 
         #region Constructors
         public Road(List<Point> points)
         {
-            _points = new List<Point>(points);
+            _points = [.. points];
         }
         #endregion
     }

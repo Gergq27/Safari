@@ -13,7 +13,7 @@ namespace SafariTest
         [TestMethod]
         public void TestWater_Drink()
         {
-            Water water = new Water(0, 0, 100);
+            Water water = new(0, 0, 100);
             Assert.AreEqual(100, water.GetLevel());
             //Megpróbálunk csak egy picit inni
             double drinked = water.Drink(10);

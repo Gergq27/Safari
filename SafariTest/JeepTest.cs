@@ -18,20 +18,22 @@ namespace SafariTest
         public void TestJeepConstructor()
         {
             //Create jeep
-            IJeepMock mockToModel = new IJeepMock();
+            IJeepMock mockToModel = new();
             mockToModel.Money = 500;
-            Tree tree = new Tree(10, 10);
-            Bush bush = new Bush(500, 500);
+            Tree tree = new(10, 10);
+            Bush bush = new(500, 500);
             mockToModel.Entities.Add(tree);
             mockToModel.Entities.Add(bush);
-            List<Point> roadPoints = new List<Point>();
-            roadPoints.Add(new Point(0, 0));
-            roadPoints.Add(new Point(100, 100)); //100x100-as a park
-            Road r = new Road(roadPoints);
+            List<Point> roadPoints =
+            [
+                new Point(0, 0),
+                new Point(100, 100), //100x100-as a park
+            ];
+            Road r = new(roadPoints);
             mockToModel.Roads.Add(r);
             mockToModel.GameSpeed = 1;
             mockToModel.ViewHorizonRadius = 10;
-            Jeep jeep = new Jeep(mockToModel);
+            Jeep jeep = new(mockToModel);
             //Test
             Assert.AreEqual(jeep.X, 0);
             Assert.AreEqual(jeep.Y, 0);
@@ -46,20 +48,22 @@ namespace SafariTest
         public void TestJeepSetRoad()
         {
             //Create jeep
-            IJeepMock mockToModel = new IJeepMock();
+            IJeepMock mockToModel = new();
             mockToModel.Money = 500;
-            Tree tree = new Tree(10, 10);
-            Bush bush = new Bush(500, 500);
+            Tree tree = new(10, 10);
+            Bush bush = new(500, 500);
             mockToModel.Entities.Add(tree);
             mockToModel.Entities.Add(bush);
-            List<Point> roadPoints = new List<Point>();
-            roadPoints.Add(new Point(10, 11));
-            roadPoints.Add(new Point(99, 100)); //100x100-as a park
-            Road r = new Road(roadPoints);
+            List<Point> roadPoints =
+            [
+                new Point(10, 11),
+                new Point(99, 100), //100x100-as a park
+            ];
+            Road r = new(roadPoints);
             mockToModel.Roads.Add(r);
             mockToModel.GameSpeed = 1;
             mockToModel.ViewHorizonRadius = 10;
-            Jeep jeep = new Jeep(mockToModel);
+            Jeep jeep = new(mockToModel);
             //Set road
             jeep.SetRoad(1, 0);
             //Test
@@ -76,20 +80,22 @@ namespace SafariTest
         public void TestJeepStepJeep_RoadGiven_Forward()
         {
             //Create jeep
-            IJeepMock mockToModel = new IJeepMock();
+            IJeepMock mockToModel = new();
             mockToModel.Money = 500;
-            Tree tree = new Tree(10, 10);
-            Bush bush = new Bush(500, 500);
+            Tree tree = new(10, 10);
+            Bush bush = new(500, 500);
             mockToModel.Entities.Add(tree);
             mockToModel.Entities.Add(bush);
-            List<Point> roadPoints = new List<Point>();
-            roadPoints.Add(new Point(10, 11));
-            roadPoints.Add(new Point(99, 100)); //100x100-as a park
-            Road r = new Road(roadPoints);
+            List<Point> roadPoints =
+            [
+                new Point(10, 11),
+                new Point(99, 100), //100x100-as a park
+            ];
+            Road r = new(roadPoints);
             mockToModel.Roads.Add(r);
             mockToModel.GameSpeed = 1;
             mockToModel.ViewHorizonRadius = 10;
-            Jeep jeep = new Jeep(mockToModel);
+            Jeep jeep = new(mockToModel);
             //Set road
             jeep.SetRoad(4, 0);
             //Step
@@ -107,20 +113,22 @@ namespace SafariTest
         public void TestJeepStepJeep_RoadGiven_Backward()
         {
             //Create jeep
-            IJeepMock mockToModel = new IJeepMock();
+            IJeepMock mockToModel = new();
             mockToModel.Money = 500;
-            Tree tree = new Tree(10, 10);
-            Bush bush = new Bush(500, 500);
+            Tree tree = new(10, 10);
+            Bush bush = new(500, 500);
             mockToModel.Entities.Add(tree);
             mockToModel.Entities.Add(bush);
-            List<Point> roadPoints = new List<Point>();
-            roadPoints.Add(new Point(10, 11));
-            roadPoints.Add(new Point(99, 100)); //100x100-as a park
-            Road r = new Road(roadPoints);
+            List<Point> roadPoints =
+            [
+                new Point(10, 11),
+                new Point(99, 100), //100x100-as a park
+            ];
+            Road r = new(roadPoints);
             mockToModel.Roads.Add(r);
             mockToModel.GameSpeed = 1;
             mockToModel.ViewHorizonRadius = 10;
-            Jeep jeep = new Jeep(mockToModel);
+            Jeep jeep = new(mockToModel);
             //Set road
             jeep.SetRoad(4, 0);
             //Step while forward
@@ -145,20 +153,22 @@ namespace SafariTest
         public void TestJeepStepJeep_RoadGiven_MoreSpeed()
         {
             //Create jeep
-            IJeepMock mockToModel = new IJeepMock();
+            IJeepMock mockToModel = new();
             mockToModel.Money = 500;
-            Tree tree = new Tree(10, 10);
-            Bush bush = new Bush(500, 500);
+            Tree tree = new(10, 10);
+            Bush bush = new(500, 500);
             mockToModel.Entities.Add(tree);
             mockToModel.Entities.Add(bush);
-            List<Point> roadPoints = new List<Point>();
-            roadPoints.Add(new Point(10, 11));
-            roadPoints.Add(new Point(99, 100)); //100x100-as a park
-            Road r = new Road(roadPoints);
+            List<Point> roadPoints =
+            [
+                new Point(10, 11),
+                new Point(99, 100), //100x100-as a park
+            ];
+            Road r = new(roadPoints);
             mockToModel.Roads.Add(r);
             mockToModel.GameSpeed = 5;
             mockToModel.ViewHorizonRadius = 10;
-            Jeep jeep = new Jeep(mockToModel);
+            Jeep jeep = new(mockToModel);
             //Set road
             jeep.SetRoad(4, 0);
             //Step while forward
@@ -183,20 +193,22 @@ namespace SafariTest
         public void TestJeepStepJeep_RoadGiven_Backward_OneStep()
         {
             //Create jeep
-            IJeepMock mockToModel = new IJeepMock();
+            IJeepMock mockToModel = new();
             mockToModel.Money = 500;
-            Tree tree = new Tree(10, 10);
-            Bush bush = new Bush(500, 500);
+            Tree tree = new(10, 10);
+            Bush bush = new(500, 500);
             mockToModel.Entities.Add(tree);
             mockToModel.Entities.Add(bush);
-            List<Point> roadPoints = new List<Point>();
-            roadPoints.Add(new Point(10, 11));
-            roadPoints.Add(new Point(99, 100)); //100x100-as a park
-            Road r = new Road(roadPoints);
+            List<Point> roadPoints =
+            [
+                new Point(10, 11),
+                new Point(99, 100), //100x100-as a park
+            ];
+            Road r = new(roadPoints);
             mockToModel.Roads.Add(r);
             mockToModel.GameSpeed = 1;
             mockToModel.ViewHorizonRadius = 10;
-            Jeep jeep = new Jeep(mockToModel);
+            Jeep jeep = new(mockToModel);
             //Set road
             jeep.SetRoad(4, 0);
             //Step while forward
@@ -231,20 +243,22 @@ namespace SafariTest
         public void TestJeepStepJeep_RoadGiven_BackwardGoing()
         {
             //Create jeep
-            IJeepMock mockToModel = new IJeepMock();
+            IJeepMock mockToModel = new();
             mockToModel.Money = 500;
-            Tree tree = new Tree(10, 10);
-            Bush bush = new Bush(500, 500);
+            Tree tree = new(10, 10);
+            Bush bush = new(500, 500);
             mockToModel.Entities.Add(tree);
             mockToModel.Entities.Add(bush);
-            List<Point> roadPoints = new List<Point>();
-            roadPoints.Add(new Point(10, 11));
-            roadPoints.Add(new Point(99, 100)); //100x100-as a park
-            Road r = new Road(roadPoints);
+            List<Point> roadPoints =
+            [
+                new Point(10, 11),
+                new Point(99, 100), //100x100-as a park
+            ];
+            Road r = new(roadPoints);
             mockToModel.Roads.Add(r);
             mockToModel.GameSpeed = 2;
             mockToModel.ViewHorizonRadius = 10;
-            Jeep jeep = new Jeep(mockToModel);
+            Jeep jeep = new(mockToModel);
             //Set road
             jeep.SetRoad(4, 0);
             //Step while forward
@@ -272,20 +286,22 @@ namespace SafariTest
         public void TestJeepStepJeep_NoRoadGiven()
         {
             //Create jeep
-            IJeepMock mockToModel = new IJeepMock();
+            IJeepMock mockToModel = new();
             mockToModel.Money = 500;
-            Tree tree = new Tree(10, 10);
-            Bush bush = new Bush(500, 500);
+            Tree tree = new(10, 10);
+            Bush bush = new(500, 500);
             mockToModel.Entities.Add(tree);
             mockToModel.Entities.Add(bush);
-            List<Point> roadPoints = new List<Point>();
-            roadPoints.Add(new Point(10, 11));
-            roadPoints.Add(new Point(99, 100)); //100x100-as a park
-            Road r = new Road(roadPoints);
+            List<Point> roadPoints =
+            [
+                new Point(10, 11),
+                new Point(99, 100), //100x100-as a park
+            ];
+            Road r = new(roadPoints);
             mockToModel.Roads.Add(r);
             mockToModel.GameSpeed = 2;
             mockToModel.ViewHorizonRadius = 10;
-            Jeep jeep = new Jeep(mockToModel);
+            Jeep jeep = new(mockToModel);
 
             for(int i = 0; i < 100; i++)
             {
@@ -306,20 +322,22 @@ namespace SafariTest
         public void TestJeepStepJeep_SeenEntities()
         {
             //Create jeep
-            IJeepMock mockToModel = new IJeepMock();
+            IJeepMock mockToModel = new();
             mockToModel.Money = 500;
-            Tree tree = new Tree(10, 10);
-            Bush bush = new Bush(50, 50);
+            Tree tree = new(10, 10);
+            Bush bush = new(50, 50);
             mockToModel.Entities.Add(tree);
             mockToModel.Entities.Add(bush);
-            List<Point> roadPoints = new List<Point>();
-            roadPoints.Add(new Point(10, 11));
-            roadPoints.Add(new Point(99, 100)); //100x100-as a park
-            Road r = new Road(roadPoints);
+            List<Point> roadPoints =
+            [
+                new Point(10, 11),
+                new Point(99, 100), //100x100-as a park
+            ];
+            Road r = new(roadPoints);
             mockToModel.Roads.Add(r);
             mockToModel.GameSpeed = 1;
             mockToModel.ViewHorizonRadius = 10;
-            Jeep jeep = new Jeep(mockToModel);
+            Jeep jeep = new(mockToModel);
             //Set road
             jeep.SetRoad(4, 0);
             //Step while forward
@@ -345,20 +363,22 @@ namespace SafariTest
         public void TestJeepStepJeep_MoneyMore()
         {
             //Create jeep
-            IJeepMock mockToModel = new IJeepMock();
+            IJeepMock mockToModel = new();
             mockToModel.Money = 500;
-            Tree tree = new Tree(10, 10);
-            Bush bush = new Bush(50, 50);
+            Tree tree = new(10, 10);
+            Bush bush = new(50, 50);
             mockToModel.Entities.Add(tree);
             mockToModel.Entities.Add(bush);
-            List<Point> roadPoints = new List<Point>();
-            roadPoints.Add(new Point(10, 11));
-            roadPoints.Add(new Point(99, 100)); //100x100-as a park
-            Road r = new Road(roadPoints);
+            List<Point> roadPoints =
+            [
+                new Point(10, 11),
+                new Point(99, 100), //100x100-as a park
+            ];
+            Road r = new(roadPoints);
             mockToModel.Roads.Add(r);
             mockToModel.GameSpeed = 1;
             mockToModel.ViewHorizonRadius = 10;
-            Jeep jeep = new Jeep(mockToModel);
+            Jeep jeep = new(mockToModel);
             //Set road
             jeep.SetRoad(4, 0);
             //Step while forward
@@ -382,13 +402,13 @@ namespace SafariTest
         class IJeepMock : IJeep
         {
             public int Money { get; set; }
-            public List<Entity> Entities { get; set; } = new List<Entity>();
-            public List<Road> Roads { get; set; } = new List<Road>();
+            public List<Entity> Entities { get; set; } = [];
+            public List<Road> Roads { get; set; } = [];
             public double ViewHorizonRadius { get; set; }
             public double GameSpeed { get; set; }
             public List<Entity> GetEntitiesInRadius(double x, double y, double radius)
             {
-                List<Entity> entities = new List<Entity>();
+                List<Entity> entities = [];
                 foreach (Entity entity in Entities)
                 {
                     if (Math.Sqrt((entity.X - x) * (entity.X - x) + (entity.Y - y) * (entity.Y - y)) <= radius)

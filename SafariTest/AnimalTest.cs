@@ -91,11 +91,11 @@ namespace SafariTest
         public void TestUpdateAnimalMemory()
         {
             //Teszünk még a parkba dolgokat
-            Tree tree = new Tree(0, 0);
-            Bush bush = new Bush(80, 80);
+            Tree tree = new(0, 0);
+            Bush bush = new(80, 80);
             animalMockToModel.entities.Add(tree);
             animalMockToModel.entities.Add(bush);
-            Gazelle gazelle = new Gazelle(82,82,animalMockToModel);
+            Gazelle gazelle = new(82,82,animalMockToModel);
             animalMockToModel.entities.Add(gazelle);
             //Ha a fához megy, látja -e?
             animal.X = 0;
@@ -124,10 +124,10 @@ namespace SafariTest
         [TestMethod]
         public void TestHerbivoresFar()
         {
-            Water water = new Water(10, 24, 100);
-            Tree tree = new Tree(9, 12);
+            Water water = new(10, 24, 100);
+            Tree tree = new(9, 12);
             //éhes és messze van a fa
-            DummyHerbivore herbivore = new DummyHerbivore(0, 0, 25, animalMockToModel);
+            DummyHerbivore herbivore = new(0, 0, 25, animalMockToModel);
             herbivore.PublicKnownLandmarks.Add(water);
             herbivore.PublicKnownLandmarks.Add(tree);           
             herbivore.Hunger = 35;
@@ -139,7 +139,7 @@ namespace SafariTest
             Assert.AreEqual(3.0 / 5.0, herbivore.X);
             Assert.AreEqual(4.0 / 5.0, herbivore.Y);
             //szomjas és messze van a víz
-            DummyHerbivore herbivore1 = new DummyHerbivore(0, 0, 25, animalMockToModel);
+            DummyHerbivore herbivore1 = new(0, 0, 25, animalMockToModel);
             herbivore1.PublicKnownLandmarks.Add(water);
             herbivore1.PublicKnownLandmarks.Add(tree);
             herbivore1.Hunger = 35;
@@ -151,10 +151,10 @@ namespace SafariTest
             Assert.AreEqual(5.0 / 13.0, herbivore1.X);
             Assert.AreEqual(12.0 / 13.0, herbivore1.Y);
             //random vagy csordában és messze egymástól
-            DummyHerbivore herbivore2 = new DummyHerbivore(0, 0, 25, animalMockToModel);
+            DummyHerbivore herbivore2 = new(0, 0, 25, animalMockToModel);
             herbivore2.PublicKnownLandmarks.Add(water);
             herbivore2.PublicKnownLandmarks.Add(tree);
-            DummyHerbivore herbivore3 = new DummyHerbivore(12, 9, 25, animalMockToModel);
+            DummyHerbivore herbivore3 = new(12, 9, 25, animalMockToModel);
             herbivore2.PublicKnownOtherAnimals.Add(herbivore3);
             herbivore2.Hunger = 10;
             herbivore2.Thirst = 12;
@@ -197,10 +197,10 @@ namespace SafariTest
         [TestMethod]
         public void TestHerbivoresNear()
         {
-            Water water = new Water(2, 6, 100);
-            Tree tree = new Tree(3, 4);
+            Water water = new(2, 6, 100);
+            Tree tree = new(3, 4);
             //éhes és messze van a fa
-            DummyHerbivore herbivore = new DummyHerbivore(0, 0, 25, animalMockToModel);
+            DummyHerbivore herbivore = new(0, 0, 25, animalMockToModel);
             herbivore.PublicKnownLandmarks.Add(water);
             herbivore.PublicKnownLandmarks.Add(tree);
             herbivore.Hunger = 35;
@@ -213,7 +213,7 @@ namespace SafariTest
             Assert.AreEqual(0, herbivore.Y);
             //Assert.AreEqual(165, tree.GetLevel());
             //szomjas és messze van a víz
-            DummyHerbivore herbivore1 = new DummyHerbivore(0, 0, 25, animalMockToModel);
+            DummyHerbivore herbivore1 = new(0, 0, 25, animalMockToModel);
             herbivore1.PublicKnownLandmarks.Add(water);
             herbivore1.PublicKnownLandmarks.Add(tree);
             herbivore1.Hunger = 35;
@@ -226,10 +226,10 @@ namespace SafariTest
             Assert.AreEqual(0, herbivore1.Y);
             //Assert.AreEqual(28, water.GetLevel());
             //random vagy csordában és messze egymástól
-            DummyHerbivore herbivore2 = new DummyHerbivore(0, 0, 25, animalMockToModel);
+            DummyHerbivore herbivore2 = new(0, 0, 25, animalMockToModel);
             herbivore2.PublicKnownLandmarks.Add(water);
             herbivore2.PublicKnownLandmarks.Add(tree);
-            DummyHerbivore herbivore3 = new DummyHerbivore(4, 3, 25, animalMockToModel);
+            DummyHerbivore herbivore3 = new(4, 3, 25, animalMockToModel);
             herbivore2.PublicKnownOtherAnimals.Add(herbivore3);
             herbivore2.Hunger = 10;
             herbivore2.Thirst = 12;
@@ -275,13 +275,13 @@ namespace SafariTest
         [TestMethod]
         public void TestPredatorsFar()
         {
-            Water water = new Water(10, 24, 100);
-            Tree tree = new Tree(3, 4);
+            Water water = new(10, 24, 100);
+            Tree tree = new(3, 4);
             //éhes és messze van a préda
-            DummyPredator predator = new DummyPredator(0, 0, 25, animalMockToModel);
+            DummyPredator predator = new(0, 0, 25, animalMockToModel);
             predator.PublicKnownLandmarks.Add(water);
             predator.PublicKnownLandmarks.Add(tree);
-            DummyHerbivore herbivore = new DummyHerbivore(9, 12, 25, animalMockToModel);
+            DummyHerbivore herbivore = new(9, 12, 25, animalMockToModel);
             predator.PublicKnownOtherAnimals.Add(herbivore);
             predator.Hunger = 35;
             predator.Thirst = 2;
@@ -292,7 +292,7 @@ namespace SafariTest
             Assert.AreEqual(3.0 / 5.0, predator.X);
             Assert.AreEqual(4.0 / 5.0, predator.Y);
             //szomjas és messze van a víz
-            DummyPredator predator1 = new DummyPredator(0, 0, 25, animalMockToModel);
+            DummyPredator predator1 = new(0, 0, 25, animalMockToModel);
             predator1.PublicKnownLandmarks.Add(water);
             predator1.PublicKnownLandmarks.Add(tree);
             predator1.Hunger = 35;
@@ -304,10 +304,10 @@ namespace SafariTest
             Assert.AreEqual(5.0 / 13.0, predator1.X);
             Assert.AreEqual(12.0 / 13.0, predator1.Y);
             //random vagy csordában és messze egymástól
-            DummyPredator predator2 = new DummyPredator(0, 0, 25, animalMockToModel);
+            DummyPredator predator2 = new(0, 0, 25, animalMockToModel);
             predator2.PublicKnownLandmarks.Add(water);
             predator2.PublicKnownLandmarks.Add(tree);
-            DummyPredator predator3 = new DummyPredator(12, 9, 25, animalMockToModel);
+            DummyPredator predator3 = new(12, 9, 25, animalMockToModel);
             predator2.PublicKnownOtherAnimals.Add(predator3);
             predator2.Hunger = 10;
             predator2.Thirst = 12;
@@ -351,13 +351,13 @@ namespace SafariTest
         [TestMethod]
         public void TestPredatorsNear()
         {
-            Water water = new Water(2, 6, 100);
-            Tree tree = new Tree(3, 4);
+            Water water = new(2, 6, 100);
+            Tree tree = new(3, 4);
             //éhes és messze van a préda
-            DummyPredator predator = new DummyPredator(0, 0, 25, animalMockToModel);
+            DummyPredator predator = new(0, 0, 25, animalMockToModel);
             predator.PublicKnownLandmarks.Add(water);
             predator.PublicKnownLandmarks.Add(tree);
-            DummyHerbivore herbivore = new DummyHerbivore(3, 4, 25, animalMockToModel);
+            DummyHerbivore herbivore = new(3, 4, 25, animalMockToModel);
             predator.PublicKnownOtherAnimals.Add(herbivore);
             predator.Hunger = 35;
             predator.Thirst = 2;
@@ -369,7 +369,7 @@ namespace SafariTest
             Assert.AreEqual(0, predator.Y);
             Assert.AreEqual(herbivore.MaxAge, herbivore.Age);
             //szomjas és messze van a víz
-            DummyPredator predator1 = new DummyPredator(0, 0, 25, animalMockToModel);
+            DummyPredator predator1 = new(0, 0, 25, animalMockToModel);
             predator1.PublicKnownLandmarks.Add(water);
             predator1.PublicKnownLandmarks.Add(tree);
             predator1.Hunger = 35;
@@ -382,10 +382,10 @@ namespace SafariTest
             Assert.AreEqual(0, predator1.Y);
             Assert.AreEqual(28, water.GetLevel());
             //random vagy csordában és messze egymástól
-            DummyPredator predator2 = new DummyPredator(0, 0, 25, animalMockToModel);
+            DummyPredator predator2 = new(0, 0, 25, animalMockToModel);
             predator2.PublicKnownLandmarks.Add(water);
             predator2.PublicKnownLandmarks.Add(tree);
-            DummyPredator predator3 = new DummyPredator(4, 3, 25, animalMockToModel);
+            DummyPredator predator3 = new(4, 3, 25, animalMockToModel);
             predator2.PublicKnownOtherAnimals.Add(predator3);
             predator2.Hunger = 10;
             predator2.Thirst = 12;
@@ -582,7 +582,7 @@ namespace SafariTest
     }
     class IAnimalMock : IAnimal
     {
-        public List<Entity> entities = new List<Entity>();
+        public List<Entity> entities = [];
         public double ParkWidth { get; set; }
         public double ParkHeight { get; set; }
         public double ViewHorizonRadius { get; set; }
