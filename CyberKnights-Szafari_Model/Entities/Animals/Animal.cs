@@ -27,36 +27,43 @@ namespace CyberKnights_Szafari.Entities.Animals
         /// <summary>
         /// Az állat életkora (minden framben 1 évvel nő).
         /// </summary>
+        [JsonProperty]
         public Int32 Age { get; protected set; }
 
         /// <summary>
         /// Az állat éhségszintje.
         /// </summary>
+        [JsonProperty]
         public double Hunger { get; protected set; }
 
         /// <summary>
         /// Az állat szomjúságszintje.
         /// </summary>
+        [JsonProperty]
         public double Thirst { get; protected set; }
 
         /// <summary>
         /// Az állat maximális életkora.
         /// </summary>
+        [JsonProperty]
         public Int32 MaxAge { get; protected set; }
 
         /// <summary>
         /// Az állat maximális éhségszintje.
         /// </summary>
+        [JsonProperty]
         public Int32 MaxHunger { get; protected set; }
 
         /// <summary>
         /// Az állat maximális szomjúságszintje.
         /// </summary>
+        [JsonProperty]
         public Int32 MaxThirst { get; protected set; }
 
         /// <summary>
         /// Az évek száma, amely után az állat képes szaporodni.
         /// </summary>
+        [JsonProperty]
         public Int32 YearsToReproduce { get; protected set; } = 100;
 
         /// <summary>
