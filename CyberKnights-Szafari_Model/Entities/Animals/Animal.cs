@@ -149,8 +149,8 @@ namespace CyberKnights_Szafari.Entities.Animals
             switch (_animalInterfaceToModel.Difficulty)
             {
                 case Difficulty.Easy:
-                    _hungerRate = random.NextDouble() * 0.001 + 0.005;
-                    _thirstRate = random.NextDouble() * 0.002 + 0.005;
+                    _hungerRate = random.NextDouble() * 0.0001 + 0.005;
+                    _thirstRate = random.NextDouble() * 0.0002 + 0.005;
                     MaxAge = 20000;
                     MaxHunger = 150;
                     MaxThirst = 150;
