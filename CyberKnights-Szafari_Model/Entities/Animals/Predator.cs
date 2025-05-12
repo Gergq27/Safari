@@ -178,6 +178,8 @@ namespace CyberKnights_Szafari.Entities.Animals
                         Random random = new();
                         if (random.Next(0, 1000) < 1 && YearsToReproduce == 0 && nearestDistance < Radius * 2)
                         {
+                            this.YearsToReproduce = 1000;
+                            nearestAnimal.YearsToReproduce = 1000;
                             return this.GetType().Name.ToLower();
                         }
                     }
