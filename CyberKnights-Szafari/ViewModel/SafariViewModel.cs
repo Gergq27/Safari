@@ -561,7 +561,7 @@ namespace CyberKnights_Szafari.ViewModel
             else if (direction == "down") _model.GameSpeed--;
             else if (direction == "pause") _model.GameSpeed = _model.GameSpeed == 0 ? 4 : 0;
 
-            _model.GameSpeed = Math.Clamp(_model.GameSpeed, 0, 25);
+            _model.GameSpeed = Math.Clamp(_model.GameSpeed, 0, 15);
         }
 
         /// <summary>
