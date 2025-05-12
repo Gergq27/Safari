@@ -16,7 +16,7 @@ namespace CyberKnights_Szafari.Entities.Landmarks
 
         public override String Info => $"Víz szintje: {Level}";
 
-        public Water(Double x, Double y, Int32 l) : base(x, y, 150)
+        public Water(Double x, Double y, Int32 l) : base(x, y, 75)
         {
             Level = l;
             Price = 20;

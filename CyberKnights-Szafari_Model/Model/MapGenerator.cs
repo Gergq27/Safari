@@ -52,7 +52,7 @@ namespace CyberKnights_Szafari.Model
             {
                 int x = _random.Next(100, (int)_model.ParkWidth - 100);
                 int y = _random.Next(100, (int)_model.ParkWidth - 100);
-                int level = _random.Next(25, 100);
+                int level = _random.Next(500, 1000);
                 _model.AddEntity(new Water(x, y, level));
             }
 
